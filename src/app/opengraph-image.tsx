@@ -13,10 +13,10 @@ export default async function OpengraphImage() {
           height: "100%",
           display: "flex",
           flexDirection: "column",
-          justifyContent: "center",
+          justifyContent: "space-between",
           alignItems: "flex-start",
-          background: "#0A0E11",
-          padding: "80px",
+          background: "#111214",
+          padding: "76px 84px",
         }}
       >
         <div
@@ -24,46 +24,65 @@ export default async function OpengraphImage() {
             display: "flex",
             alignItems: "center",
             gap: 16,
-            marginBottom: 40,
           }}
         >
           <div
             style={{
               display: "flex",
-              width: 64,
-              height: 64,
-              background: "#00FF66",
+              width: 56,
+              height: 56,
+              borderRadius: 999,
+              background: "#FF6B4A",
               alignItems: "center",
               justifyContent: "center",
               fontWeight: 700,
-              fontSize: 28,
-              color: "#000",
+              fontSize: 22,
+              color: "#111214",
             }}
           >
             MK
           </div>
-          <span style={{ color: "#00FF66", fontSize: 28, fontWeight: 700, letterSpacing: 2 }}>
+          <span
+            style={{
+              color: "#F5F4F0",
+              fontSize: 22,
+              fontWeight: 700,
+              letterSpacing: 3,
+            }}
+          >
             CODIAC
           </span>
         </div>
+
         <div
           style={{
             display: "flex",
             flexDirection: "column",
-            color: "#fff",
-            fontSize: 72,
+            fontSize: 70,
             fontWeight: 700,
-            lineHeight: 1.1,
-            textTransform: "uppercase",
+            lineHeight: 1.06,
+            letterSpacing: -1.5,
           }}
         >
-          <span>I build things</span>
-          <span>
-            that actually <span style={{ color: "#00FF66" }}>work.</span>
-          </span>
+          <span style={{ color: "#F5F4F0" }}>Building things</span>
+          <span style={{ color: "#A8AAB0" }}>that actually</span>
+          <span style={{ color: "#FF6B4A" }}>work.</span>
         </div>
-        <div style={{ display: "flex", color: "#A3A3A3", fontSize: 28, marginTop: 32 }}>
-          Musa Musa Kannike — Fullstack Web & Mobile App Developer
+
+        <div
+          style={{
+            display: "flex",
+            width: "100%",
+            justifyContent: "space-between",
+            alignItems: "center",
+            borderTop: "1px solid rgba(245, 244, 240, 0.16)",
+            paddingTop: 28,
+            color: "#A8AAB0",
+            fontSize: 24,
+          }}
+        >
+          <span>Musa Musa Kannike — Fullstack Web & Mobile Developer</span>
+          <span style={{ color: "#F5F4F0" }}>codiac.online</span>
         </div>
       </div>
     ),

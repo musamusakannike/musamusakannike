@@ -29,7 +29,13 @@
     "hireMe": "HIRE ME",
     "language": "Language",
     "switchTo": "العربية",
-    "targetLang": "ar"
+    "targetLang": "ar",
+    "menuOpen": "Menu",
+    "menuClose": "Close",
+    "copyEmail": "Copy",
+    "copied": "Copied",
+    "tracksLabel": "Specialties",
+    "skipToContent": "Skip to content"
   },
   "hero": {
     "badge": "FULLSTACK WEB & MOBILE DEVELOPER — CODIAC",
@@ -172,12 +178,20 @@
     "allWorkSubheading": "Every production project built by Musa Musa Kannike — web, mobile, and cloud platforms shipped for startups and companies worldwide.",
     "breadcrumbHome": "Home",
     "breadcrumbProjects": "Projects",
-    "backToProjects": "← Back to all projects"
+    "backToProjects": "← Back to all projects",
+    "indexView": "Index",
+    "gridView": "Grid",
+    "viewProject": "View",
+    "nextProject": "Next Project",
+    "prevProject": "Previous Project",
+    "allTracks": "All"
   },
   "testimonials": {
     "tag": "// WHAT THEY SAY",
     "heading": "Client Testimonials",
     "subheading": "Trusted by founders, CEOs, and companies across Nigeria, Saudi Arabia, and beyond.",
+    "previous": "Previous testimonial",
+    "next": "Next testimonial",
     "items": [
       {
         "quote": "Musa is one of the most dependable engineers I've worked with. He built our entire e-commerce platform and mobile apps with exceptional attention to detail. His knowledge of React Native, Next.js, and payment integrations is top-notch. The Paystack and Flutterwave integrations he delivered were flawless. I highly recommend him.",
@@ -214,7 +228,13 @@
     "heading": "Got a project in mind?",
     "description": "I'm open to fullstack web & mobile development roles, high-impact consulting, and startup collaborations. Let's build scalable products that drive real results.",
     "sendEmail": "SEND ME AN EMAIL",
-    "cv": "CV"
+    "cv": "CV",
+    "copyEmail": "Copy email",
+    "copiedEmail": "Email copied",
+    "timezoneTitle": "Working across time zones",
+    "lagosLabel": "Lagos (WAT)",
+    "riyadhLabel": "Riyadh (AST)",
+    "availableNow": "Available for new projects"
   },
   "footer": {
     "tagline": "Fullstack Web & Mobile Developer building production-grade web, mobile & cloud products for startups and companies worldwide.",
@@ -224,7 +244,9 @@
     "connectTitle": "CONNECT",
     "rights": "Musa Musa Kannike (Codiac). All rights reserved.",
     "builtWith": "Built with",
-    "uiInspiration": "UI inspiration"
+    "uiInspiration": "UI inspiration",
+    "backToTop": "Back to top",
+    "wordmark": "CODIAC."
   },
   "projectItems": {
     "terrachow": {

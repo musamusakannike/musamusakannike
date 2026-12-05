@@ -8,8 +8,8 @@ export default function manifest(): MetadataRoute.Manifest {
       "Musa Musa Kannike (Codiac) — Fullstack Web & Mobile App Developer building web, mobile, and cloud products.",
     start_url: "/",
     display: "standalone",
-    background_color: "#000000",
-    theme_color: "#00FF66",
+    background_color: "#111214",
+    theme_color: "#D94126",
     icons: [
       {
         src: "/favicon.ico",
