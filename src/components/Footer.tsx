@@ -5,18 +5,31 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import type { Locale, Dictionary } from "@/app/[lang]/dictionaries";
 import { TRACK_LIST, type PortfolioTrack } from "@/data/tracks";
+import { useMotion } from "./MotionProvider";
+import Magnetic from "./Magnetic";
 
 type FooterProps = {
   lang: Locale;
   dict: Dictionary["footer"];
   navDict: Dictionary["nav"];
   currentTrack?: PortfolioTrack;
+  isStandalone?: boolean;
 };
 
-const Footer = ({ lang, dict, navDict, currentTrack = "all" }: FooterProps) => {
+export default function Footer({
+  lang,
+  dict,
+  navDict,
+  currentTrack = "all",
+  isStandalone = false,
+}: FooterProps) {
   const isRtl = lang === "ar";
   const pathname = usePathname();
   const router = useRouter();
+  const { scrollTo } = useMotion();
+
+  const trackPrefix =
+    currentTrack && currentTrack !== "all" ? `/${currentTrack}` : "";
 
   const handleLanguageSwitch = (targetLang: Locale) => {
     document.cookie = `NEXT_LOCALE=${targetLang}; path=/; max-age=31536000; SameSite=Lax`;
@@ -44,11 +57,11 @@ const Footer = ({ lang, dict, navDict, currentTrack = "all" }: FooterProps) => {
     {
       title: dict.navTitle,
       links: [
-        { name: navDict.about, href: `/${lang}#about`, external: false },
-        { name: navDict.stack, href: `/${lang}#stack`, external: false },
-        { name: navDict.projects, href: `/${lang}#projects`, external: false },
-        { name: navDict.experience, href: `/${lang}#experience`, external: false },
-        { name: navDict.testimonials, href: `/${lang}#testimonials`, external: false },
+        { name: navDict.about, href: `/${lang}${trackPrefix}#about`, external: false },
+        { name: navDict.stack, href: `/${lang}${trackPrefix}#stack`, external: false },
+        { name: navDict.projects, href: `/${lang}${trackPrefix}#projects`, external: false },
+        { name: navDict.experience, href: `/${lang}${trackPrefix}#experience`, external: false },
+        { name: navDict.testimonials, href: `/${lang}${trackPrefix}#testimonials`, external: false },
       ],
     },
     {
@@ -75,77 +88,93 @@ const Footer = ({ lang, dict, navDict, currentTrack = "all" }: FooterProps) => {
   ];
 
   return (
-    <footer className="bg-black text-white py-16 px-6 sm:px-8 lg:px-14 border-t border-neutral-900 w-full box-border">
-      <div className="max-w-300 mx-auto flex flex-col gap-12">
-
-        {/* Top Row */}
+    <footer
+      className={`bg-[#111214] text-[#F5F4F0] pt-14 pb-10 px-5 sm:px-8 lg:px-12 border-t border-white/10 w-full ${
+        isStandalone ? "rounded-t-[2rem] lg:rounded-t-[3rem]" : ""
+      }`}
+    >
+      <div className="max-w-7xl mx-auto flex flex-col gap-12">
+        {/* Columns Row */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-10 lg:gap-6">
-          {/* Brand column */}
-          <div className="sm:col-span-2 lg:col-span-2 flex flex-col items-start gap-5">
-            {/* Logo */}
+          {/* Brand Column */}
+          <div className="sm:col-span-2 flex flex-col items-start gap-5">
             <div className="flex items-center gap-3">
-              <div className="w-12 h-12 bg-primary border-2 border-primary flex items-center justify-center" style={{ boxShadow: "3px 3px 0 #fff" }}>
-                <span className="text-black font-bold text-base tracking-widest font-heading">MK</span>
+              <div className="w-11 h-11 rounded-full bg-[#FF6B4A] flex items-center justify-center shrink-0">
+                <span className="text-[#111214] font-bold text-sm font-display">
+                  MK
+                </span>
               </div>
               <div>
-                <p className="font-bold text-white text-[18px] leading-tight tracking-wide uppercase font-heading">
+                <p className="font-bold text-[#F5F4F0] text-base leading-tight font-display">
                   {isRtl ? "موسى موسى كانيكي" : "Musa Musa Kannike"}
                 </p>
-                <p className="text-primary text-[13px] font-semibold tracking-widest uppercase font-heading">{isRtl ? "كودياك" : "Codiac"}</p>
+                <p className="text-[#FF6B4A] text-xs font-semibold uppercase tracking-widest font-display mt-0.5">
+                  {isRtl ? "كودياك" : "Codiac"}
+                </p>
               </div>
             </div>
 
-            {/* Tagline */}
-            <p className="text-[#D4D4D4] text-[15px] font-medium leading-relaxed max-w-xs tracking-wide">
+            <p className="text-[#A8AAB0] text-sm leading-relaxed max-w-xs">
               {dict.tagline}
             </p>
 
-            {/* CV Download & Language Switch Button */}
-            <div className="flex flex-wrap items-center gap-3 mt-2">
-              <div className="relative">
-                <div className="absolute inset-0 border-2 border-primary bg-primary translate-x-1.5 translate-y-1.5" />
-                <a
-                  href="/musa-musa-kannike-fullstack-cv.pdf"
-                  download
-                  className="relative bg-primary text-black border-2 border-primary font-extrabold px-6 py-3 uppercase tracking-wider text-sm cursor-pointer select-none transition-transform duration-100 ease-out hover:-translate-x-0.5 hover:-translate-y-0.5 active:translate-x-1.5 active:translate-y-1.5 inline-block font-heading"
-                >
-                  {dict.downloadCv}
-                </a>
-              </div>
+            <div className="flex flex-wrap items-center gap-2.5 pt-1">
+              <a
+                href="/musa-musa-kannike-fullstack-cv.pdf"
+                download
+                className="rounded-full bg-white/10 hover:bg-[#FF6B4A] hover:text-[#111214] text-[#F5F4F0] px-5 py-2.5 text-xs font-semibold uppercase transition-colors duration-200 font-display"
+              >
+                {dict.downloadCv}
+              </a>
 
               <button
+                type="button"
                 onClick={() => handleLanguageSwitch(navDict.targetLang as Locale)}
-                className="border-2 border-neutral-700 bg-neutral-900 text-white hover:border-primary hover:text-primary px-4 py-2.5 text-xs font-bold uppercase tracking-wider transition-colors"
+                className="rounded-full border border-white/15 hover:border-[#FF6B4A] text-[#F5F4F0] hover:text-[#FF6B4A] px-4 py-2.5 text-xs font-semibold transition-colors duration-200"
               >
-                🌐 {navDict.switchTo}
+                {navDict.switchTo}
               </button>
+
+              <Magnetic strength={5}>
+                <button
+                  type="button"
+                  onClick={() => scrollTo(0)}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.04] hover:bg-white hover:text-[#111214] text-[#F5F4F0] px-4 py-2.5 text-xs font-semibold transition-colors duration-200 font-display"
+                >
+                  <span aria-hidden="true">↑</span>
+                  <span>{dict.backToTop}</span>
+                </button>
+              </Magnetic>
             </div>
           </div>
 
-          {/* Link columns */}
+          {/* Link Columns */}
           {footerLinks.map((section) => (
             <div key={section.title} className="flex flex-col items-start">
-              <h3 className="font-extrabold text-white text-[16px] tracking-wider uppercase font-heading">
+              <h3 className="font-semibold text-[#F5F4F0] text-xs uppercase tracking-widest mb-4 font-display">
                 {section.title}
               </h3>
-              <div className="w-10 h-[2.5px] bg-primary mt-2 mb-6" />
-              <ul className="flex flex-col gap-3.5 w-full p-0 m-0 list-none">
+              <ul className="flex flex-col gap-2.5 w-full p-0 m-0 list-none">
                 {section.links.map((link) => (
                   <li key={link.name}>
                     {link.external ? (
                       <a
                         href={link.href}
-                        target="_blank"
-                        rel="noopener noreferrer"
+                        target={link.href.startsWith("mailto:") ? undefined : "_blank"}
+                        rel={
+                          link.href.startsWith("mailto:")
+                            ? undefined
+                            : "noopener noreferrer"
+                        }
                         aria-label={`${link.name} (opens in new tab)`}
-                        className="text-[#A3A3A3] hover:text-primary transition-colors duration-200 text-[15px] font-medium"
+                        className="text-[#A8AAB0] hover:text-[#FF6B4A] transition-colors duration-200 text-sm"
                       >
                         {link.name}
                       </a>
                     ) : (
                       <Link
                         href={link.href}
-                        className="text-[#A3A3A3] hover:text-primary transition-colors duration-200 text-[15px] font-medium"
+                        className="text-[#A8AAB0] hover:text-[#FF6B4A] transition-colors duration-200 text-sm"
                       >
                         {link.name}
                       </Link>
@@ -157,21 +186,35 @@ const Footer = ({ lang, dict, navDict, currentTrack = "all" }: FooterProps) => {
           ))}
         </div>
 
-        {/* Separator */}
-        <hr className="border-t border-neutral-800 my-0" />
+        {/* Monumental Edge-to-Edge Wordmark (Patrick/Decker finale) */}
+        <div className="pt-4 border-t border-white/10 overflow-hidden select-none">
+          <p
+            aria-hidden="true"
+            className="text-[clamp(3.75rem,14.5vw,13rem)] font-bold leading-[0.88] tracking-[-0.04em] text-[#F5F4F0]/95 font-display text-center sm:text-start"
+          >
+            {dict.wordmark}
+          </p>
+        </div>
 
-        {/* Bottom Row */}
-        <div className="flex flex-col md:flex-row items-center justify-between gap-4 text-zinc-500 text-sm font-semibold tracking-wide">
+        {/* Legal Row */}
+        <div className="flex flex-col md:flex-row items-center justify-between gap-4 pt-4 border-t border-white/10 text-[#A8AAB0] text-xs sm:text-sm">
           <p className="text-center md:text-start">
             © {new Date().getFullYear()} {dict.rights}
           </p>
           <p className="text-center">
-            {dict.builtWith} <Link href="https://www.a1info.tech/" target="_blank" rel="noopener noreferrer" className="text-primary">A1 info tech</Link> {dict.uiInspiration}
+            {dict.builtWith}{" "}
+            <a
+              href="https://www.a1info.tech/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-[#FF6B4A] underline underline-offset-4 hover:text-white transition-colors"
+            >
+              A1 info tech
+            </a>{" "}
+            {dict.uiInspiration}
           </p>
         </div>
       </div>
     </footer>
   );
-};
-
-export default Footer;
+}
