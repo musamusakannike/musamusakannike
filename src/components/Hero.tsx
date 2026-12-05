@@ -165,7 +165,7 @@ export default function Hero({
                 <span className="text-2xl sm:text-4xl font-bold leading-none text-[#121316] tabular-nums font-display">
                   {stat.value}
                 </span>
-                <span className="text-[11px] sm:text-xs font-medium text-[#54565B] uppercase tracking-wider">
+                <span className="text-[11px] sm:text-xs font-medium text-[#54565B] uppercase tracking-wider leading-[1.35] min-h-[2.7em] sm:min-h-0">
                   {stat.label}
                 </span>
               </div>

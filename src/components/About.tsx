@@ -170,29 +170,33 @@ export default function About({
           </span>
         </div>
 
-        {/* Scroll-Scrubbed Manifesto Statement */}
+        {/* Scroll-Scrubbed Manifesto Statement (tokenized on desktop full tier only) */}
         <div ref={manifestoRef} className="mb-16 lg:mb-20 max-w-5xl">
           <h2 className="text-[clamp(1.85rem,3.8vw,3.35rem)] font-bold leading-[1.15] tracking-[-0.02em] text-[#121316] font-display whitespace-pre-line mb-6">
-            {manifestoHeadingTokens.map((token, idx) =>
-              /\s+/.test(token) ? (
-                <React.Fragment key={idx}>{token}</React.Fragment>
-              ) : (
-                <span key={idx} data-scrub-word className="inline">
-                  {token}
-                </span>
-              )
-            )}
+            {capabilities.enableScrub && capabilities.tier === "full"
+              ? manifestoHeadingTokens.map((token, idx) =>
+                  /\s+/.test(token) ? (
+                    <React.Fragment key={idx}>{token}</React.Fragment>
+                  ) : (
+                    <span key={idx} data-scrub-word className="inline">
+                      {token}
+                    </span>
+                  )
+                )
+              : dict.heading}
           </h2>
           <p className="text-[clamp(1.1rem,1.8vw,1.5rem)] leading-[1.6] font-medium text-[#121316]/90">
-            {manifestoBioTokens.map((token, idx) =>
-              /\s+/.test(token) ? (
-                <React.Fragment key={idx}>{token}</React.Fragment>
-              ) : (
-                <span key={idx} data-scrub-word className="inline">
-                  {token}
-                </span>
-              )
-            )}
+            {capabilities.enableScrub && capabilities.tier === "full"
+              ? manifestoBioTokens.map((token, idx) =>
+                  /\s+/.test(token) ? (
+                    <React.Fragment key={idx}>{token}</React.Fragment>
+                  ) : (
+                    <span key={idx} data-scrub-word className="inline">
+                      {token}
+                    </span>
+                  )
+                )
+              : dict.bio1}
           </p>
         </div>
 

@@ -211,10 +211,6 @@
   animation-play-state: paused;
 }
 
-.marquee-static {
-  display: none;
-}
-
 /* Subtle route transition entrance */
 @keyframes routeEnter {
   from {
@@ -287,28 +283,28 @@ html[data-motion-tier="reduced"] .intro-curtain {
   }
 
   .animate-marquee {
-    display: none !important;
+    animation: none !important;
+    width: auto !important;
+    flex-wrap: wrap !important;
+    justify-content: center !important;
+    white-space: normal !important;
+    row-gap: 0.5rem;
   }
 
-  .marquee-static {
-    display: flex !important;
+  [data-marquee-dup="true"] {
+    display: none !important;
   }
 }
 
 html[data-motion-tier="reduced"] .animate-marquee {
+  animation: none !important;
+  width: auto !important;
+  flex-wrap: wrap !important;
+  justify-content: center !important;
+  white-space: normal !important;
+  row-gap: 0.5rem;
+}
+
+html[data-motion-tier="reduced"] [data-marquee-dup="true"] {
   display: none !important;
-}
-
-html[data-motion-tier="reduced"] .marquee-static {
-  display: flex !important;
-}
-
-@media (max-width: 1023px) {
-  #stack,
-  #projects,
-  #experience,
-  #testimonials {
-    content-visibility: auto;
-    contain-intrinsic-size: auto 700px;
-  }
 }

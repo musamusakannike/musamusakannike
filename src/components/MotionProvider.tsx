@@ -12,14 +12,16 @@ import React, {
 import { usePathname } from "next/navigation";
 import type Lenis from "lenis";
 import type { Locale } from "@/app/[lang]/dictionaries";
+import dynamic from "next/dynamic";
 import {
   DEFAULT_CAPABILITIES,
   detectMotionCapabilities,
   startFpsGuard,
   type MotionCapabilities,
 } from "@/lib/motion";
-import CustomCursor from "./CustomCursor";
 import IntroCurtain from "./IntroCurtain";
+
+const CustomCursor = dynamic(() => import("./CustomCursor"), { ssr: false });
 
 type MotionContextValue = {
   capabilities: MotionCapabilities;
@@ -259,7 +261,9 @@ export default function MotionProvider({
       >
         {children}
       </div>
-      <CustomCursor />
+      {capabilities.enableCursor && capabilities.tier === "full" ? (
+        <CustomCursor />
+      ) : null}
     </MotionContext.Provider>
   );
 }

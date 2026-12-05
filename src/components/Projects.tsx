@@ -59,10 +59,11 @@ export default function Projects({
   );
 
   const eyebrowLabel = dict.tag.replace(/^\/\/\s*/, "");
+  const isIndex = viewMode === "index";
   const enableFollower =
     capabilities.isFinePointer &&
     !capabilities.prefersReducedMotion &&
-    viewMode === "index";
+    isIndex;
 
   // Setup gsap.quickTo for smooth cursor-tracking project preview
   useEffect(() => {
@@ -186,107 +187,229 @@ export default function Projects({
           </span>
         </Reveal>
 
-        {/* DESKTOP INDEX VIEW (Patrick-inspired editorial rows + cursor preview follower) */}
+        {/* UNIFIED RESPONSIVE PROJECTS LIST (Desktop Index rows + Mobile/Grid Cards) */}
         <div
-          className={viewMode === "index" ? "hidden lg:block relative" : "hidden"}
-          onMouseMove={handleListMouseMove}
-          onMouseLeave={() => {
-            setHoveredIdx(null);
-            setCursorLabel(null);
-          }}
+          className="relative"
+          onMouseMove={isIndex ? handleListMouseMove : undefined}
+          onMouseLeave={
+            isIndex
+              ? () => {
+                  setHoveredIdx(null);
+                  setCursorLabel(null);
+                }
+              : undefined
+          }
         >
-          <div className="divide-y divide-[rgba(18,19,22,0.12)] border-y border-[rgba(18,19,22,0.12)]">
+          <div
+            className={
+              isIndex
+                ? "grid grid-cols-1 md:grid-cols-2 gap-6 lg:block lg:divide-y lg:divide-[rgba(18,19,22,0.12)] lg:border-y lg:border-[rgba(18,19,22,0.12)]"
+                : "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+            }
+          >
             {relevantProjects.map((project, index) => {
               const localized =
                 projectItems[project.slug as keyof typeof projectItems] ||
                 project;
-              const isDimmed = hoveredIdx !== null && hoveredIdx !== index;
+              const isDimmed = isIndex && hoveredIdx !== null && hoveredIdx !== index;
 
               return (
-                <article
+                <Reveal
                   key={project.id}
-                  onMouseEnter={(e) => {
-                    setHoveredIdx(index);
-                    updateFollowerPos(e.clientX, e.clientY);
-                    setCursorLabel(dict.viewProject);
-                  }}
-                  onMouseLeave={() => {
-                    setCursorLabel(null);
-                  }}
-                  className={`group py-8 xl:py-9 flex items-center justify-between gap-8 transition-opacity duration-300 ${
-                    isDimmed ? "opacity-40" : "opacity-100"
-                  }`}
+                  delay={(index % 3) * 50}
+                  className={isIndex ? "h-full lg:h-auto" : "h-full"}
                 >
-                  <Link
-                    href={`/${lang}/projects/${project.slug}`}
-                    prefetch={false}
-                    className="flex items-baseline gap-7 xl:gap-10 min-w-0 flex-1"
+                  <article
+                    onMouseEnter={
+                      isIndex
+                        ? (e) => {
+                            setHoveredIdx(index);
+                            updateFollowerPos(e.clientX, e.clientY);
+                            setCursorLabel(dict.viewProject);
+                          }
+                        : undefined
+                    }
+                    onMouseLeave={isIndex ? () => setCursorLabel(null) : undefined}
+                    className={
+                      isIndex
+                        ? `group flex flex-col h-full rounded-3xl bg-[#F8F7F4] border border-[rgba(18,19,22,0.12)] overflow-hidden hover:border-[rgba(18,19,22,0.28)] lg:h-auto lg:flex-row lg:items-center lg:justify-between lg:gap-8 lg:rounded-none lg:bg-transparent lg:border-0 lg:overflow-visible lg:py-8 xl:py-9 transition-[border-color,opacity] duration-300 ${
+                            isDimmed ? "lg:opacity-40" : "lg:opacity-100"
+                          }`
+                        : "group flex flex-col h-full rounded-3xl bg-[#F8F7F4] border border-[rgba(18,19,22,0.12)] overflow-hidden hover:border-[rgba(18,19,22,0.28)] transition-colors duration-300"
+                    }
                   >
-                    <span className="ghost-index text-[clamp(2.4rem,4vw,3.85rem)] font-bold leading-none tabular-nums font-display shrink-0">
-                      {String(index + 1).padStart(2, "0")}
-                    </span>
+                    {/* Thumbnail Image (hidden on desktop index view where cursor follower provides preview) */}
+                    <Link
+                      href={`/${lang}/projects/${project.slug}`}
+                      prefetch={false}
+                      className={`relative w-full aspect-[16/10] overflow-hidden bg-[#EFECE6] ${
+                        isIndex ? "block lg:hidden" : "block"
+                      }`}
+                    >
+                      <Image
+                        src={project.image}
+                        alt={`${localized.name} — ${localized.tagline}`}
+                        fill
+                        sizes={
+                          isIndex
+                            ? "(max-width: 768px) 100vw, 50vw"
+                            : "(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                        }
+                        loading="lazy"
+                        className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                      />
+                      <span className="absolute top-3 start-3 rounded-full bg-[#111214]/85 text-[#F5F4F0] px-2.5 py-1 text-[11px] font-semibold tabular-nums backdrop-blur-xs font-display">
+                        {String(index + 1).padStart(2, "0")} · {localized.year}
+                      </span>
+                    </Link>
 
-                    <div className="min-w-0">
-                      <h3 className="text-[clamp(1.65rem,3vw,2.85rem)] font-bold leading-tight text-[#121316] font-display transition-transform duration-300 group-hover:translate-x-2 rtl:group-hover:-translate-x-2">
-                        {localized.name}
-                      </h3>
-                      <p className="text-sm text-[#54565B] mt-1.5 flex items-center gap-x-2.5 gap-y-0.5 flex-wrap">
-                        <span className="text-[#C2351C] font-semibold">
-                          {localized.tagline}
-                        </span>
-                        <span className="inline-flex items-center gap-2 whitespace-nowrap text-[#54565B]">
-                          <span aria-hidden="true" className="text-[#686B72]">
-                            ·
-                          </span>
-                          <span>{localized.role}</span>
-                          <span aria-hidden="true" className="text-[#686B72]">
-                            ·
-                          </span>
-                          <span className="tabular-nums">{localized.year}</span>
-                        </span>
-                      </p>
-                    </div>
-                  </Link>
-
-                  <div
-                    className="flex items-center gap-5 shrink-0"
-                    onMouseEnter={() => setCursorLabel(null)}
-                    onMouseLeave={() => setCursorLabel(dict.viewProject)}
-                  >
-                    <div className="hidden xl:flex flex-wrap gap-1.5 max-w-[230px] justify-end">
-                      {localized.tags.slice(0, 2).map((tag) => (
-                        <span
-                          key={tag}
-                          className="rounded-full border border-[rgba(18,19,22,0.12)] bg-[#F8F7F4] px-3 py-1 text-[11px] font-medium text-[#54565B]"
-                        >
-                          {tag}
-                        </span>
-                      ))}
-                    </div>
-
-                    <div className="flex items-center gap-3">
-                      <Link
-                        href={`/${lang}/projects/${project.slug}`}
-                    prefetch={false}
-                        className="rounded-full bg-[#111214] hover:bg-[#D94126] text-[#F5F4F0] px-4 py-2 text-xs font-semibold transition-colors font-display"
+                    {/* Content Body */}
+                    <div
+                      className={
+                        isIndex
+                          ? "flex flex-col flex-1 p-6 gap-4 lg:p-0 lg:flex-row lg:items-center lg:justify-between lg:gap-8 lg:min-w-0"
+                          : "flex flex-col flex-1 p-6 gap-4"
+                      }
+                    >
+                      {/* Start: Index + Heading + Metadata */}
+                      <div
+                        className={
+                          isIndex
+                            ? "flex flex-col gap-3 flex-1 min-w-0 lg:flex-row lg:items-baseline lg:gap-7 xl:gap-10"
+                            : "flex flex-col gap-3 flex-1 min-w-0"
+                        }
                       >
-                        {dict.caseStudy}
-                      </Link>
-                      {localized.links.slice(0, 2).map((link) => (
-                        <a
-                          key={link.label}
-                          href={link.href}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="text-xs font-semibold text-[#121316] hover:text-[#C2351C] transition-colors inline-flex items-center whitespace-nowrap"
+                        {isIndex && (
+                          <Link
+                            href={`/${lang}/projects/${project.slug}`}
+                            prefetch={false}
+                            tabIndex={-1}
+                            aria-hidden="true"
+                            className="hidden lg:block ghost-index text-[clamp(2.4rem,4vw,3.85rem)] font-bold leading-none tabular-nums font-display shrink-0"
+                          >
+                            {String(index + 1).padStart(2, "0")}
+                          </Link>
+                        )}
+
+                        <div className="min-w-0 flex-1 flex flex-col">
+                          <h3
+                            className={
+                              isIndex
+                                ? "font-bold text-[#121316] text-xl font-display lg:text-[clamp(1.65rem,3vw,2.85rem)] lg:leading-tight lg:transition-transform lg:duration-300 lg:group-hover:translate-x-2 rtl:lg:group-hover:-translate-x-2"
+                                : "font-bold text-[#121316] text-xl font-display"
+                            }
+                          >
+                            <Link
+                              href={`/${lang}/projects/${project.slug}`}
+                              prefetch={false}
+                              className="hover:text-[#C2351C] lg:group-hover:text-[#121316] transition-colors"
+                            >
+                              {localized.name}
+                            </Link>
+                          </h3>
+
+                          <p
+                            className={
+                              isIndex
+                                ? "text-[#C2351C] text-xs font-semibold mt-0.5 lg:text-sm lg:text-[#54565B] lg:font-normal lg:mt-1.5 lg:flex lg:items-center lg:gap-x-2.5 lg:gap-y-0.5 lg:flex-wrap"
+                                : "text-[#C2351C] text-xs font-semibold mt-0.5"
+                            }
+                          >
+                            <span className={isIndex ? "lg:text-[#C2351C] lg:font-semibold" : undefined}>
+                              {localized.tagline}
+                            </span>
+                            {isIndex && (
+                              <span className="hidden lg:inline-flex items-center gap-2 whitespace-nowrap text-[#54565B]">
+                                <span aria-hidden="true" className="text-[#686B72]">
+                                  ·
+                                </span>
+                                <span>{localized.role}</span>
+                                <span aria-hidden="true" className="text-[#686B72]">
+                                  ·
+                                </span>
+                                <span className="tabular-nums">{localized.year}</span>
+                              </span>
+                            )}
+                          </p>
+
+                          <p
+                            className={`text-[#54565B] text-sm leading-relaxed mt-3 flex-1 ${
+                              isIndex ? "lg:hidden" : ""
+                            }`}
+                          >
+                            {localized.description}
+                          </p>
+                        </div>
+                      </div>
+
+                      {/* End: Tags + Case Study + Live Links */}
+                      <div
+                        className={
+                          isIndex
+                            ? "flex flex-col gap-3 mt-auto lg:mt-0 lg:flex-row lg:items-center lg:gap-5 lg:shrink-0"
+                            : "flex flex-col gap-3 mt-auto"
+                        }
+                        onMouseEnter={isIndex ? () => setCursorLabel(null) : undefined}
+                        onMouseLeave={
+                          isIndex ? () => setCursorLabel(dict.viewProject) : undefined
+                        }
+                      >
+                        <div
+                          className={
+                            isIndex
+                              ? "flex flex-wrap gap-1.5 lg:hidden xl:flex xl:max-w-[230px] xl:justify-end"
+                              : "flex flex-wrap gap-1.5"
+                          }
                         >
-                          {link.label}
-                          <ExternalIcon isRtl={isRtl} />
-                        </a>
-                      ))}
+                          {localized.tags.slice(0, 4).map((tag, ti) => (
+                            <span
+                              key={tag}
+                              className={`rounded-full border border-[rgba(18,19,22,0.12)] bg-white lg:bg-[#F8F7F4] px-2.5 lg:px-3 py-0.5 lg:py-1 text-[11px] font-medium text-[#54565B] ${
+                                isIndex && ti >= 2 ? "xl:hidden" : ""
+                              }`}
+                            >
+                              {tag}
+                            </span>
+                          ))}
+                        </div>
+
+                        <div
+                          className={
+                            isIndex
+                              ? "flex flex-wrap items-center gap-3 pt-3 border-t border-[rgba(18,19,22,0.1)] lg:pt-0 lg:border-t-0"
+                              : "flex flex-wrap items-center gap-3 pt-3 border-t border-[rgba(18,19,22,0.1)]"
+                          }
+                        >
+                          <Link
+                            href={`/${lang}/projects/${project.slug}`}
+                            prefetch={false}
+                            className={
+                              isIndex
+                                ? "text-xs font-bold text-[#C2351C] hover:text-[#121316] uppercase font-display lg:rounded-full lg:bg-[#111214] lg:hover:bg-[#D94126] lg:text-[#F5F4F0] lg:hover:text-[#F5F4F0] lg:px-4 lg:py-2 lg:font-semibold lg:normal-case transition-colors"
+                                : "text-xs font-bold text-[#C2351C] hover:text-[#121316] transition-colors uppercase font-display"
+                            }
+                          >
+                            {dict.caseStudy}
+                          </Link>
+                          {localized.links.map((link, li) => (
+                            <a
+                              key={link.label}
+                              href={link.href}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className={`text-xs font-semibold text-[#121316] hover:text-[#C2351C] transition-colors inline-flex items-center whitespace-nowrap ${
+                                isIndex && li >= 2 ? "lg:hidden" : ""
+                              }`}
+                            >
+                              {link.label}
+                              <ExternalIcon isRtl={isRtl} />
+                            </a>
+                          ))}
+                        </div>
+                      </div>
                     </div>
-                  </div>
-                </article>
+                  </article>
+                </Reveal>
               );
             })}
           </div>
@@ -327,97 +450,6 @@ export default function Projects({
               </div>
             </div>
           )}
-        </div>
-
-        {/* MOBILE / TOUCH ALWAYS + DESKTOP GRID MODE */}
-        <div
-          className={
-            viewMode === "grid"
-              ? "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
-              : "grid grid-cols-1 md:grid-cols-2 gap-6 lg:hidden"
-          }
-        >
-          {relevantProjects.map((project, index) => {
-            const localized =
-              projectItems[project.slug as keyof typeof projectItems] || project;
-            return (
-              <Reveal key={project.id} delay={(index % 3) * 60}>
-                <article className="flex flex-col h-full rounded-3xl bg-[#F8F7F4] border border-[rgba(18,19,22,0.12)] overflow-hidden group hover:border-[rgba(18,19,22,0.28)] transition-colors duration-300">
-                  <Link
-                    href={`/${lang}/projects/${project.slug}`}
-                        prefetch={false}
-                    className="relative w-full aspect-[16/10] overflow-hidden bg-[#EFECE6] block"
-                  >
-                    <Image
-                      src={project.image}
-                      alt={`${localized.name} — ${localized.tagline}`}
-                      fill
-                      sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                      loading="lazy"
-                      className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-                    />
-                    <span className="absolute top-3 start-3 rounded-full bg-[#111214]/85 text-[#F5F4F0] px-2.5 py-1 text-[11px] font-semibold tabular-nums backdrop-blur-xs font-display">
-                      {String(index + 1).padStart(2, "0")} · {localized.year}
-                    </span>
-                  </Link>
-
-                  <div className="flex flex-col gap-3 p-6 flex-1">
-                    <div>
-                      <h3 className="font-bold text-[#121316] text-xl font-display">
-                        <Link
-                          href={`/${lang}/projects/${project.slug}`}
-                        prefetch={false}
-                          className="hover:text-[#C2351C] transition-colors"
-                        >
-                          {localized.name}
-                        </Link>
-                      </h3>
-                      <p className="text-[#C2351C] text-xs font-semibold mt-0.5">
-                        {localized.tagline}
-                      </p>
-                    </div>
-
-                    <p className="text-[#54565B] text-sm leading-relaxed flex-1">
-                      {localized.description}
-                    </p>
-
-                    <div className="flex flex-wrap gap-1.5">
-                      {localized.tags.slice(0, 4).map((tag) => (
-                        <span
-                          key={tag}
-                          className="rounded-full border border-[rgba(18,19,22,0.12)] bg-white px-2.5 py-0.5 text-[11px] font-medium text-[#54565B]"
-                        >
-                          {tag}
-                        </span>
-                      ))}
-                    </div>
-
-                    <div className="flex flex-wrap items-center gap-3 pt-3 border-t border-[rgba(18,19,22,0.1)] mt-auto">
-                      <Link
-                        href={`/${lang}/projects/${project.slug}`}
-                        prefetch={false}
-                        className="text-xs font-bold text-[#C2351C] hover:text-[#121316] transition-colors uppercase font-display"
-                      >
-                        {dict.caseStudy}
-                      </Link>
-                      {localized.links.map((link) => (
-                        <a
-                          key={link.label}
-                          href={link.href}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="text-xs font-semibold text-[#121316] hover:text-[#C2351C] transition-colors inline-flex items-center"
-                        >
-                          {link.label}
-                          <ExternalIcon isRtl={isRtl} />
-                        </a>
-                      ))}
-                    </div>
-                  </div>
-                </article>
-              </Reveal>
-            );
-          })}
         </div>
 
         {/* View All Projects Pill */}
