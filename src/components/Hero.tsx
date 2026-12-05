@@ -81,7 +81,7 @@ export default function Hero({
         {/* Start Column: Editorial Typography & Controls */}
         <div className="lg:col-span-7 flex flex-col items-start gap-6 sm:gap-8">
           {/* Minimal Hairline Eyebrow */}
-          <div className="inline-flex items-center gap-2 text-[10.5px] sm:text-xs font-semibold uppercase tracking-[0.05em] sm:tracking-[0.14em] leading-4 text-[#54565B] font-display">
+          <div className="inline-flex items-center gap-2 text-[9.5px] sm:text-xs font-semibold uppercase tracking-[0.03em] sm:tracking-[0.14em] leading-4 text-[#54565B] font-display">
             <span
               className="h-1.5 w-1.5 rounded-full bg-[#D94126] shrink-0"
               aria-hidden="true"
@@ -110,7 +110,7 @@ export default function Hero({
           </h1>
 
           {/* Lead Summary */}
-          <p className="text-[#54565B] text-[0.9375rem] sm:text-base lg:text-[1.125rem] leading-[1.68] max-w-[56ch] font-normal">
+          <p className="text-[#54565B] text-[0.875rem] sm:text-base lg:text-[1.125rem] leading-[1.68] max-w-[56ch] font-normal">
             {dict.description}
           </p>
 
@@ -118,12 +118,12 @@ export default function Hero({
           <TrackSwitcher currentTrack={currentTrack} lang={lang} />
 
           {/* Pill CTAs */}
-          <div className="flex flex-wrap items-center gap-3.5 pt-1">
+          <div className="flex flex-wrap items-center gap-3 sm:gap-3.5 pt-1">
             <Magnetic>
               <button
                 type="button"
                 onClick={() => scrollTo("#projects")}
-                className="group inline-flex items-center justify-center gap-2.5 rounded-full bg-[#111214] hover:bg-[#D94126] text-[#F5F4F0] font-semibold text-sm sm:text-[15px] px-7 py-3.5 transition-colors duration-200 font-display"
+                className="group inline-flex items-center justify-center gap-2 rounded-full bg-[#111214] hover:bg-[#D94126] text-[#F5F4F0] font-semibold text-sm sm:text-[15px] px-5 sm:px-7 py-3.5 transition-colors duration-200 font-display"
               >
                 <span>{dict.viewWork}</span>
                 <svg
@@ -151,7 +151,7 @@ export default function Hero({
               <button
                 type="button"
                 onClick={() => scrollTo("#contact")}
-                className="inline-flex items-center justify-center rounded-full border border-[rgba(18,19,22,0.22)] bg-white/80 hover:bg-white hover:border-[#121316] text-[#121316] font-semibold text-sm sm:text-[15px] px-7 py-3.5 transition-colors duration-200 font-display"
+                className="inline-flex items-center justify-center rounded-full border border-[rgba(18,19,22,0.22)] bg-white/80 hover:bg-white hover:border-[#121316] text-[#121316] font-semibold text-sm sm:text-[15px] px-5 sm:px-7 py-3.5 transition-colors duration-200 font-display"
               >
                 {dict.hireMe}
               </button>
