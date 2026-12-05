@@ -339,21 +339,21 @@ html[data-motion-tier="reduced"] [data-marquee-dup="true"] {
 
   #stack {
     content-visibility: auto;
-    contain-intrinsic-size: auto 1050px;
+    contain-intrinsic-size: auto 1300px;
   }
 
-  #projects article {
+  #projects {
     content-visibility: auto;
-    contain-intrinsic-size: auto 540px;
+    contain-intrinsic-size: auto 4400px;
   }
 
-  #experience article {
+  #experience {
     content-visibility: auto;
-    contain-intrinsic-size: auto 320px;
+    contain-intrinsic-size: auto 2200px;
   }
 
   #testimonials {
     content-visibility: auto;
-    contain-intrinsic-size: auto 580px;
+    contain-intrinsic-size: auto 700px;
   }
 }
