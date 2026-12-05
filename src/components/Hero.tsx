@@ -1,9 +1,11 @@
 "use client";
 
-import React from "react";
-import Image from "next/image";
+import React, { useEffect, useRef } from "react";
 import type { Locale, Dictionary } from "@/app/[lang]/dictionaries";
 import type { PortfolioTrack } from "@/data/tracks";
+import { useMotion } from "./MotionProvider";
+import Magnetic from "./Magnetic";
+import TrackSwitcher from "./TrackSwitcher";
 
 type HeroProps = {
   lang: Locale;
@@ -11,169 +13,213 @@ type HeroProps = {
   currentTrack?: PortfolioTrack;
 };
 
-const Hero = ({ lang, dict, currentTrack = "all" }: HeroProps) => {
+export default function Hero({
+  lang,
+  dict,
+  currentTrack = "all",
+}: HeroProps) {
   const isRtl = lang === "ar";
+  const { scrollTo, capabilities } = useMotion();
+  const parallaxRef = useRef<HTMLDivElement>(null);
+  const sectionRef = useRef<HTMLElement>(null);
 
-  const handleScroll = (href: string) => {
-    const el = document.querySelector(href);
-    if (el) el.scrollIntoView({ behavior: "smooth" });
-  };
+  useEffect(() => {
+    if (!capabilities.enableScrub || capabilities.tier !== "full") return;
+    const target = parallaxRef.current;
+    const trigger = sectionRef.current;
+    if (!target || !trigger) return;
+
+    let ctx: { revert: () => void } | null = null;
+    let cancelled = false;
+
+    const timer = window.setTimeout(async () => {
+      try {
+        const [gsapMod, stMod] = await Promise.all([
+          import("gsap"),
+          import("gsap/ScrollTrigger"),
+        ]);
+        if (cancelled) return;
+        const gsap = gsapMod.gsap || gsapMod.default;
+        const ScrollTrigger = stMod.ScrollTrigger || stMod.default;
+        gsap.registerPlugin(ScrollTrigger);
+
+        ctx = gsap.context(() => {
+          gsap.fromTo(
+            target,
+            { yPercent: -5, scale: 1.07 },
+            {
+              yPercent: 5,
+              scale: 1.07,
+              ease: "none",
+              scrollTrigger: {
+                trigger,
+                start: "top top",
+                end: "bottom top",
+                scrub: true,
+              },
+            }
+          );
+        }, sectionRef);
+      } catch {
+        // ignore
+      }
+    }, 140);
+
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+      ctx?.revert();
+    };
+  }, [capabilities.enableScrub, capabilities.tier]);
 
   return (
-    <section>
-      {/* ── Mobile Hero (dark bg) ── */}
-      <section
-        className="relative w-full min-h-[calc(100vh-100px)] flex flex-col lg:hidden justify-center items-start overflow-hidden px-6 sm:px-12 py-16 md:py-24 bg-black"
-        style={{
-          backgroundImage:
-            "linear-gradient(to right, rgba(10, 14, 17, 0.95) 0%, rgba(10, 14, 17, 0.85) 55%, rgba(10, 14, 17, 0.6) 100%), url('/profile.jpg')",
-          backgroundSize: "cover",
-          backgroundPosition: "center top",
-          backgroundRepeat: "no-repeat",
-        }}
-      >
-        <div className="relative w-full max-w-2xl flex flex-col items-start gap-8 z-10">
-          {/* Pill tag */}
-          <div className="inline-flex items-center gap-2 bg-white text-black border-[1.05px] border-black px-3 py-1.5 shadow-[2.5px_2.5px_0px_#0A0E11] select-none">
-            <div className="w-4 h-4 rounded-full bg-primary flex items-center justify-center text-white shrink-0">
-              <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="3">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
-              </svg>
-            </div>
-            <span className="font-extrabold text-xs tracking-widest font-heading">
-              {dict.badge}
-            </span>
+    <section
+      ref={sectionRef}
+      className="relative w-full bg-[#F8F7F4] pt-24 pb-16 sm:pt-28 sm:pb-20 lg:pt-36 lg:pb-24 px-5 sm:px-8 lg:px-12 border-b border-[rgba(18,19,22,0.12)]"
+    >
+      <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
+        {/* Start Column: Editorial Typography & Controls */}
+        <div className="lg:col-span-7 flex flex-col items-start gap-6 sm:gap-8">
+          {/* Minimal Hairline Eyebrow */}
+          <div className="inline-flex items-center gap-2.5 text-xs font-semibold uppercase tracking-[0.14em] text-[#54565B] font-display">
+            <span
+              className="h-1.5 w-1.5 rounded-full bg-[#D94126] shrink-0"
+              aria-hidden="true"
+            />
+            <span>{dict.badge}</span>
           </div>
 
-          <h1 className="text-white text-[40px] sm:text-[48px] font-bold uppercase tracking-tight leading-[1.15] flex flex-col gap-1 font-heading">
+          {/* Single Unified H1 with Line-Mask Reveals */}
+          <h1 className="text-[clamp(2.45rem,5.8vw,5.15rem)] font-bold leading-[1.04] tracking-[-0.03em] text-[#121316] font-display flex flex-col">
             <span className="sr-only">Musa Musa Kannike — </span>
-            <span className="block">{dict.titleLine1}</span>
-            <span className="relative inline">
-              <span className="relative z-50 px-0.5">{dict.titleLine2}</span>
-              <span className="absolute left-0 right-0 bottom-0 h-6.5 bg-primary z-40 max-w-[95%]"></span>
+            <span className="overflow-hidden block">
+              <span className="block hero-line-reveal hero-line-delay-1">
+                {dict.titleLine1}
+              </span>
             </span>
-            <span className="block">{dict.titleLine3}</span>
+            <span className="overflow-hidden block text-[#54565B]">
+              <span className="block hero-line-reveal hero-line-delay-2">
+                {dict.titleLine2}
+              </span>
+            </span>
+            <span className="overflow-hidden block text-[#C2351C]">
+              <span className="block hero-line-reveal hero-line-delay-3">
+                {dict.titleLine3}
+              </span>
+            </span>
           </h1>
 
-          <p className="text-[#D4D4D4] text-[17px] leading-relaxed max-w-md font-medium tracking-wide">
+          {/* Lead Summary */}
+          <p className="text-[#54565B] text-[clamp(1rem,1.25vw,1.15rem)] leading-[1.7] max-w-[56ch] font-normal">
             {dict.description}
           </p>
 
-          <div className="flex flex-col sm:flex-row items-start gap-4 mt-2">
-            <button
-              onClick={() => handleScroll("#projects")}
-              className="inline-flex items-center justify-center border-[3px] border-black bg-primary text-black font-bold uppercase tracking-wider text-[16px] px-7 py-3 transition-all duration-100 ease-out shadow-[4px_4px_0px_#fff] hover:translate-x-0.5 hover:translate-y-0.5 hover:shadow-[2px_2px_0px_#fff] active:translate-x-1 active:translate-y-1 active:shadow-none cursor-pointer font-heading"
-            >
-              {dict.viewWork}
-            </button>
-            <button
-              onClick={() => handleScroll("#contact")}
-              className="inline-flex items-center justify-center border-[3px] border-white bg-transparent text-white font-bold uppercase tracking-wider text-[16px] px-7 py-3 transition-all duration-100 ease-out hover:bg-white hover:text-black cursor-pointer font-heading"
-            >
-              {dict.hireMe}
-            </button>
-          </div>
-        </div>
+          {/* Inline Specialty Track Switcher */}
+          <TrackSwitcher currentTrack={currentTrack} lang={lang} />
 
-        {/* Watermark */}
-        <div className={`absolute -bottom-7.5 ${isRtl ? "-left-7.5" : "-right-7.5"} w-50 h-50 opacity-10 pointer-events-none select-none z-0 flex items-center justify-center`}>
-          <span className="text-white font-bold text-[120px] leading-none font-heading">MK</span>
-        </div>
-      </section>
-
-      {/* ── Desktop Hero ── */}
-      <section className="relative w-full min-h-[calc(100vh-140px)] lg:min-h-screen hidden lg:flex items-center overflow-hidden px-6 sm:px-12 lg:px-20 pt-6 pb-20 lg:py-32 bg-white">
-        <div className="relative w-full max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center z-10 pt-6 lg:pt-16">
-
-          {/* Left / Start column */}
-          <div className="flex flex-col items-start gap-10 w-full col-span-7">
-            <div className="flex flex-col gap-5">
-              {/* Pill */}
-              <div className="inline-flex items-center gap-2 bg-white text-black">
-                <svg className="w-5 h-5 text-primary shrink-0" viewBox="0 0 20 20" fill="currentColor">
-                  <path fillRule="evenodd" d="M12.316 3.051a1 1 0 01.633 1.265l-4 12a1 1 0 11-1.898-.632l4-12a1 1 0 011.265-.633zM5.707 6.293a1 1 0 010 1.414L3.414 10l2.293 2.293a1 1 0 11-1.414 1.414l-3-3a1 1 0 010-1.414l3-3a1 1 0 011.414 0zm8.586 0a1 1 0 011.414 0l3 3a1 1 0 010 1.414l-3 3a1 1 0 11-1.414-1.414L16.586 10l-2.293-2.293a1 1 0 010-1.414z" clipRule="evenodd" />
-                </svg>
-                <span className="font-semibold text-base tracking-wider font-heading">{dict.badge}</span>
-              </div>
-
-              {/* Headline */}
-              <p className="text-black text-[56px] xl:text-[66px] font-bold uppercase tracking-tight leading-[1.1] flex flex-col gap-1.5 font-heading" aria-hidden="true">
-                <span className="block">{dict.titleLine1}</span>
-                <span className="block">{dict.titleLine2}</span>
-                <span className="relative inline">
-                  <span className="relative inline-block self-start mt-1 z-50">{dict.titleLine3}</span>
-                  <span className={`absolute left-0 right-0 -bottom-1 h-12 bg-primary transition-all z-40 transform ${isRtl ? "-skew-x-12" : "skew-x-12"} max-w-[65%]`}></span>
-                </span>
-              </p>
-
-              <p className="text-[#525252] text-[18px] leading-7.5 font-medium max-w-xl">
-                {dict.description}
-              </p>
-            </div>
-
-            {/* Stats row */}
-            <div className="flex items-center gap-8">
-              {dict.stats.map((stat) => (
-                <div key={stat.label} className="flex flex-col">
-                  <span className="text-[40px] font-bold leading-none text-primary font-heading">{stat.value}</span>
-                  <span className="text-sm font-semibold text-[#525252] tracking-wide uppercase">{stat.label}</span>
-                </div>
-              ))}
-            </div>
-
-            {/* CTAs */}
-            <div className="flex flex-col sm:flex-row items-start gap-4 mt-2 w-full sm:w-auto">
+          {/* Pill CTAs */}
+          <div className="flex flex-wrap items-center gap-3.5 pt-1">
+            <Magnetic>
               <button
-                onClick={() => handleScroll("#projects")}
-                className="inline-flex items-center justify-center border-[3px] border-black bg-primary text-black font-bold uppercase tracking-wider text-[16px] px-8 py-3.5 w-full sm:w-auto transition-all duration-100 ease-out shadow-[4px_4px_0px_#0A0E11] hover:translate-x-0.5 hover:translate-y-0.5 hover:shadow-[2px_2px_0px_#0A0E11] active:translate-x-1 active:translate-y-1 active:shadow-none cursor-pointer group font-heading"
+                type="button"
+                onClick={() => scrollTo("#projects")}
+                className="group inline-flex items-center justify-center gap-2.5 rounded-full bg-[#111214] hover:bg-[#D94126] text-[#F5F4F0] font-semibold text-sm sm:text-[15px] px-7 py-3.5 transition-colors duration-200 font-display"
               >
-                {dict.viewWork}
-                <svg className={`w-5 h-5 ${isRtl ? "mr-2.5 rotate-180 group-hover:-translate-x-1" : "ml-2.5 group-hover:translate-x-1"} shrink-0 transition-transform duration-100`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                  <path d="M5 12h14M12 5l7 7-7 7" strokeLinecap="square" strokeLinejoin="miter" />
+                <span>{dict.viewWork}</span>
+                <svg
+                  className={`w-4 h-4 shrink-0 transition-transform duration-200 ${
+                    isRtl
+                      ? "rotate-180 group-hover:-translate-x-1"
+                      : "group-hover:translate-x-1"
+                  }`}
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.2"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M5 12h14M12 5l7 7-7 7"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
                 </svg>
               </button>
+            </Magnetic>
+
+            <Magnetic>
               <button
-                onClick={() => handleScroll("#contact")}
-                className="inline-flex items-center justify-center border-[3px] border-black bg-white text-black font-bold uppercase tracking-wider text-[16px] px-8 py-3.5 w-full sm:w-auto transition-all duration-100 ease-out shadow-[4px_4px_0px_#0A0E11] hover:translate-x-0.5 hover:translate-y-0.5 hover:shadow-[2px_2px_0px_#0A0E11] active:translate-x-1 active:translate-y-1 active:shadow-none cursor-pointer font-heading"
+                type="button"
+                onClick={() => scrollTo("#contact")}
+                className="inline-flex items-center justify-center rounded-full border border-[rgba(18,19,22,0.22)] bg-white/80 hover:bg-white hover:border-[#121316] text-[#121316] font-semibold text-sm sm:text-[15px] px-7 py-3.5 transition-colors duration-200 font-display"
               >
                 {dict.hireMe}
               </button>
-            </div>
+            </Magnetic>
           </div>
 
-          {/* Right / End column — framed photo */}
-          <div className="flex justify-center lg:justify-end w-full col-span-5">
-            <div className="relative w-full max-w-115">
-              {/* Main image frame */}
-              <div className="relative w-full aspect-4/4.5 border-4 border-black bg-white shadow-[10px_10px_0px_#0A0E11] overflow-hidden">
-                <Image
-                  src="/profile.jpg"
-                  alt="Musa Musa Kannike — Fullstack Web & Mobile App Developer, Codiac"
-                  fill
-                  sizes="(max-width: 1024px) 100vw, 40vw"
-                  className="object-cover"
-                  priority
+          {/* Hairline Stats Row (visible across mobile and desktop) */}
+          <div className="w-full pt-6 mt-1 border-t border-[rgba(18,19,22,0.12)] grid grid-cols-3 gap-4 sm:gap-8 max-w-lg">
+            {dict.stats.map((stat) => (
+              <div key={stat.label} className="flex flex-col gap-1">
+                <span className="text-2xl sm:text-4xl font-bold leading-none text-[#121316] tabular-nums font-display">
+                  {stat.value}
+                </span>
+                <span className="text-[11px] sm:text-xs font-medium text-[#54565B] uppercase tracking-wider">
+                  {stat.label}
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* End Column: Studio Portrait Frame */}
+        <div className="lg:col-span-5 w-full max-w-[430px] mx-auto lg:ms-auto lg:me-0">
+          <div className="rounded-[1.75rem] bg-[#EFECE6] border border-[rgba(18,19,22,0.12)] p-2.5 sm:p-3 shadow-[0_24px_60px_-28px_rgba(18,19,22,0.2)]">
+            <div className="relative aspect-[4/5] w-full rounded-[1.25rem] overflow-hidden bg-[#E6E3DC]">
+              <div ref={parallaxRef} className="w-full h-full will-change-transform">
+                <picture>
+                  <source
+                    type="image/avif"
+                    srcSet="/images/profile/profile-480.avif 480w, /images/profile/profile-800.avif 800w, /images/profile/profile-1200.avif 1200w"
+                    sizes="(max-width: 640px) 92vw, (max-width: 1024px) 430px, 36vw"
+                  />
+                  <source
+                    type="image/webp"
+                    srcSet="/images/profile/profile-480.webp 480w, /images/profile/profile-800.webp 800w, /images/profile/profile-1200.webp 1200w"
+                    sizes="(max-width: 640px) 92vw, (max-width: 1024px) 430px, 36vw"
+                  />
+                  <img
+                    src="/images/profile/profile-800.jpg"
+                    srcSet="/images/profile/profile-800.jpg 800w, /images/profile/profile-1200.jpg 1200w"
+                    sizes="(max-width: 640px) 92vw, (max-width: 1024px) 430px, 36vw"
+                    width={800}
+                    height={1000}
+                    alt="Musa Musa Kannike — Fullstack Web & Mobile App Developer, Codiac"
+                    decoding="async"
+                    fetchPriority="high"
+                    className="w-full h-full object-cover object-top"
+                  />
+                </picture>
+              </div>
+            </div>
+
+            {/* Clean Editorial Caption Strip (Zero Portrait Occlusion) */}
+            <div className="flex items-center justify-between gap-3 px-2.5 pt-3 pb-1 text-xs">
+              <div className="inline-flex items-center gap-2 text-[#121316] font-medium">
+                <span
+                  className="h-2 w-2 rounded-full bg-emerald-600 shrink-0"
+                  aria-hidden="true"
                 />
+                <span>{dict.availableForHire}</span>
               </div>
-              {/* Floating badge — top start */}
-              <div className={`absolute -top-4 ${isRtl ? "-right-4" : "-left-4"} bg-primary border-2 border-black px-3 py-2 shadow-[3px_3px_0_#0A0E11]`}>
-                <span className="font-bold text-black text-xs tracking-widest uppercase font-heading">{dict.availableForHire}</span>
-              </div>
-              {/* Floating badge — bottom end */}
-              <div className={`absolute -bottom-4 ${isRtl ? "-left-4" : "-right-4"} bg-black border-2 border-primary px-3 py-2`}>
-                <span className="font-bold text-primary text-xs tracking-widest uppercase font-heading">{dict.productEngineer}</span>
-              </div>
+              <span className="font-semibold text-[#54565B] uppercase tracking-wider font-display text-[11px]">
+                {dict.productEngineer}
+              </span>
             </div>
           </div>
         </div>
-
-        {/* 3D grid decoration */}
-        <div className="absolute bottom-0 left-0 right-0 w-full h-45 sm:h-55 pointer-events-none select-none z-0" aria-hidden="true">
-          <Image src="/3d-grid.png" alt="" fill sizes="100vw" className="object-cover object-bottom" priority />
-        </div>
-      </section>
+      </div>
     </section>
   );
-};
-
-export default Hero;
+}
