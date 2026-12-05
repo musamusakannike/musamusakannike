@@ -3,7 +3,7 @@ import {
   Space_Grotesk,
   Plus_Jakarta_Sans,
   Cairo,
-  IBM_Plex_Sans_Arabic,
+  Alexandria,
 } from "next/font/google";
 import { notFound } from "next/navigation";
 import "@/app/globals.css";
@@ -36,8 +36,7 @@ const cairo = Cairo({
   preload: false,
 });
 
-const ibmPlexArabic = IBM_Plex_Sans_Arabic({
-  weight: ["400", "500", "600", "700"],
+const alexandria = Alexandria({
   subsets: ["arabic", "latin"],
   variable: "--font-sans-ar",
   display: "swap",
@@ -113,7 +112,7 @@ export default async function RootLayout({ children, params }: LayoutProps) {
 
   const isRtl = lang === "ar";
   const fontClasses = isRtl
-    ? `${cairo.variable} ${ibmPlexArabic.variable}`
+    ? `${cairo.variable} ${alexandria.variable}`
     : `${spaceGrotesk.variable} ${plusJakartaSans.variable}`;
 
   const personJsonLd = {

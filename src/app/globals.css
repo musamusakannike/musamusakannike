@@ -304,13 +304,10 @@ html[data-motion-tier="reduced"] .marquee-static {
 }
 
 @media (max-width: 1023px) {
-  #about,
   #stack,
   #projects,
   #experience,
-  #testimonials,
-  #contact,
-  footer {
+  #testimonials {
     content-visibility: auto;
     contain-intrinsic-size: auto 700px;
   }

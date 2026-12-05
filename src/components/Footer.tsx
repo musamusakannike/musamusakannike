@@ -154,7 +154,7 @@ export default function Footer({
               <h3 className="font-semibold text-[#F5F4F0] text-xs uppercase tracking-widest mb-4 font-display">
                 {section.title}
               </h3>
-              <ul className="flex flex-col gap-2.5 w-full p-0 m-0 list-none">
+              <ul className="flex flex-col gap-1 w-full p-0 m-0 list-none">
                 {section.links.map((link) => (
                   <li key={link.name}>
                     {link.external ? (
@@ -167,7 +167,7 @@ export default function Footer({
                             : "noopener noreferrer"
                         }
                         aria-label={`${link.name} (opens in new tab)`}
-                        className="text-[#A8AAB0] hover:text-[#FF6B4A] transition-colors duration-200 text-sm"
+                        className="inline-flex items-center min-h-[28px] py-0.5 text-[#A8AAB0] hover:text-[#FF6B4A] transition-colors duration-200 text-sm"
                       >
                         {link.name}
                       </a>
@@ -175,7 +175,7 @@ export default function Footer({
                       <Link
                         href={link.href}
                         prefetch={false}
-                        className="text-[#A8AAB0] hover:text-[#FF6B4A] transition-colors duration-200 text-sm"
+                        className="inline-flex items-center min-h-[28px] py-0.5 text-[#A8AAB0] hover:text-[#FF6B4A] transition-colors duration-200 text-sm"
                       >
                         {link.name}
                       </Link>

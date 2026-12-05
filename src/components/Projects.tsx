@@ -27,10 +27,15 @@ const ExternalIcon = ({ isRtl }: { isRtl: boolean }) => (
   </svg>
 );
 
+export type ProjectSummaryItem = Omit<
+  Dictionary["projectItems"][keyof Dictionary["projectItems"]],
+  "detail"
+> & { detail?: string[] };
+
 type ProjectsProps = {
   lang: Locale;
   dict: Dictionary["projects"];
-  projectItems: Dictionary["projectItems"];
+  projectItems: Record<string, ProjectSummaryItem>;
   track?: PortfolioTrack;
 };
 
