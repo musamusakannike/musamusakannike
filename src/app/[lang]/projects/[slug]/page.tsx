@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import Magnetic from "@/components/Magnetic";
 import { projects as projectsData } from "@/data/projects";
 import {
   getDictionary,
@@ -24,7 +25,7 @@ export function generateStaticParams() {
     projectsData.map((project) => ({
       lang,
       slug: project.slug,
-    })),
+    }))
   );
 }
 
@@ -78,16 +79,17 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 const ExternalIcon = ({ isRtl }: { isRtl: boolean }) => (
   <svg
-    className={`w-3.5 h-3.5 ${isRtl ? "mr-1" : "ml-1"} inline shrink-0`}
+    className={`w-3.5 h-3.5 ${isRtl ? "me-1.5 -scale-x-100" : "ms-1.5"} inline shrink-0`}
     viewBox="0 0 24 24"
     fill="none"
     stroke="currentColor"
-    strokeWidth="2.5"
+    strokeWidth="2.2"
+    aria-hidden="true"
   >
     <path
       d="M7 17L17 7M17 7H7M17 7V17"
-      strokeLinecap="square"
-      strokeLinejoin="miter"
+      strokeLinecap="round"
+      strokeLinejoin="round"
     />
   </svg>
 );
@@ -96,14 +98,26 @@ export default async function ProjectPage({ params }: Props) {
   const { lang, slug } = await params;
   if (!hasLocale(lang)) notFound();
 
-  const baseProject = projectsData.find((p) => p.slug === slug);
-  if (!baseProject) notFound();
+  const currentIdx = projectsData.findIndex((p) => p.slug === slug);
+  if (currentIdx === -1) notFound();
+
+  const baseProject = projectsData[currentIdx];
+  const prevProject =
+    projectsData[(currentIdx - 1 + projectsData.length) % projectsData.length];
+  const nextProject = projectsData[(currentIdx + 1) % projectsData.length];
 
   const dict = await getDictionary();
   const currentLang = lang as Locale;
   const isRtl = lang === "ar";
   const localized =
     dict.projectItems[slug as keyof typeof dict.projectItems] || baseProject;
+  const prevLocalized =
+    dict.projectItems[prevProject.slug as keyof typeof dict.projectItems] ||
+    prevProject;
+  const nextLocalized =
+    dict.projectItems[nextProject.slug as keyof typeof dict.projectItems] ||
+    nextProject;
+
   const url = `${SITE_URL}/${lang}/projects/${slug}`;
 
   const creativeWorkJsonLd = {
@@ -144,7 +158,7 @@ export default async function ProjectPage({ params }: Props) {
   };
 
   return (
-    <main className="min-h-screen bg-white text-text">
+    <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(creativeWorkJsonLd) }}
@@ -156,111 +170,184 @@ export default async function ProjectPage({ params }: Props) {
 
       <Navbar lang={currentLang} dict={dict.nav} />
 
-      <article className="py-16 lg:py-20 px-6 sm:px-8 lg:px-14">
-        <div className="max-w-225 mx-auto">
-          {/* Breadcrumb */}
-          <nav
-            aria-label="Breadcrumb"
-            className="mb-8 text-[13px] font-semibold uppercase tracking-wide text-[#525252]"
-          >
-            <Link
-              href={`/${lang}`}
-              className="hover:text-primary transition-colors"
+      <main
+        id="main-content"
+        className="min-h-screen bg-[#F8F7F4] text-[#121316] pt-24 sm:pt-28"
+      >
+        <article className="py-12 lg:py-20 px-5 sm:px-8 lg:px-12">
+          <div className="max-w-5xl mx-auto">
+            {/* Breadcrumb */}
+            <nav
+              aria-label="Breadcrumb"
+              className="mb-8 pb-4 border-b border-[rgba(18,19,22,0.12)] text-xs font-semibold uppercase tracking-[0.12em] text-[#54565B] font-display flex items-center flex-wrap gap-2"
             >
-              {dict.projects.breadcrumbHome}
-            </Link>
-            <span className="mx-2">/</span>
-            <Link
-              href={`/${lang}/projects`}
-              className="hover:text-primary transition-colors"
-            >
-              {dict.projects.breadcrumbProjects}
-            </Link>
-            <span className="mx-2">/</span>
-            <span className="text-text">{localized.name}</span>
-          </nav>
-
-          {/* Header */}
-          <div className="mb-10">
-            <span className="block text-base font-semibold tracking-[0.12em] uppercase text-primary mb-3 font-heading">
-              {localized.role} — {localized.year}
-            </span>
-            <h1 className="text-4xl lg:text-[52px] font-bold leading-[1.1] text-text font-heading">
-              {localized.name}
-            </h1>
-            <p className="text-[#525252] text-[18px] font-medium mt-3 font-heading">
-              {localized.tagline}
-            </p>
-          </div>
-
-          {/* Hero image */}
-          <div
-            className="relative w-full aspect-video border-2 border-black overflow-hidden mb-10"
-            style={{ boxShadow: "6px 6px 0px #0A0E11" }}
-          >
-            <Image
-              src={baseProject.image}
-              alt={`${localized.name} — ${localized.tagline}`}
-              fill
-              sizes="(max-width: 900px) 100vw, 900px"
-              className="object-cover"
-              priority
-            />
-          </div>
-
-          {/* Tags */}
-          <div className="flex flex-wrap gap-2 mb-10">
-            {localized.tags.map((tag) => (
-              <span
-                key={tag}
-                className="text-[12px] font-bold uppercase tracking-wide border border-black px-2.5 py-1 text-text bg-[#F3F4F6]"
+              <Link
+                href={`/${lang}`}
+                className="hover:text-[#C2351C] transition-colors"
               >
-                {tag}
-              </span>
-            ))}
-          </div>
-
-          {/* Body */}
-          <div className="flex flex-col gap-5 mb-12">
-            {localized.detail.map((paragraph, i) => (
-              <p
-                key={i}
-                className="text-[#404040] text-[17px] leading-relaxed font-medium"
+                {dict.projects.breadcrumbHome}
+              </Link>
+              <span aria-hidden="true">/</span>
+              <Link
+                href={`/${lang}/projects`}
+                className="hover:text-[#C2351C] transition-colors"
               >
-                {paragraph}
+                {dict.projects.breadcrumbProjects}
+              </Link>
+              <span aria-hidden="true">/</span>
+              <span className="text-[#121316]">{localized.name}</span>
+            </nav>
+
+            {/* Editorial Header */}
+            <div className="mb-10 lg:mb-12">
+              <div className="inline-flex items-center gap-2.5 rounded-full border border-[rgba(18,19,22,0.12)] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#C2351C] mb-5 font-display">
+                <span>{localized.role}</span>
+                <span aria-hidden="true" className="text-[#686B72]">
+                  ·
+                </span>
+                <span className="text-[#121316] tabular-nums">
+                  {localized.year}
+                </span>
+              </div>
+
+              <h1 className="text-[clamp(2.25rem,5.2vw,4.25rem)] font-bold leading-[1.06] tracking-[-0.025em] text-[#121316] font-display">
+                {localized.name}
+              </h1>
+              <p className="text-[#54565B] text-[clamp(1.05rem,1.4vw,1.3rem)] font-medium mt-3 max-w-2xl">
+                {localized.tagline}
               </p>
-            ))}
-          </div>
+            </div>
 
-          {/* Links */}
-          <div className="flex flex-wrap gap-4 pb-12 border-b border-neutral-200">
-            {localized.links.map((link) => (
-              <a
-                key={link.label}
-                href={link.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center justify-center border-[3px] border-black bg-primary text-black font-bold uppercase tracking-wider text-[14px] px-6 py-3 transition-all duration-100 ease-out shadow-[3px_3px_0px_#0A0E11] hover:translate-x-px hover:translate-y-px hover:shadow-[2px_2px_0px_#0A0E11] font-heading"
+            {/* Hero Media Frame */}
+            <div className="relative w-full aspect-[16/10] rounded-3xl border border-[rgba(18,19,22,0.12)] bg-[#EFECE6] overflow-hidden mb-12 shadow-[0_24px_60px_-28px_rgba(18,19,22,0.2)]">
+              <Image
+                src={baseProject.image}
+                alt={`${localized.name} — ${localized.tagline}`}
+                fill
+                sizes="(max-width: 1024px) 100vw, 1024px"
+                className="object-cover"
+                preload={true}
+              />
+            </div>
+
+            {/* Case Study Layout: Sticky Sidebar + Editorial Prose */}
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 pb-16 border-b border-[rgba(18,19,22,0.12)]">
+              <aside className="lg:col-span-4 flex flex-col gap-6 lg:sticky lg:top-28 lg:self-start">
+                <div className="rounded-2xl bg-white border border-[rgba(18,19,22,0.12)] p-6 flex flex-col gap-5">
+                  <div>
+                    <span className="block text-[11px] font-semibold uppercase tracking-widest text-[#686B72] mb-1 font-display">
+                      {isRtl ? "الدور" : "Role"}
+                    </span>
+                    <p className="text-sm font-semibold text-[#121316]">
+                      {localized.role}
+                    </p>
+                  </div>
+
+                  <div>
+                    <span className="block text-[11px] font-semibold uppercase tracking-widest text-[#686B72] mb-1 font-display">
+                      {isRtl ? "السنة" : "Year"}
+                    </span>
+                    <p className="text-sm font-semibold text-[#121316] tabular-nums">
+                      {localized.year}
+                    </p>
+                  </div>
+
+                  <div>
+                    <span className="block text-[11px] font-semibold uppercase tracking-widest text-[#686B72] mb-2 font-display">
+                      {isRtl ? "التقنيات" : "Stack"}
+                    </span>
+                    <div className="flex flex-wrap gap-1.5">
+                      {localized.tags.map((tag) => (
+                        <span
+                          key={tag}
+                          className="rounded-full border border-[rgba(18,19,22,0.12)] bg-[#F8F7F4] px-2.5 py-1 text-[11px] font-medium text-[#121316]"
+                        >
+                          {tag}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex flex-col gap-2.5">
+                  {localized.links.map((link, i) => (
+                    <Magnetic key={link.label} strength={5} className="w-full">
+                      <a
+                        href={link.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className={`w-full inline-flex items-center justify-center rounded-full px-6 py-3 text-xs sm:text-sm font-semibold transition-colors duration-200 font-display ${
+                          i === 0
+                            ? "bg-[#111214] hover:bg-[#D94126] text-[#F5F4F0]"
+                            : "border border-[rgba(18,19,22,0.2)] bg-white hover:border-[#121316] text-[#121316]"
+                        }`}
+                      >
+                        <span>{link.label}</span>
+                        <ExternalIcon isRtl={isRtl} />
+                      </a>
+                    </Magnetic>
+                  ))}
+                </div>
+              </aside>
+
+              <div className="lg:col-span-8 flex flex-col gap-6 max-w-[68ch]">
+                {localized.detail.map((paragraph, i) => (
+                  <p
+                    key={i}
+                    className="text-[#35373C] text-[17px] leading-[1.82]"
+                  >
+                    {paragraph}
+                  </p>
+                ))}
+              </div>
+            </div>
+
+            {/* Previous / Next Case Study Navigation */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 py-10 border-b border-[rgba(18,19,22,0.12)]">
+              <Link
+                href={`/${lang}/projects/${prevProject.slug}`}
+                className="group rounded-2xl bg-white border border-[rgba(18,19,22,0.12)] hover:border-[#121316] p-6 transition-colors"
               >
-                {link.label}
-                <ExternalIcon isRtl={isRtl} />
-              </a>
-            ))}
-          </div>
+                <span className="block text-[11px] font-semibold uppercase tracking-widest text-[#686B72] mb-2 font-display">
+                  {isRtl ? "→" : "←"} {dict.projects.prevProject}
+                </span>
+                <span className="block text-lg font-bold text-[#121316] group-hover:text-[#C2351C] transition-colors font-display">
+                  {prevLocalized.name}
+                </span>
+              </Link>
 
-          {/* Back to all projects */}
-          <div className="mt-10">
-            <Link
-              href={`/${lang}/projects`}
-              className="font-bold text-[15px] text-text hover:text-primary transition-colors uppercase tracking-wide font-heading"
-            >
-              {dict.projects.backToProjects}
-            </Link>
-          </div>
-        </div>
-      </article>
+              <Link
+                href={`/${lang}/projects/${nextProject.slug}`}
+                className="group rounded-2xl bg-white border border-[rgba(18,19,22,0.12)] hover:border-[#121316] p-6 text-end transition-colors"
+              >
+                <span className="block text-[11px] font-semibold uppercase tracking-widest text-[#686B72] mb-2 font-display">
+                  {dict.projects.nextProject} {isRtl ? "←" : "→"}
+                </span>
+                <span className="block text-lg font-bold text-[#121316] group-hover:text-[#C2351C] transition-colors font-display">
+                  {nextLocalized.name}
+                </span>
+              </Link>
+            </div>
 
-      <Footer lang={currentLang} dict={dict.footer} navDict={dict.nav} />
-    </main>
+            {/* Back Link */}
+            <div className="pt-8">
+              <Link
+                href={`/${lang}/projects`}
+                className="inline-flex items-center font-semibold text-sm text-[#121316] hover:text-[#C2351C] transition-colors font-display"
+              >
+                {dict.projects.backToProjects}
+              </Link>
+            </div>
+          </div>
+        </article>
+      </main>
+
+      <Footer
+        lang={currentLang}
+        dict={dict.footer}
+        navDict={dict.nav}
+        isStandalone={true}
+      />
+    </>
   );
 }
