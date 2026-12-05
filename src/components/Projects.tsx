@@ -55,7 +55,6 @@ export default function Projects({
 
   const eyebrowLabel = dict.tag.replace(/^\/\/\s*/, "");
   const enableFollower =
-    capabilities.tier === "full" &&
     capabilities.isFinePointer &&
     !capabilities.prefersReducedMotion &&
     viewMode === "index";
@@ -99,7 +98,7 @@ export default function Projects({
       } catch {
         // ignore
       }
-    }, 120);
+    }, 80);
 
     return () => {
       cancelled = true;
@@ -108,10 +107,18 @@ export default function Projects({
     };
   }, [enableFollower]);
 
-  const handleListMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+  const updateFollowerPos = (clientX: number, clientY: number) => {
     if (!enableFollower) return;
-    xToRef.current?.(e.clientX);
-    yToRef.current?.(e.clientY);
+    if (xToRef.current && yToRef.current) {
+      xToRef.current(clientX);
+      yToRef.current(clientY);
+    } else if (previewRef.current) {
+      previewRef.current.style.transform = `translate3d(${clientX}px, ${clientY}px, 0) translate(-50%, -50%)`;
+    }
+  };
+
+  const handleListMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    updateFollowerPos(e.clientX, e.clientY);
   };
 
   return (
@@ -193,8 +200,9 @@ export default function Projects({
               return (
                 <article
                   key={project.id}
-                  onMouseEnter={() => {
+                  onMouseEnter={(e) => {
                     setHoveredIdx(index);
+                    updateFollowerPos(e.clientX, e.clientY);
                     setCursorLabel(dict.viewProject);
                   }}
                   onMouseLeave={() => {
@@ -216,29 +224,31 @@ export default function Projects({
                       <h3 className="text-[clamp(1.65rem,3vw,2.85rem)] font-bold leading-tight text-[#121316] font-display transition-transform duration-300 group-hover:translate-x-2 rtl:group-hover:-translate-x-2">
                         {localized.name}
                       </h3>
-                      <p className="text-sm text-[#54565B] mt-1.5 flex items-center gap-2.5 flex-wrap">
+                      <p className="text-sm text-[#54565B] mt-1.5 flex items-center gap-x-2.5 gap-y-0.5 flex-wrap">
                         <span className="text-[#C2351C] font-semibold">
                           {localized.tagline}
                         </span>
-                        <span aria-hidden="true" className="text-[#686B72]">
-                          ·
+                        <span className="inline-flex items-center gap-2 whitespace-nowrap text-[#54565B]">
+                          <span aria-hidden="true" className="text-[#686B72]">
+                            ·
+                          </span>
+                          <span>{localized.role}</span>
+                          <span aria-hidden="true" className="text-[#686B72]">
+                            ·
+                          </span>
+                          <span className="tabular-nums">{localized.year}</span>
                         </span>
-                        <span>{localized.role}</span>
-                        <span aria-hidden="true" className="text-[#686B72]">
-                          ·
-                        </span>
-                        <span className="tabular-nums">{localized.year}</span>
                       </p>
                     </div>
                   </Link>
 
                   <div
-                    className="flex items-center gap-6 shrink-0"
+                    className="flex items-center gap-5 shrink-0"
                     onMouseEnter={() => setCursorLabel(null)}
                     onMouseLeave={() => setCursorLabel(dict.viewProject)}
                   >
-                    <div className="hidden xl:flex flex-wrap gap-1.5 max-w-xs justify-end">
-                      {localized.tags.slice(0, 3).map((tag) => (
+                    <div className="hidden xl:flex flex-wrap gap-1.5 max-w-[230px] justify-end">
+                      {localized.tags.slice(0, 2).map((tag) => (
                         <span
                           key={tag}
                           className="rounded-full border border-[rgba(18,19,22,0.12)] bg-[#F8F7F4] px-3 py-1 text-[11px] font-medium text-[#54565B]"
@@ -261,7 +271,7 @@ export default function Projects({
                           href={link.href}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="text-xs font-semibold text-[#121316] hover:text-[#C2351C] transition-colors inline-flex items-center"
+                          className="text-xs font-semibold text-[#121316] hover:text-[#C2351C] transition-colors inline-flex items-center whitespace-nowrap"
                         >
                           {link.label}
                           <ExternalIcon isRtl={isRtl} />
@@ -274,7 +284,7 @@ export default function Projects({
             })}
           </div>
 
-          {/* Floating Cursor Preview Card (desktop fine-pointer full tier only) */}
+          {/* Floating Cursor Preview Card (desktop fine-pointer only) */}
           {enableFollower && (
             <div
               ref={previewRef}
@@ -302,7 +312,7 @@ export default function Projects({
                       alt=""
                       fill
                       sizes="340px"
-                      loading="lazy"
+                      loading={hoveredIdx !== null ? "eager" : "lazy"}
                       className="object-cover"
                     />
                   </div>

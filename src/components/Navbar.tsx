@@ -222,9 +222,9 @@ export default function Navbar({
           {/* Start Pill: Brand */}
           <Link
             href={currentTrack !== "all" ? `/${lang}/${currentTrack}` : `/${lang}`}
-            className={`pointer-events-auto inline-flex items-center gap-2.5 rounded-full border border-[rgba(18,19,22,0.14)] bg-white/90 px-2.5 py-1.5 pe-3.5 transition-shadow duration-300 ${
+            className={`pointer-events-auto inline-flex items-center gap-2.5 rounded-full border border-[rgba(18,19,22,0.14)] bg-white/95 lg:bg-white/90 px-2.5 py-1.5 pe-3.5 transition-shadow duration-300 ${
               scrolled ? "shadow-[0_8px_30px_-12px_rgba(18,19,22,0.18)]" : "shadow-sm"
-            } backdrop-blur-md`}
+            } lg:backdrop-blur-md`}
           >
             <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[#111214] text-xs font-bold text-[#FF6B4A] font-display shrink-0">
               MK
@@ -384,7 +384,7 @@ export default function Navbar({
               type="button"
               onClick={() => handleLanguageSwitch(dict.targetLang as Locale)}
               aria-label={`Switch to ${dict.switchTo}`}
-              className="rounded-full border border-[rgba(18,19,22,0.14)] bg-white/90 px-3 py-2 text-xs font-semibold text-[#121316] backdrop-blur-md shadow-sm"
+              className="rounded-full border border-[rgba(18,19,22,0.14)] bg-white/95 px-3 py-2 text-xs font-semibold text-[#121316] shadow-sm"
             >
               {dict.switchTo}
             </button>
@@ -415,7 +415,7 @@ export default function Navbar({
       <div
         aria-hidden="true"
         onClick={() => setMobileOpen(false)}
-        className={`fixed inset-0 z-40 bg-[#111214]/45 backdrop-blur-xs transition-opacity duration-300 lg:hidden ${
+        className={`fixed inset-0 z-40 bg-[#111214]/55 transition-opacity duration-300 lg:hidden ${
           mobileOpen ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
         }`}
       />
