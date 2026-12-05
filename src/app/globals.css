@@ -309,7 +309,34 @@ html[data-motion-tier="reduced"] [data-marquee-dup="true"] {
   display: none !important;
 }
 
+.marquee-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 1rem;
+  padding-inline: 1.25rem;
+}
+
+.marquee-item::before {
+  content: "";
+  display: inline-block;
+  width: 0.375rem;
+  height: 0.375rem;
+  transform: rotate(45deg);
+  background: #FF6B4A;
+  flex-shrink: 0;
+}
+
 @media (max-width: 1023px) {
+  [data-cv-light="manifesto"] {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 420px;
+  }
+
+  [data-cv-light="skills"] {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 560px;
+  }
+
   #stack {
     content-visibility: auto;
     contain-intrinsic-size: auto 1050px;

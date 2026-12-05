@@ -33,20 +33,14 @@ export default function MarqueeSection({
         {doubled.map((skill, i) => {
           const isDup = i >= skills.length;
           return (
-            <div
+            <span
               key={i}
               data-marquee-dup={isDup ? "true" : undefined}
               aria-hidden={isDup ? true : undefined}
-              className="flex items-center gap-4 px-5"
+              className="marquee-item font-semibold text-[#F5F4F0] tracking-widest uppercase text-xs sm:text-[13px] font-display"
             >
-              <span
-                className="inline-block h-1.5 w-1.5 rotate-45 bg-[#FF6B4A] shrink-0"
-                aria-hidden="true"
-              />
-              <span className="font-semibold text-[#F5F4F0] tracking-widest uppercase text-xs sm:text-[13px] font-display">
-                {skill}
-              </span>
-            </div>
+              {skill}
+            </span>
           );
         })}
       </div>

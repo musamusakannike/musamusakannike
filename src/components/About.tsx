@@ -171,7 +171,11 @@ export default function About({
         </div>
 
         {/* Scroll-Scrubbed Manifesto Statement (tokenized on desktop full tier only) */}
-        <div ref={manifestoRef} className="mb-16 lg:mb-20 max-w-5xl">
+        <div
+          ref={manifestoRef}
+          data-cv-light="manifesto"
+          className="mb-16 lg:mb-20 max-w-5xl"
+        >
           <h2 className="text-[clamp(1.85rem,3.8vw,3.35rem)] font-bold leading-[1.15] tracking-[-0.02em] text-[#121316] font-display whitespace-pre-line mb-6">
             {capabilities.enableScrub && capabilities.tier === "full"
               ? manifestoHeadingTokens.map((token, idx) =>
@@ -203,7 +207,7 @@ export default function About({
         {/* Details Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
           {/* Start Column: Bio 2 + ScaleX Skill Bars + CV Download */}
-          <div className="lg:col-span-6 flex flex-col">
+          <div data-cv-light="skills" className="lg:col-span-6 flex flex-col">
             <Reveal>
               <p className="text-[#54565B] text-[clamp(0.975rem,1.1vw,1.0625rem)] leading-[1.75] mb-10">
                 {dict.bio2}
