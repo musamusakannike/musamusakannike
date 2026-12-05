@@ -1,12 +1,8 @@
-"use client";
-
 import React from "react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
 import type { Locale, Dictionary } from "@/app/[lang]/dictionaries";
 import { TRACK_LIST, type PortfolioTrack } from "@/data/tracks";
-import { useMotion } from "./MotionProvider";
-import Magnetic from "./Magnetic";
+import FooterActions from "./FooterActions";
 
 type FooterProps = {
   lang: Locale;
@@ -24,26 +20,8 @@ export default function Footer({
   isStandalone = false,
 }: FooterProps) {
   const isRtl = lang === "ar";
-  const pathname = usePathname();
-  const router = useRouter();
-  const { scrollTo } = useMotion();
-
   const trackPrefix =
     currentTrack && currentTrack !== "all" ? `/${currentTrack}` : "";
-
-  const handleLanguageSwitch = (targetLang: Locale) => {
-    document.cookie = `NEXT_LOCALE=${targetLang}; path=/; max-age=31536000; SameSite=Lax`;
-    let newPath = pathname;
-    if (newPath.startsWith(`/${lang}`)) {
-      newPath = `/${targetLang}${newPath.slice(lang.length + 1)}`;
-    } else {
-      newPath = `/${targetLang}${newPath}`;
-    }
-    if (!newPath.startsWith(`/${targetLang}`)) {
-      newPath = `/${targetLang}`;
-    }
-    router.push(newPath);
-  };
 
   const footerLinks = [
     {
@@ -127,24 +105,12 @@ export default function Footer({
                 {dict.downloadCv}
               </a>
 
-              <button
-                type="button"
-                onClick={() => handleLanguageSwitch(navDict.targetLang as Locale)}
-                className="rounded-full border border-white/15 hover:border-[#FF6B4A] text-[#F5F4F0] hover:text-[#FF6B4A] px-4 py-2.5 text-xs font-semibold transition-colors duration-200"
-              >
-                {navDict.switchTo}
-              </button>
-
-              <Magnetic strength={5}>
-                <button
-                  type="button"
-                  onClick={() => scrollTo(0)}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.04] hover:bg-white hover:text-[#111214] text-[#F5F4F0] px-4 py-2.5 text-xs font-semibold transition-colors duration-200 font-display"
-                >
-                  <span aria-hidden="true">↑</span>
-                  <span>{dict.backToTop}</span>
-                </button>
-              </Magnetic>
+              <FooterActions
+                lang={lang}
+                targetLang={navDict.targetLang as Locale}
+                switchToLabel={navDict.switchTo}
+                backToTopLabel={dict.backToTop}
+              />
             </div>
           </div>
 

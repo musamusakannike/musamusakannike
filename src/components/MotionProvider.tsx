@@ -210,6 +210,136 @@ export default function MotionProvider({
     }
   }, [pathname, capabilities.enableScrub]);
 
+  // Single deferred IntersectionObserver for all [data-reveal] Server/Client nodes
+  useEffect(() => {
+    const nodes = Array.from(document.querySelectorAll<HTMLElement>("[data-reveal]"));
+    if (!nodes.length) return;
+
+    if (capabilities.prefersReducedMotion) {
+      for (const el of nodes) {
+        el.classList.remove("reveal-pending", "reveal-shown");
+        el.style.transitionDelay = "";
+      }
+      return;
+    }
+
+    let observer: IntersectionObserver | null = null;
+    const initialized = new WeakSet<Element>();
+    const isLite = capabilities.tier === "lite";
+
+    const timer = window.setTimeout(() => {
+      observer = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            const el = entry.target as HTMLElement;
+            if (!initialized.has(el)) {
+              initialized.add(el);
+              if (
+                entry.isIntersecting ||
+                entry.boundingClientRect.top <= window.innerHeight * 0.96
+              ) {
+                observer?.unobserve(el);
+                continue;
+              }
+              const rawDelay = Number(el.dataset.revealDelay || 0);
+              const effectiveDelay = isLite ? Math.min(rawDelay, 120) : rawDelay;
+              el.classList.add("reveal-pending");
+              if (effectiveDelay > 0) {
+                el.style.transitionDelay = `${effectiveDelay}ms`;
+              }
+              continue;
+            }
+
+            if (entry.isIntersecting) {
+              el.classList.remove("reveal-pending");
+              el.classList.add("reveal-shown");
+              observer?.unobserve(el);
+            }
+          }
+        },
+        { threshold: 0.08, rootMargin: "0px 0px -24px 0px" }
+      );
+
+      for (const el of nodes) {
+        observer.observe(el);
+      }
+    }, 80);
+
+    return () => {
+      window.clearTimeout(timer);
+      observer?.disconnect();
+      for (const el of nodes) {
+        el.classList.remove("reveal-pending");
+        el.style.transitionDelay = "";
+      }
+    };
+  }, [pathname, capabilities.prefersReducedMotion, capabilities.tier]);
+
+  // Desktop-only delegated handler for all [data-magnetic] wrappers (0 mobile cost)
+  useEffect(() => {
+    if (
+      capabilities.tier !== "full" ||
+      !capabilities.isFinePointer ||
+      capabilities.prefersReducedMotion
+    ) {
+      return;
+    }
+
+    let activeEl: HTMLElement | null = null;
+    const resetEl = (el: HTMLElement | null) => {
+      if (!el) return;
+      el.style.transition = "transform 480ms cubic-bezier(0.34, 1.45, 0.64, 1)";
+      el.style.transform = "translate3d(0px, 0px, 0)";
+    };
+
+    const onPointerMove = (e: PointerEvent) => {
+      if (e.pointerType === "touch") return;
+      const target = (e.target as Element | null)?.closest<HTMLElement>(
+        "[data-magnetic]"
+      );
+      if (!target) {
+        if (activeEl) {
+          resetEl(activeEl);
+          activeEl = null;
+        }
+        return;
+      }
+      if (activeEl && activeEl !== target) {
+        resetEl(activeEl);
+      }
+      activeEl = target;
+      const strength = Number(target.dataset.magneticStrength || 8);
+      const rect = target.getBoundingClientRect();
+      const relX =
+        (e.clientX - (rect.left + rect.width / 2)) / Math.max(rect.width / 2, 1);
+      const relY =
+        (e.clientY - (rect.top + rect.height / 2)) / Math.max(rect.height / 2, 1);
+      target.style.transition = "transform 160ms cubic-bezier(0.22, 1, 0.36, 1)";
+      target.style.transform = `translate3d(${(relX * strength).toFixed(2)}px, ${(
+        relY * strength
+      ).toFixed(2)}px, 0)`;
+    };
+
+    const onDocLeave = () => {
+      if (activeEl) {
+        resetEl(activeEl);
+        activeEl = null;
+      }
+    };
+
+    document.addEventListener("pointermove", onPointerMove, { passive: true });
+    document.documentElement.addEventListener("mouseleave", onDocLeave);
+    return () => {
+      document.removeEventListener("pointermove", onPointerMove);
+      document.documentElement.removeEventListener("mouseleave", onDocLeave);
+      resetEl(activeEl);
+    };
+  }, [
+    capabilities.tier,
+    capabilities.isFinePointer,
+    capabilities.prefersReducedMotion,
+  ]);
+
   const scrollTo = useCallback(
     (target: string | number) => {
       const reduced = capabilities.prefersReducedMotion;

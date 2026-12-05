@@ -308,3 +308,25 @@ html[data-motion-tier="reduced"] .animate-marquee {
 html[data-motion-tier="reduced"] [data-marquee-dup="true"] {
   display: none !important;
 }
+
+@media (max-width: 1023px) {
+  #stack {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 1050px;
+  }
+
+  #projects article {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 540px;
+  }
+
+  #experience article {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 320px;
+  }
+
+  #testimonials {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 580px;
+  }
+}

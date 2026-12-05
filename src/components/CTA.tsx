@@ -1,7 +1,6 @@
-"use client";
-
-import React, { useEffect, useRef, useState } from "react";
+import React from "react";
 import type { Locale, Dictionary } from "@/app/[lang]/dictionaries";
+import { CTACopyEmailButton, CTATimezoneCard } from "./CTAInteractions";
 import Magnetic from "./Magnetic";
 import Reveal from "./Reveal";
 
@@ -43,70 +42,6 @@ type CTAProps = {
 };
 
 export default function CTA({ dict }: CTAProps) {
-  const [copied, setCopied] = useState(false);
-  const [times, setTimes] = useState<{ lagos: string; riyadh: string }>({
-    lagos: "--:--",
-    riyadh: "--:--",
-  });
-  const clockRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const el = clockRef.current;
-    if (!el) return;
-
-    const updateTimes = () => {
-      try {
-        const now = new Date();
-        const fmt = (tz: string) =>
-          new Intl.DateTimeFormat("en-GB", {
-            timeZone: tz,
-            hour: "2-digit",
-            minute: "2-digit",
-            hour12: false,
-          }).format(now);
-        setTimes({
-          lagos: fmt("Africa/Lagos"),
-          riyadh: fmt("Asia/Riyadh"),
-        });
-      } catch {
-        // fallback if Intl timezone unavailable
-      }
-    };
-
-    let intervalId: number | null = null;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const isVisible = entries.some((entry) => entry.isIntersecting);
-        if (isVisible) {
-          updateTimes();
-          if (intervalId === null) {
-            intervalId = window.setInterval(updateTimes, 30_000);
-          }
-        } else if (intervalId !== null) {
-          window.clearInterval(intervalId);
-          intervalId = null;
-        }
-      },
-      { rootMargin: "200px" }
-    );
-
-    observer.observe(el);
-    return () => {
-      observer.disconnect();
-      if (intervalId !== null) window.clearInterval(intervalId);
-    };
-  }, []);
-
-  const handleCopyEmail = async () => {
-    try {
-      await navigator.clipboard.writeText(EMAIL);
-    } catch {
-      // ignore
-    }
-    setCopied(true);
-    window.setTimeout(() => setCopied(false), 2000);
-  };
-
   return (
     <section
       id="contact"
@@ -168,54 +103,17 @@ export default function CTA({ dict }: CTAProps) {
                 </a>
               </Magnetic>
 
-              <Magnetic>
-                <button
-                  type="button"
-                  onClick={handleCopyEmail}
-                  className="inline-flex items-center justify-center gap-2 rounded-full border border-white/20 bg-white/5 hover:bg-white/10 text-[#F5F4F0] font-semibold text-xs sm:text-sm px-6 py-4 transition-colors duration-200 font-display"
-                >
-                  <span
-                    className={`h-1.5 w-1.5 rounded-full ${
-                      copied ? "bg-emerald-400" : "bg-[#FF6B4A]"
-                    }`}
-                  />
-                  <span dir="ltr">{copied ? dict.copiedEmail : EMAIL}</span>
-                </button>
-              </Magnetic>
+              <CTACopyEmailButton email={EMAIL} copiedLabel={dict.copiedEmail} />
             </div>
           </div>
 
           {/* Right Column: Live Timezone Overlap + Socials */}
-          <div ref={clockRef} className="lg:col-span-5 flex flex-col gap-5">
-            <div className="rounded-3xl border border-white/12 bg-[#1B1D20] p-6">
-              <span className="block text-[11px] font-semibold uppercase tracking-[0.14em] text-[#A8AAB0] mb-4 font-display">
-                {dict.timezoneTitle}
-              </span>
-              <div className="grid grid-cols-2 gap-3">
-                <div className="rounded-2xl bg-white/[0.04] border border-white/10 p-4">
-                  <span className="block text-xs text-[#A8AAB0] mb-1">
-                    {dict.lagosLabel}
-                  </span>
-                  <span
-                    className="text-2xl font-bold text-[#F5F4F0] tabular-nums font-display"
-                    dir="ltr"
-                  >
-                    {times.lagos}
-                  </span>
-                </div>
-                <div className="rounded-2xl bg-white/[0.04] border border-white/10 p-4">
-                  <span className="block text-xs text-[#A8AAB0] mb-1">
-                    {dict.riyadhLabel}
-                  </span>
-                  <span
-                    className="text-2xl font-bold text-[#F5F4F0] tabular-nums font-display"
-                    dir="ltr"
-                  >
-                    {times.riyadh}
-                  </span>
-                </div>
-              </div>
-            </div>
+          <div className="lg:col-span-5 flex flex-col gap-5">
+            <CTATimezoneCard
+              timezoneTitle={dict.timezoneTitle}
+              lagosLabel={dict.lagosLabel}
+              riyadhLabel={dict.riyadhLabel}
+            />
 
             <div className="flex flex-wrap items-center gap-2.5">
               {socials.map((s) => (

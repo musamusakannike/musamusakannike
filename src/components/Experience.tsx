@@ -1,8 +1,6 @@
-"use client";
-
-import React, { useEffect, useRef } from "react";
+import React from "react";
 import type { Locale, Dictionary } from "@/app/[lang]/dictionaries";
-import { useMotion } from "./MotionProvider";
+import ExperienceRail from "./ExperienceRail";
 import Reveal from "./Reveal";
 
 type ExperienceProps = {
@@ -12,58 +10,7 @@ type ExperienceProps = {
 
 export default function Experience({ lang, dict }: ExperienceProps) {
   const isRtl = lang === "ar";
-  const { capabilities } = useMotion();
-  const containerRef = useRef<HTMLDivElement>(null);
-  const progressRef = useRef<HTMLDivElement>(null);
   const eyebrowLabel = dict.tag.replace(/^\/\/\s*/, "");
-
-  useEffect(() => {
-    if (!capabilities.enableScrub || capabilities.tier !== "full") return;
-    const container = containerRef.current;
-    const progress = progressRef.current;
-    if (!container || !progress) return;
-
-    let ctx: { revert: () => void } | null = null;
-    let cancelled = false;
-
-    const timer = window.setTimeout(async () => {
-      try {
-        const [gsapMod, stMod] = await Promise.all([
-          import("gsap"),
-          import("gsap/ScrollTrigger"),
-        ]);
-        if (cancelled) return;
-        const gsap = gsapMod.gsap || gsapMod.default;
-        const ScrollTrigger = stMod.ScrollTrigger || stMod.default;
-        gsap.registerPlugin(ScrollTrigger);
-
-        ctx = gsap.context(() => {
-          gsap.fromTo(
-            progress,
-            { scaleY: 0 },
-            {
-              scaleY: 1,
-              ease: "none",
-              scrollTrigger: {
-                trigger: container,
-                start: "top 75%",
-                end: "bottom 75%",
-                scrub: true,
-              },
-            }
-          );
-        }, containerRef);
-      } catch {
-        // leave static progress visible
-      }
-    }, 180);
-
-    return () => {
-      cancelled = true;
-      window.clearTimeout(timer);
-      ctx?.revert();
-    };
-  }, [capabilities.enableScrub, capabilities.tier]);
 
   return (
     <section
@@ -87,17 +34,8 @@ export default function Experience({ lang, dict }: ExperienceProps) {
           </h2>
         </Reveal>
 
-        <div ref={containerRef} className="relative">
-          {/* Vertical Timeline Rail (logical start alignment for LTR/RTL) */}
-          <div
-            aria-hidden="true"
-            className="absolute start-3 md:start-5 top-3 bottom-3 w-px bg-[rgba(18,19,22,0.12)]"
-          >
-            <div
-              ref={progressRef}
-              className="w-full h-full bg-[#D94126] origin-top will-change-transform"
-            />
-          </div>
+        <div className="relative">
+          <ExperienceRail />
 
           <div className="flex flex-col gap-6 sm:gap-8">
             {dict.items.map((exp, index) => {

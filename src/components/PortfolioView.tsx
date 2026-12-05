@@ -1,16 +1,13 @@
 import Navbar from "@/components/Navbar";
 import Hero from "@/components/Hero";
 import Marquee from "@/components/Marquee";
+import About from "@/components/About";
 import Stack from "@/components/Stack";
-import {
-  LazyAbout,
-  LazyProjects,
-  LazyExperience,
-  LazyTestimonials,
-  LazyCTA,
-  LazyFooter,
-} from "@/components/LazySections";
-import type { ProjectSummaryItem } from "@/components/Projects";
+import Projects, { type ProjectSummaryItem } from "@/components/Projects";
+import Experience from "@/components/Experience";
+import Testimonials from "@/components/Testimonials";
+import CTA from "@/components/CTA";
+import Footer from "@/components/Footer";
 import type { Locale, Dictionary } from "@/app/[lang]/dictionaries";
 import type { PortfolioTrack } from "@/data/tracks";
 import { applyTrackToDictionary } from "@/data/trackContent";
@@ -50,24 +47,24 @@ export default function PortfolioView({
       <main id="main-content" className="min-h-screen bg-[#F8F7F4] text-[#121316]">
         <Hero lang={lang} dict={dict.hero} currentTrack={track} />
         <Marquee skills={dict.marquee} />
-        <LazyAbout
+        <About
           lang={lang}
           dict={dict.about}
           copyLabel={dict.nav.copyEmail}
           copiedLabel={dict.nav.copied}
         />
         <Stack lang={lang} dict={dict.stack} />
-        <LazyProjects
+        <Projects
           lang={lang}
           dict={dict.projects}
           projectItems={projectSummaries}
           track={track}
         />
-        <LazyExperience lang={lang} dict={dict.experience} />
-        <LazyTestimonials lang={lang} dict={dict.testimonials} />
-        <LazyCTA lang={lang} dict={dict.cta} />
+        <Experience lang={lang} dict={dict.experience} />
+        <Testimonials lang={lang} dict={dict.testimonials} />
+        <CTA lang={lang} dict={dict.cta} />
       </main>
-      <LazyFooter
+      <Footer
         lang={lang}
         dict={dict.footer}
         navDict={dict.nav}
