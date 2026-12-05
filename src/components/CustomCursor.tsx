@@ -11,10 +11,7 @@ export default function CustomCursor() {
   const enabled = capabilities.enableCursor && capabilities.tier === "full";
 
   useEffect(() => {
-    if (!enabled) {
-      setVisible(false);
-      return;
-    }
+    if (!enabled) return;
 
     const el = cursorRef.current;
     if (!el) return;

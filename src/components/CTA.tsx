@@ -42,7 +42,7 @@ type CTAProps = {
   dict: Dictionary["cta"];
 };
 
-export default function CTA({ lang, dict }: CTAProps) {
+export default function CTA({ dict }: CTAProps) {
   const [copied, setCopied] = useState(false);
   const [times, setTimes] = useState<{ lagos: string; riyadh: string }>({
     lagos: "--:--",

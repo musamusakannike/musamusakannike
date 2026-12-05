@@ -51,9 +51,17 @@ export default function Testimonials({ lang, dict }: TestimonialsProps) {
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
     if (e.key === "ArrowLeft") {
-      isRtl ? handleNext() : handlePrev();
+      if (isRtl) {
+        handleNext();
+      } else {
+        handlePrev();
+      }
     } else if (e.key === "ArrowRight") {
-      isRtl ? handlePrev() : handleNext();
+      if (isRtl) {
+        handlePrev();
+      } else {
+        handleNext();
+      }
     }
   };
 
