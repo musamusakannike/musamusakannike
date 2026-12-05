@@ -62,7 +62,7 @@ export default function TrackSwitcher({
           <Link
             key={t.id}
             href={href}
-            prefetch={true}
+            prefetch={false}
             className={`inline-flex items-center rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors ${
               isDark
                 ? "text-[#A8AAB0] hover:text-[#F5F4F0] hover:bg-white/10"

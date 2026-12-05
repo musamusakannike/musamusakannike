@@ -56,20 +56,39 @@
   --font-sans-ar: var(--font-sans-ar);
 }
 
-html {
-  scroll-behavior: auto;
-  background-color: var(--bg-canvas);
-  color: var(--ink-primary);
-}
+@layer base {
+  html {
+    scroll-behavior: auto;
+    background-color: var(--bg-canvas);
+    color: var(--ink-primary);
+  }
 
-body {
-  min-height: 100dvh;
-  width: 100%;
-  overflow-x: clip;
-  background-color: var(--bg-canvas);
-  color: var(--ink-primary);
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+  body {
+    min-height: 100dvh;
+    width: 100%;
+    overflow-x: clip;
+    background-color: var(--bg-canvas);
+    color: var(--ink-primary);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  a {
+    text-decoration: none;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  section[id] {
+    scroll-margin-top: 6rem;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
 }
 
 /* Locale typography */
@@ -106,23 +125,6 @@ body {
   letter-spacing: 0 !important;
 }
 
-a {
-  text-decoration: none;
-}
-
-button {
-  cursor: pointer;
-}
-
-section[id] {
-  scroll-margin-top: 6rem;
-}
-
-:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 3px;
-}
-
 /* Skip to content */
 .skip-link {
   position: fixed;
@@ -152,6 +154,18 @@ section[id] {
 .group:hover .ghost-index,
 .group:focus-within .ghost-index {
   -webkit-text-stroke-color: var(--accent);
+}
+
+/* Zero-reflow progressive reveal classes */
+.reveal-pending {
+  opacity: 0;
+  transform: translate3d(0, 18px, 0);
+}
+
+.reveal-shown {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  transition: opacity 520ms var(--ease-editorial), transform 580ms var(--ease-editorial);
 }
 
 /* Hide scrollbars utility */
@@ -195,6 +209,10 @@ section[id] {
 .animate-marquee:hover,
 .animate-marquee:focus-within {
   animation-play-state: paused;
+}
+
+.marquee-static {
+  display: none;
 }
 
 /* Subtle route transition entrance */
@@ -269,10 +287,31 @@ html[data-motion-tier="reduced"] .intro-curtain {
   }
 
   .animate-marquee {
-    animation: none !important;
+    display: none !important;
+  }
+
+  .marquee-static {
+    display: flex !important;
   }
 }
 
 html[data-motion-tier="reduced"] .animate-marquee {
-  animation: none !important;
+  display: none !important;
+}
+
+html[data-motion-tier="reduced"] .marquee-static {
+  display: flex !important;
+}
+
+@media (max-width: 1023px) {
+  #about,
+  #stack,
+  #projects,
+  #experience,
+  #testimonials,
+  #contact,
+  footer {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 700px;
+  }
 }

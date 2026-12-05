@@ -214,6 +214,7 @@ export default function Projects({
                 >
                   <Link
                     href={`/${lang}/projects/${project.slug}`}
+                    prefetch={false}
                     className="flex items-baseline gap-7 xl:gap-10 min-w-0 flex-1"
                   >
                     <span className="ghost-index text-[clamp(2.4rem,4vw,3.85rem)] font-bold leading-none tabular-nums font-display shrink-0">
@@ -261,6 +262,7 @@ export default function Projects({
                     <div className="flex items-center gap-3">
                       <Link
                         href={`/${lang}/projects/${project.slug}`}
+                    prefetch={false}
                         className="rounded-full bg-[#111214] hover:bg-[#D94126] text-[#F5F4F0] px-4 py-2 text-xs font-semibold transition-colors font-display"
                       >
                         {dict.caseStudy}
@@ -338,6 +340,7 @@ export default function Projects({
                 <article className="flex flex-col h-full rounded-3xl bg-[#F8F7F4] border border-[rgba(18,19,22,0.12)] overflow-hidden group hover:border-[rgba(18,19,22,0.28)] transition-colors duration-300">
                   <Link
                     href={`/${lang}/projects/${project.slug}`}
+                        prefetch={false}
                     className="relative w-full aspect-[16/10] overflow-hidden bg-[#EFECE6] block"
                   >
                     <Image
@@ -358,6 +361,7 @@ export default function Projects({
                       <h3 className="font-bold text-[#121316] text-xl font-display">
                         <Link
                           href={`/${lang}/projects/${project.slug}`}
+                        prefetch={false}
                           className="hover:text-[#C2351C] transition-colors"
                         >
                           {localized.name}
@@ -386,6 +390,7 @@ export default function Projects({
                     <div className="flex flex-wrap items-center gap-3 pt-3 border-t border-[rgba(18,19,22,0.1)] mt-auto">
                       <Link
                         href={`/${lang}/projects/${project.slug}`}
+                        prefetch={false}
                         className="text-xs font-bold text-[#C2351C] hover:text-[#121316] transition-colors uppercase font-display"
                       >
                         {dict.caseStudy}
@@ -415,6 +420,7 @@ export default function Projects({
           <Magnetic>
             <Link
               href={`/${lang}/projects${track && track !== "all" ? `?track=${track}` : ""}`}
+              prefetch={false}
               className="inline-flex items-center justify-center rounded-full border border-[rgba(18,19,22,0.22)] bg-[#F8F7F4] hover:bg-[#111214] hover:text-[#F5F4F0] hover:border-[#111214] text-[#121316] font-semibold uppercase text-xs sm:text-sm px-8 py-3.5 transition-colors duration-200 font-display"
             >
               {dict.viewAll}

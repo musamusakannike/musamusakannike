@@ -81,7 +81,7 @@ export default function Hero({
         {/* Start Column: Editorial Typography & Controls */}
         <div className="lg:col-span-7 flex flex-col items-start gap-6 sm:gap-8">
           {/* Minimal Hairline Eyebrow */}
-          <div className="inline-flex items-center gap-2.5 text-xs font-semibold uppercase tracking-[0.14em] text-[#54565B] font-display">
+          <div className="inline-flex items-center gap-2 text-[10.5px] sm:text-xs font-semibold uppercase tracking-[0.05em] sm:tracking-[0.14em] leading-4 text-[#54565B] font-display">
             <span
               className="h-1.5 w-1.5 rounded-full bg-[#D94126] shrink-0"
               aria-hidden="true"
@@ -90,7 +90,7 @@ export default function Hero({
           </div>
 
           {/* Single Unified H1 with Line-Mask Reveals */}
-          <h1 className="text-[clamp(2.45rem,5.8vw,5.15rem)] font-bold leading-[1.04] tracking-[-0.03em] text-[#121316] font-display flex flex-col">
+          <h1 className="text-[clamp(2.05rem,5.4vw,5.15rem)] font-bold leading-[1.04] tracking-[-0.03em] text-[#121316] font-display flex flex-col">
             <span className="sr-only">Musa Musa Kannike — </span>
             <span className="overflow-hidden block">
               <span className="block hero-line-reveal hero-line-delay-1">
@@ -110,7 +110,7 @@ export default function Hero({
           </h1>
 
           {/* Lead Summary */}
-          <p className="text-[#54565B] text-[clamp(1rem,1.25vw,1.15rem)] leading-[1.7] max-w-[56ch] font-normal">
+          <p className="text-[#54565B] text-[0.9375rem] sm:text-base lg:text-[1.125rem] leading-[1.68] max-w-[56ch] font-normal">
             {dict.description}
           </p>
 

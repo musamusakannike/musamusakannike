@@ -1,6 +1,4 @@
-"use client";
-
-import React, { useState } from "react";
+import React from "react";
 import type { Locale, Dictionary } from "@/app/[lang]/dictionaries";
 import Reveal from "./Reveal";
 
@@ -70,7 +68,6 @@ type StackProps = {
 
 export default function Stack({ lang, dict }: StackProps) {
   const isRtl = lang === "ar";
-  const [activeIndex, setActiveIndex] = useState<number>(0);
   const eyebrowLabel = dict.tag.replace(/^\/\/\s*/, "");
 
   return (
@@ -95,73 +92,59 @@ export default function Stack({ lang, dict }: StackProps) {
           </h2>
         </Reveal>
 
-        {/* Hairline-Divided Architectural 3-Column Panels (Zero layout-thrash animation) */}
+        {/* Hairline-Divided Architectural 3-Column Panels (Pure CSS GPU hover/focus-within) */}
         <div className="grid grid-cols-1 lg:grid-cols-3 rounded-3xl border border-[rgba(18,19,22,0.12)] bg-white overflow-hidden divide-y lg:divide-y-0 lg:divide-x rtl:lg:divide-x-reverse divide-[rgba(18,19,22,0.12)]">
-          {dict.items.map((spec, index) => {
-            const isActive = activeIndex === index;
-            return (
-              <div
-                key={spec.title}
-                onMouseEnter={() => setActiveIndex(index)}
-                onFocus={() => setActiveIndex(index)}
-                onClick={() => setActiveIndex(index)}
-                className={`relative flex flex-col justify-between p-7 sm:p-9 transition-colors duration-300 ${
-                  isActive ? "bg-[#FFFFFF]" : "bg-[#FBFBF9] hover:bg-white"
-                }`}
-              >
-                {/* Compositor-only top vermilion bar */}
-                <span
-                  aria-hidden="true"
-                  className="absolute top-0 inset-x-0 h-[3px] bg-[#D94126] origin-left rtl:origin-right transition-transform duration-300"
-                  style={{
-                    transform: isActive ? "scaleX(1)" : "scaleX(0)",
-                    transitionTimingFunction: "cubic-bezier(0.22, 1, 0.36, 1)",
-                  }}
-                />
+          {dict.items.map((spec, index) => (
+            <div
+              key={spec.title}
+              tabIndex={0}
+              className={`group relative flex flex-col justify-between p-7 sm:p-9 transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[#D94126] ${
+                index === 0
+                  ? "bg-[#FFFFFF]"
+                  : "bg-[#FBFBF9] hover:bg-white focus-within:bg-white"
+              }`}
+            >
+              {/* Compositor-only top vermilion bar */}
+              <span
+                aria-hidden="true"
+                className="absolute top-0 inset-x-0 h-[3px] bg-[#D94126] origin-left rtl:origin-right transition-transform duration-300 scale-x-0 group-hover:scale-x-100 group-focus-within:scale-x-100"
+                style={{
+                  transitionTimingFunction: "cubic-bezier(0.22, 1, 0.36, 1)",
+                }}
+              />
 
-                <div>
-                  <div className="flex items-center justify-between mb-8">
-                    <span
-                      className={`text-sm font-bold tabular-nums font-display transition-colors duration-200 ${
-                        isActive ? "text-[#C2351C]" : "text-[#686B72]"
-                      }`}
-                    >
-                      0{index + 1}
-                    </span>
-                    <div
-                      className={`w-12 h-12 rounded-2xl flex items-center justify-center transition-colors duration-300 ${
-                        isActive
-                          ? "bg-[#111214] text-[#FF6B4A]"
-                          : "bg-[#EFECE6] text-[#121316]"
-                      }`}
-                    >
-                      {icons[index % icons.length]}
-                    </div>
+              <div>
+                <div className="flex items-center justify-between mb-8">
+                  <span className="text-sm font-bold tabular-nums font-display transition-colors duration-200 text-[#686B72] group-hover:text-[#C2351C] group-focus-within:text-[#C2351C]">
+                    0{index + 1}
+                  </span>
+                  <div className="w-12 h-12 rounded-2xl flex items-center justify-center transition-colors duration-300 bg-[#EFECE6] text-[#121316] group-hover:bg-[#111214] group-hover:text-[#FF6B4A] group-focus-within:bg-[#111214] group-focus-within:text-[#FF6B4A]">
+                    {icons[index % icons.length]}
                   </div>
-
-                  <h3 className="text-xl sm:text-2xl font-bold leading-snug text-[#121316] font-display mb-4">
-                    {spec.title}
-                  </h3>
-
-                  <p className="text-[#54565B] text-[15px] leading-[1.7] mb-8">
-                    {spec.description}
-                  </p>
                 </div>
 
-                {/* Tags */}
-                <div className="flex flex-wrap gap-1.5 pt-5 border-t border-[rgba(18,19,22,0.08)]">
-                  {spec.tags.map((tag) => (
-                    <span
-                      key={tag}
-                      className="rounded-full border border-[rgba(18,19,22,0.12)] bg-[#F8F7F4] px-3 py-1 text-[11px] font-semibold text-[#121316]"
-                    >
-                      {tag}
-                    </span>
-                  ))}
-                </div>
+                <h3 className="text-xl sm:text-2xl font-bold leading-snug text-[#121316] font-display mb-4">
+                  {spec.title}
+                </h3>
+
+                <p className="text-[#54565B] text-[15px] leading-[1.7] mb-8">
+                  {spec.description}
+                </p>
               </div>
-            );
-          })}
+
+              {/* Tags */}
+              <div className="flex flex-wrap gap-1.5 pt-5 border-t border-[rgba(18,19,22,0.08)]">
+                {spec.tags.map((tag) => (
+                  <span
+                    key={tag}
+                    className="rounded-full border border-[rgba(18,19,22,0.12)] bg-[#F8F7F4] px-3 py-1 text-[11px] font-semibold text-[#121316]"
+                  >
+                    {tag}
+                  </span>
+                ))}
+              </div>
+            </div>
+          ))}
         </div>
       </div>
     </section>

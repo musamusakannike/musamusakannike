@@ -23,7 +23,6 @@ export default function About({
   const { capabilities } = useMotion();
   const manifestoRef = useRef<HTMLDivElement>(null);
   const skillsRef = useRef<HTMLDivElement>(null);
-  const [skillsVisible, setSkillsVisible] = useState(true);
   const [copied, setCopied] = useState(false);
 
   const eyebrowLabel = dict.tag.replace(/^\/\/\s*/, "");
@@ -90,34 +89,59 @@ export default function About({
     };
   }, [capabilities.enableScrub, capabilities.tier, dict.heading, dict.bio1]);
 
-  // Skill bar compositor-only scaleX trigger
+  // Skill bar compositor-only scaleX trigger without synchronous layout reads
   useEffect(() => {
     const el = skillsRef.current;
-    if (!el || capabilities.prefersReducedMotion) {
-      setSkillsVisible(true);
-      return;
-    }
+    if (!el || capabilities.prefersReducedMotion) return;
 
-    const rect = el.getBoundingClientRect();
-    if (rect.top < window.innerHeight * 0.92) {
-      setSkillsVisible(true);
-      return;
-    }
+    const bars = Array.from(el.querySelectorAll<HTMLElement>("[data-skill-bar]"));
+    if (!bars.length) return;
 
-    setSkillsVisible(false);
+    let initialized = false;
+    let raf1 = 0;
+    let raf2 = 0;
+
+    const restoreBars = () => {
+      for (const bar of bars) {
+        bar.style.transition = "";
+        bar.style.transform = `scaleX(${bar.dataset.targetScale || "1"})`;
+      }
+    };
+
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
+          if (!initialized) {
+            initialized = true;
+            if (!entry.isIntersecting && entry.boundingClientRect.top > window.innerHeight) {
+              for (const bar of bars) {
+                bar.style.transition = "none";
+                bar.style.transform = "scaleX(0)";
+              }
+            } else {
+              observer.unobserve(el);
+            }
+            return;
+          }
+
           if (entry.isIntersecting) {
-            setSkillsVisible(true);
+            raf1 = window.requestAnimationFrame(() => {
+              raf2 = window.requestAnimationFrame(restoreBars);
+            });
             observer.unobserve(el);
           }
         }
       },
-      { threshold: 0.15 }
+      { threshold: 0.12 }
     );
+
     observer.observe(el);
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      if (raf1) window.cancelAnimationFrame(raf1);
+      if (raf2) window.cancelAnimationFrame(raf2);
+      restoreBars();
+    };
   }, [capabilities.prefersReducedMotion]);
 
   const handleCopyEmail = async () => {
@@ -195,11 +219,11 @@ export default function About({
                   </div>
                   <div className="w-full h-1.5 rounded-full bg-[#EFECE6] overflow-hidden">
                     <div
+                      data-skill-bar
+                      data-target-scale={String(skill.percent / 100)}
                       className="h-full w-full rounded-full bg-[#D94126] origin-left rtl:origin-right transition-transform duration-700"
                       style={{
-                        transform: skillsVisible
-                          ? `scaleX(${skill.percent / 100})`
-                          : "scaleX(0)",
+                        transform: `scaleX(${skill.percent / 100})`,
                         transitionTimingFunction:
                           "cubic-bezier(0.22, 1, 0.36, 1)",
                         transitionDelay: `${idx * 55}ms`,

@@ -222,6 +222,7 @@ export default function Navbar({
           {/* Start Pill: Brand */}
           <Link
             href={currentTrack !== "all" ? `/${lang}/${currentTrack}` : `/${lang}`}
+            prefetch={false}
             className={`pointer-events-auto inline-flex items-center gap-2.5 rounded-full border border-[rgba(18,19,22,0.14)] bg-white/95 lg:bg-white/90 px-2.5 py-1.5 pe-3.5 transition-shadow duration-300 ${
               scrolled ? "shadow-[0_8px_30px_-12px_rgba(18,19,22,0.18)]" : "shadow-sm"
             } lg:backdrop-blur-md`}
@@ -305,6 +306,7 @@ export default function Navbar({
                         key={t.id}
                         role="menuitem"
                         href={t.path(lang)}
+                        prefetch={false}
                         onClick={() => setTrackOpen(false)}
                         className={`flex items-center justify-between rounded-xl px-3 py-2 text-xs font-semibold transition-colors ${
                           isActive
@@ -467,6 +469,7 @@ export default function Navbar({
                     key={t.id}
                     tabIndex={mobileOpen ? 0 : -1}
                     href={t.path(lang)}
+                    prefetch={false}
                     onClick={() => setMobileOpen(false)}
                     className={`rounded-xl px-3 py-2.5 text-xs font-semibold text-center transition-colors border ${
                       isActive

@@ -112,7 +112,7 @@ export default function Testimonials({ lang, dict }: TestimonialsProps) {
               <path d="M14.017 21v-7.391c0-5.704 3.731-9.57 8.983-10.609l.995 2.151c-2.432.917-3.995 3.638-3.995 5.849h4v10h-9.983zm-14.017 0v-7.391c0-5.704 3.748-9.57 9-10.609l.996 2.151c-2.433.917-3.996 3.638-3.996 5.849h3.983v10h-9.983z" />
             </svg>
 
-            <div className="flex items-center gap-1.5" role="tablist" aria-label={dict.heading}>
+            <div className="flex items-center gap-0.5" role="tablist" aria-label={dict.heading}>
               {items.map((item, i) => (
                 <button
                   key={item.name}
@@ -121,12 +121,17 @@ export default function Testimonials({ lang, dict }: TestimonialsProps) {
                   aria-selected={i === active}
                   aria-label={`${item.name} (${i + 1} / ${total})`}
                   onClick={() => goTo(i)}
-                  className={`h-2 rounded-full transition-all duration-300 ${
-                    i === active
-                      ? "w-7 bg-[#111214]"
-                      : "w-2 bg-[rgba(18,19,22,0.2)] hover:bg-[rgba(18,19,22,0.45)]"
-                  }`}
-                />
+                  className="group min-w-[28px] min-h-[28px] flex items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-[#D94126]"
+                >
+                  <span
+                    aria-hidden="true"
+                    className={`h-2 rounded-full transition-all duration-300 ${
+                      i === active
+                        ? "w-7 bg-[#111214]"
+                        : "w-2 bg-[rgba(18,19,22,0.22)] group-hover:bg-[rgba(18,19,22,0.45)]"
+                    }`}
+                  />
+                </button>
               ))}
             </div>
           </div>
@@ -173,7 +178,11 @@ export default function Testimonials({ lang, dict }: TestimonialsProps) {
               </div>
 
               <div className="flex items-center justify-between sm:justify-end gap-4">
-                <div className="flex items-center gap-0.5" aria-label="5 out of 5 stars">
+                <div
+                  role="img"
+                  className="flex items-center gap-0.5"
+                  aria-label={isRtl ? "5 من 5 نجوم" : "5 out of 5 stars"}
+                >
                   {[...Array(5)].map((_, i) => (
                     <svg
                       key={i}

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import type { Locale, Dictionary } from "@/app/[lang]/dictionaries";
 import Magnetic from "./Magnetic";
 import Reveal from "./Reveal";
@@ -48,8 +48,12 @@ export default function CTA({ dict }: CTAProps) {
     lagos: "--:--",
     riyadh: "--:--",
   });
+  const clockRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    const el = clockRef.current;
+    if (!el) return;
+
     const updateTimes = () => {
       try {
         const now = new Date();
@@ -68,9 +72,29 @@ export default function CTA({ dict }: CTAProps) {
         // fallback if Intl timezone unavailable
       }
     };
-    updateTimes();
-    const id = window.setInterval(updateTimes, 30_000);
-    return () => window.clearInterval(id);
+
+    let intervalId: number | null = null;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const isVisible = entries.some((entry) => entry.isIntersecting);
+        if (isVisible) {
+          updateTimes();
+          if (intervalId === null) {
+            intervalId = window.setInterval(updateTimes, 30_000);
+          }
+        } else if (intervalId !== null) {
+          window.clearInterval(intervalId);
+          intervalId = null;
+        }
+      },
+      { rootMargin: "200px" }
+    );
+
+    observer.observe(el);
+    return () => {
+      observer.disconnect();
+      if (intervalId !== null) window.clearInterval(intervalId);
+    };
   }, []);
 
   const handleCopyEmail = async () => {
@@ -162,7 +186,7 @@ export default function CTA({ dict }: CTAProps) {
           </div>
 
           {/* Right Column: Live Timezone Overlap + Socials */}
-          <div className="lg:col-span-5 flex flex-col gap-5">
+          <div ref={clockRef} className="lg:col-span-5 flex flex-col gap-5">
             <div className="rounded-3xl border border-white/12 bg-[#1B1D20] p-6">
               <span className="block text-[11px] font-semibold uppercase tracking-[0.14em] text-[#A8AAB0] mb-4 font-display">
                 {dict.timezoneTitle}

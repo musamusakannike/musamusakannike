@@ -20,10 +20,7 @@ export default function IntroCurtain({
     const skipped = document.documentElement.classList.contains("intro-skip");
 
     if (isMobile || reduced || skipped || !enabled) {
-      const skipTimer = window.setTimeout(() => {
-        setPhase("done");
-      }, 0);
-      return () => window.clearTimeout(skipTimer);
+      return;
     }
 
     try {

@@ -174,6 +174,7 @@ export default function Footer({
                     ) : (
                       <Link
                         href={link.href}
+                        prefetch={false}
                         className="text-[#A8AAB0] hover:text-[#FF6B4A] transition-colors duration-200 text-sm"
                       >
                         {link.name}

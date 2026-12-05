@@ -67,8 +67,17 @@ export default function MotionProvider({
   useEffect(() => {
     const sync = () => {
       const next = detectMotionCapabilities();
-      setCapabilities(next);
       document.documentElement.dataset.motionTier = next.tier;
+      setCapabilities((prev) =>
+        prev.tier === next.tier &&
+        prev.isFinePointer === next.isFinePointer &&
+        prev.prefersReducedMotion === next.prefersReducedMotion &&
+        prev.enableSmoothScroll === next.enableSmoothScroll &&
+        prev.enableCursor === next.enableCursor &&
+        prev.enableScrub === next.enableScrub
+          ? prev
+          : next
+      );
     };
 
     sync();

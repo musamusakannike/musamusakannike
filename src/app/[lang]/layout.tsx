@@ -16,7 +16,6 @@ import {
 } from "./dictionaries";
 
 const spaceGrotesk = Space_Grotesk({
-  weight: ["500", "600", "700"],
   subsets: ["latin"],
   variable: "--font-display",
   display: "swap",
@@ -24,7 +23,6 @@ const spaceGrotesk = Space_Grotesk({
 });
 
 const plusJakartaSans = Plus_Jakarta_Sans({
-  weight: ["400", "500", "600", "700"],
   subsets: ["latin"],
   variable: "--font-sans",
   display: "swap",
@@ -32,7 +30,6 @@ const plusJakartaSans = Plus_Jakarta_Sans({
 });
 
 const cairo = Cairo({
-  weight: ["500", "600", "700"],
   subsets: ["arabic", "latin"],
   variable: "--font-display-ar",
   display: "swap",
