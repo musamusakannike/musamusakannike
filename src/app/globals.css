@@ -107,7 +107,7 @@
 
 [dir="rtl"] .font-display,
 [dir="rtl"] .font-heading {
-  font-family: var(--font-display-ar), var(--font-sans-ar), system-ui, -apple-system, sans-serif;
+  font-family: var(--font-sans-ar), system-ui, -apple-system, sans-serif;
 }
 
 /* Never apply letter-spacing on Arabic glyphs so cursive joining stays unbroken */
