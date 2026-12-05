@@ -161,6 +161,6 @@ export const config = {
      * - favicon.ico, sitemap.xml, robots.txt, manifest
      * - Static asset file extensions (jpg, png, svg, pdf, etc.)
      */
-    "/((?!api|_next/static|_next/image|_next/data|favicon\\.ico|sitemap\\.xml|robots\\.txt|manifest\\.webmanifest|manifest\\.json|.*\\.(?:jpg|jpeg|png|gif|svg|webp|ico|pdf|woff2?|txt)$).*)",
+    "/((?!api|_next/static|_next/image|_next/data|favicon\\.ico|sitemap\\.xml|robots\\.txt|manifest\\.webmanifest|manifest\\.json|.*\\.(?:jpg|jpeg|png|gif|svg|webp|avif|ico|pdf|woff2?|txt)$).*)",
   ],
 };

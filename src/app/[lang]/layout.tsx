@@ -1,35 +1,38 @@
 import type { Metadata } from "next";
-import { Rajdhani, Space_Grotesk, Cairo, Tajawal } from "next/font/google";
+import {
+  Space_Grotesk,
+  Plus_Jakarta_Sans,
+  Cairo,
+} from "next/font/google";
 import { notFound } from "next/navigation";
 import "@/app/globals.css";
-import { locales, hasLocale, getDictionaryForLocale, type Locale } from "./dictionaries";
-
-const rajdhani = Rajdhani({
-  weight: ["400", "500", "600", "700"],
-  subsets: ["latin"],
-  variable: "--font-rajdhani",
-  display: "swap",
-});
+import MotionProvider from "@/components/MotionProvider";
+import {
+  locales,
+  hasLocale,
+  getDictionaryForLocale,
+  type Locale,
+} from "./dictionaries";
 
 const spaceGrotesk = Space_Grotesk({
-  weight: ["400", "500", "600", "700"],
   subsets: ["latin"],
-  variable: "--font-space-grotesk",
+  variable: "--font-display",
   display: "swap",
+  preload: false,
+});
+
+const plusJakartaSans = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  variable: "--font-sans",
+  display: "swap",
+  preload: false,
 });
 
 const cairo = Cairo({
-  weight: ["400", "600", "700", "800"],
   subsets: ["arabic", "latin"],
-  variable: "--font-cairo",
+  variable: "--font-sans-ar",
   display: "swap",
-});
-
-const tajawal = Tajawal({
-  weight: ["400", "500", "700"],
-  subsets: ["arabic", "latin"],
-  variable: "--font-tajawal",
-  display: "swap",
+  preload: false,
 });
 
 const SITE_URL = "https://www.codiac.online";
@@ -43,7 +46,11 @@ type LayoutProps = {
   params: Promise<{ lang: string }>;
 };
 
-export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ lang: string }>;
+}): Promise<Metadata> {
   const { lang } = await params;
   if (!hasLocale(lang)) return {};
 
@@ -74,7 +81,9 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
       type: "website",
       locale: isArabic ? "ar_SA" : "en_US",
       url,
-      siteName: isArabic ? "موسى موسى كانيكي — كودياك" : "Musa Musa Kannike — Codiac",
+      siteName: isArabic
+        ? "موسى موسى كانيكي — كودياك"
+        : "Musa Musa Kannike — Codiac",
       title: dict.meta.ogTitle,
       description: dict.meta.ogDescription,
     },
@@ -94,6 +103,9 @@ export default async function RootLayout({ children, params }: LayoutProps) {
   }
 
   const isRtl = lang === "ar";
+  const fontClasses = isRtl
+    ? cairo.variable
+    : `${spaceGrotesk.variable} ${plusJakartaSans.variable}`;
 
   const personJsonLd = {
     "@context": "https://schema.org",
@@ -103,7 +115,9 @@ export default async function RootLayout({ children, params }: LayoutProps) {
     alternateName: isRtl ? "كودياك" : "Codiac",
     url: `${SITE_URL}/${lang}`,
     image: `${SITE_URL}/profile.jpg`,
-    jobTitle: isRtl ? "مطور فل ستاك للويب وتطبيقات الجوال" : "Fullstack Web & Mobile App Developer",
+    jobTitle: isRtl
+      ? "مطور فل ستاك للويب وتطبيقات الجوال"
+      : "Fullstack Web & Mobile App Developer",
     sameAs: [
       "https://github.com/musamusakannike",
       "https://x.com/musa_codes",
@@ -127,7 +141,9 @@ export default async function RootLayout({ children, params }: LayoutProps) {
     "@type": "WebSite",
     "@id": `${SITE_URL}/#website`,
     url: `${SITE_URL}/${lang}`,
-    name: isRtl ? "موسى موسى كانيكي — كودياك" : "Musa Musa Kannike — Codiac",
+    name: isRtl
+      ? "موسى موسى كانيكي — كودياك"
+      : "Musa Musa Kannike — Codiac",
     publisher: { "@id": `${SITE_URL}/#person` },
   };
 
@@ -144,16 +160,17 @@ export default async function RootLayout({ children, params }: LayoutProps) {
     <html
       lang={lang}
       dir={isRtl ? "rtl" : "ltr"}
-      className={`${rajdhani.variable} ${spaceGrotesk.variable} ${cairo.variable} ${tajawal.variable}`}
+      className={fontClasses}
     >
-      <body
-        className="min-h-full flex flex-col bg-white text-text"
-        style={{
-          fontFamily: isRtl
-            ? "var(--font-tajawal), var(--font-cairo), sans-serif"
-            : "var(--font-space-grotesk), sans-serif",
-        }}
-      >
+      <body className="min-h-screen flex flex-col bg-[#F8F7F4] text-[#121316]">
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{if(sessionStorage.getItem('codiac_intro_seen')||matchMedia('(prefers-reduced-motion: reduce)').matches||matchMedia('(max-width: 1023px)').matches){document.documentElement.classList.add('intro-skip')}}catch(e){document.documentElement.classList.add('intro-skip')}`,
+          }}
+        />
+        <noscript>
+          <style>{`.intro-curtain{display:none!important}`}</style>
+        </noscript>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }}
@@ -166,7 +183,7 @@ export default async function RootLayout({ children, params }: LayoutProps) {
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(profilePageJsonLd) }}
         />
-        {children}
+        <MotionProvider lang={lang as Locale}>{children}</MotionProvider>
       </body>
     </html>
   );

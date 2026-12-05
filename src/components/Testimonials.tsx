@@ -1,93 +1,256 @@
-import React from "react";
-import type { Locale, Dictionary } from "@/app/[lang]/dictionaries";
+"use client";
 
-const QuoteIcon = () => (
-  <svg
-    className="w-8 h-8 text-primary opacity-50"
-    fill="currentColor"
-    viewBox="0 0 24 24"
-  >
-    <path d="M14.017 21v-7.391c0-5.704 3.731-9.57 8.983-10.609l.995 2.151c-2.432.917-3.995 3.638-3.995 5.849h4v10h-9.983zm-14.017 0v-7.391c0-5.704 3.748-9.57 9-10.609l.996 2.151c-2.433.917-3.996 3.638-3.996 5.849h3.983v10h-9.983z" />
-  </svg>
-);
+import React, { useEffect, useRef, useState } from "react";
+import type { Locale, Dictionary } from "@/app/[lang]/dictionaries";
+import { useMotion } from "./MotionProvider";
+import Magnetic from "./Magnetic";
+import Reveal from "./Reveal";
 
 type TestimonialsProps = {
   lang: Locale;
   dict: Dictionary["testimonials"];
 };
 
-const Testimonials = ({ lang, dict }: TestimonialsProps) => {
+export default function Testimonials({ lang, dict }: TestimonialsProps) {
   const isRtl = lang === "ar";
+  const { capabilities } = useMotion();
+  const [active, setActive] = useState(0);
+  const [stageState, setStageState] = useState<"visible" | "fading">("visible");
+  const timerRef = useRef<number | null>(null);
+
+  const items = dict.items;
+  const total = items.length;
+  const currentItem = items[active] || items[0];
+  const eyebrowLabel = dict.tag.replace(/^\/\/\s*/, "");
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current) window.clearTimeout(timerRef.current);
+    };
+  }, []);
+
+  const goTo = (nextIndex: number) => {
+    if (nextIndex === active || total < 2) return;
+    if (timerRef.current) window.clearTimeout(timerRef.current);
+
+    if (capabilities.prefersReducedMotion) {
+      setActive(nextIndex);
+      setStageState("visible");
+      return;
+    }
+
+    setStageState("fading");
+    timerRef.current = window.setTimeout(() => {
+      setActive(nextIndex);
+      setStageState("visible");
+    }, 200);
+  };
+
+  const handlePrev = () => goTo((active - 1 + total) % total);
+  const handleNext = () => goTo((active + 1) % total);
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (e.key === "ArrowLeft") {
+      if (isRtl) {
+        handleNext();
+      } else {
+        handlePrev();
+      }
+    } else if (e.key === "ArrowRight") {
+      if (isRtl) {
+        handlePrev();
+      } else {
+        handleNext();
+      }
+    }
+  };
 
   return (
     <section
       id="testimonials"
-      className="py-20 lg:py-24 px-6 sm:px-8 lg:px-14 bg-[#FAFAFA] w-full"
+      className="w-full bg-[#FFFFFF] py-20 lg:py-28 px-5 sm:px-8 lg:px-12"
     >
-      <div className="max-w-300 mx-auto">
-        <div className="mb-14">
-          <span className="block text-base font-semibold tracking-[0.12em] uppercase text-primary mb-3 font-heading">
-            {dict.tag}
+      <div className="max-w-7xl mx-auto">
+        {/* Section Header */}
+        <div className="flex items-center justify-between border-b border-[rgba(18,19,22,0.12)] pb-4 mb-10 lg:mb-14">
+          <span className="text-xs font-semibold uppercase tracking-[0.14em] text-[#54565B] font-display">
+            05 / {eyebrowLabel}
           </span>
-          <h2 className="text-4xl lg:text-[46px] font-bold leading-[1.2] text-text font-heading">
-            {dict.heading}
-          </h2>
-          <p className="text-[#525252] text-[17px] font-medium mt-3 max-w-2xl">
-            {dict.subheading}
-          </p>
+          <span className="text-xs font-medium text-[#686B72] tabular-nums font-display">
+            {String(active + 1).padStart(2, "0")} /{" "}
+            {String(total).padStart(2, "0")}
+          </span>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-          {dict.items.map((t, index) => (
-            <div
-              key={index}
-              className="flex flex-col gap-5 bg-white border-2 border-black p-7 group hover:-translate-y-1 transition-transform duration-200"
-              style={{ boxShadow: `4px 4px 0px ${t.accent}` }}
+        <Reveal className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10 lg:mb-14">
+          <div>
+            <h2 className="text-[clamp(1.85rem,3.8vw,3.35rem)] font-bold leading-[1.12] tracking-[-0.02em] text-[#121316] font-display">
+              {dict.heading}
+            </h2>
+            <p className="text-[#54565B] text-[clamp(0.975rem,1.1vw,1.0625rem)] leading-[1.7] mt-3 max-w-2xl">
+              {dict.subheading}
+            </p>
+          </div>
+        </Reveal>
+
+        {/* Single-Focus Sequential Editorial Stage (Patrick-inspired) */}
+        <div
+          tabIndex={0}
+          onKeyDown={handleKeyDown}
+          aria-roledescription="carousel"
+          aria-label={dict.heading}
+          className="rounded-3xl bg-[#F8F7F4] border border-[rgba(18,19,22,0.12)] p-7 sm:p-11 lg:p-14 focus-visible:outline-2 focus-visible:outline-[#D94126]"
+        >
+          {/* Top indicator row */}
+          <div className="flex items-center justify-between gap-4 mb-8">
+            <svg
+              className="w-8 h-8 text-[#D94126]/60 shrink-0"
+              fill="currentColor"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
             >
-              <QuoteIcon />
+              <path d="M14.017 21v-7.391c0-5.704 3.731-9.57 8.983-10.609l.995 2.151c-2.432.917-3.995 3.638-3.995 5.849h4v10h-9.983zm-14.017 0v-7.391c0-5.704 3.748-9.57 9-10.609l.996 2.151c-2.433.917-3.996 3.638-3.996 5.849h3.983v10h-9.983z" />
+            </svg>
 
-              <p className="text-[#525252] text-[15px] font-medium leading-[1.8] flex-1 italic">
-                &ldquo;{t.quote}&rdquo;
-              </p>
-
-              {/* Author */}
-              <div className="flex items-center gap-4 pt-4 border-t border-neutral-100">
-                <div
-                  className="w-12 h-12 rounded-full border-2 border-black flex items-center justify-center shrink-0 text-white font-bold text-[15px] font-heading"
-                  style={{ backgroundColor: t.accent }}
+            <div className="flex items-center gap-0.5" role="tablist" aria-label={dict.heading}>
+              {items.map((item, i) => (
+                <button
+                  key={item.name}
+                  type="button"
+                  role="tab"
+                  aria-selected={i === active}
+                  aria-label={`${item.name} (${i + 1} / ${total})`}
+                  onClick={() => goTo(i)}
+                  className="group min-w-[28px] min-h-[28px] flex items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-[#D94126]"
                 >
-                  {t.initials}
+                  <span
+                    aria-hidden="true"
+                    className={`h-2 rounded-full transition-all duration-300 ${
+                      i === active
+                        ? "w-7 bg-[#111214]"
+                        : "w-2 bg-[rgba(18,19,22,0.22)] group-hover:bg-[rgba(18,19,22,0.45)]"
+                    }`}
+                  />
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Quote */}
+          <div
+            aria-live="polite"
+            className="transition-all duration-300"
+            style={{
+              opacity: stageState === "fading" ? 0 : 1,
+              transform:
+                stageState === "fading"
+                  ? "translate3d(0, 8px, 0)"
+                  : "translate3d(0, 0, 0)",
+              transitionTimingFunction: "cubic-bezier(0.22, 1, 0.36, 1)",
+            }}
+          >
+            <blockquote className="text-[clamp(1.15rem,2.1vw,1.75rem)] font-medium leading-[1.55] text-[#121316] mb-10 min-h-[140px] sm:min-h-[130px]">
+              &ldquo;{currentItem.quote}&rdquo;
+            </blockquote>
+
+            {/* Footer Metadata & Controls */}
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6 pt-6 border-t border-[rgba(18,19,22,0.12)]">
+              <div className="flex items-center gap-4">
+                <div
+                  className="w-12 h-12 rounded-full flex items-center justify-center shrink-0 text-white font-bold text-sm font-display"
+                  style={{
+                    backgroundColor:
+                      currentItem.accent === "var(--color-primary)"
+                        ? "#C2351C"
+                        : "#111214",
+                  }}
+                >
+                  {currentItem.initials}
                 </div>
                 <div>
-                  <p className="font-bold text-text text-[16px] font-heading">
-                    {t.name}
+                  <p className="font-bold text-[#121316] text-base font-display">
+                    {currentItem.name}
                   </p>
-                  <p className="text-[13px] text-[#525252] font-semibold">
-                    {t.title}
+                  <p className="text-xs sm:text-sm font-medium text-[#54565B]">
+                    {currentItem.title}
                   </p>
                 </div>
-                {/* 5 stars */}
+              </div>
+
+              <div className="flex items-center justify-between sm:justify-end gap-4">
                 <div
-                  className={`${isRtl ? "mr-auto" : "ml-auto"} flex items-center gap-0.5`}
+                  role="img"
+                  className="flex items-center gap-0.5"
+                  aria-label={isRtl ? "5 من 5 نجوم" : "5 out of 5 stars"}
                 >
                   {[...Array(5)].map((_, i) => (
                     <svg
                       key={i}
-                      className="w-4 h-4 text-primary"
+                      className="w-4 h-4 text-[#D94126]"
                       fill="currentColor"
                       viewBox="0 0 20 20"
+                      aria-hidden="true"
                     >
                       <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
                     </svg>
                   ))}
                 </div>
+
+                {/* Circular Magnetic Prev/Next Controls */}
+                <div className="flex items-center gap-2.5">
+                  <Magnetic strength={5}>
+                    <button
+                      type="button"
+                      onClick={handlePrev}
+                      aria-label={dict.previous}
+                      className="w-11 h-11 rounded-full border border-[rgba(18,19,22,0.22)] bg-white hover:bg-[#111214] hover:text-[#F5F4F0] hover:border-[#111214] text-[#121316] flex items-center justify-center transition-colors duration-200"
+                    >
+                      <svg
+                        className={`w-4 h-4 ${isRtl ? "rotate-180" : ""}`}
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2.2"
+                        aria-hidden="true"
+                      >
+                        <path
+                          d="M15 19l-7-7 7-7"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        />
+                      </svg>
+                    </button>
+                  </Magnetic>
+
+                  <Magnetic strength={5}>
+                    <button
+                      type="button"
+                      onClick={handleNext}
+                      aria-label={dict.next}
+                      className="w-11 h-11 rounded-full border border-[#111214] bg-[#111214] hover:bg-[#D94126] hover:border-[#D94126] text-[#F5F4F0] flex items-center justify-center transition-colors duration-200"
+                    >
+                      <svg
+                        className={`w-4 h-4 ${isRtl ? "rotate-180" : ""}`}
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2.2"
+                        aria-hidden="true"
+                      >
+                        <path
+                          d="M9 5l7 7-7 7"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        />
+                      </svg>
+                    </button>
+                  </Magnetic>
+                </div>
               </div>
             </div>
-          ))}
+          </div>
         </div>
       </div>
     </section>
   );
-};
-
-export default Testimonials;
+}

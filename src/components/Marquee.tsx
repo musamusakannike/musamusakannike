@@ -5,31 +5,45 @@ type MarqueeProps = {
 };
 
 const defaultSkills = [
-  "Fullstack Development", "TypeScript", "Next.js", "React.js",
-  "React Native", "Expo", "Node.js", "Express.js", "Nest.js",
-  "System Design", "MongoDB", "Prisma", "REST APIs", "GraphQL",
-  "Paystack", "Flutterwave", "UX & Interaction", "Three.js", "GSAP",
+  "Fullstack Development",
+  "TypeScript",
+  "Next.js",
+  "React.js",
+  "React Native",
+  "Expo",
+  "Node.js",
+  "PostgreSQL",
+  "Prisma",
+  "Redis",
+  "System Design",
+  "GSAP",
 ];
 
-const MarqueeSection = ({ skills = defaultSkills }: MarqueeProps) => {
+export default function MarqueeSection({
+  skills = defaultSkills,
+}: MarqueeProps) {
   const doubled = [...skills, ...skills];
 
   return (
-    <div className="w-full overflow-hidden bg-black border-y-2 border-black py-4 select-none">
-      <div className="flex animate-marquee whitespace-nowrap" style={{ width: "max-content" }}>
-        {doubled.map((skill, i) => (
-          <div key={i} className="flex items-center gap-4 mx-6">
-            <span className="inline-block w-2 h-2 bg-primary rotate-45 shrink-0" />
+    <div className="w-full overflow-hidden bg-[#111214] border-y border-white/10 py-4 select-none">
+      <div
+        className="flex animate-marquee whitespace-nowrap"
+        style={{ width: "max-content" }}
+      >
+        {doubled.map((skill, i) => {
+          const isDup = i >= skills.length;
+          return (
             <span
-              className="font-bold text-white tracking-widest uppercase text-sm font-heading"
+              key={i}
+              data-marquee-dup={isDup ? "true" : undefined}
+              aria-hidden={isDup ? true : undefined}
+              className="marquee-item font-semibold text-[#F5F4F0] tracking-widest uppercase text-xs sm:text-[13px] font-display"
             >
               {skill}
             </span>
-          </div>
-        ))}
+          );
+        })}
       </div>
     </div>
   );
-};
-
-export default MarqueeSection;
+}

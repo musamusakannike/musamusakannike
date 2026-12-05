@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import type { Locale, Dictionary } from "@/app/[lang]/dictionaries";
@@ -10,89 +10,10 @@ import {
   TRACK_DEFINITIONS,
   type PortfolioTrack,
 } from "@/data/tracks";
+import { useMotion } from "./MotionProvider";
+import Magnetic from "./Magnetic";
 
-const RulerTicks = () => (
-  <svg
-    className="absolute top-0 left-0 w-full h-4.5"
-    xmlns="http://www.w3.org/2000/svg"
-  >
-    <defs>
-      <pattern
-        id="ruler-ticks-portfolio"
-        width="40"
-        height="18"
-        patternUnits="userSpaceOnUse"
-      >
-        <line
-          x1="0"
-          y1="0"
-          x2="0"
-          y2="18"
-          stroke="var(--color-primary)"
-          strokeWidth="2"
-        />
-        <line
-          x1="8"
-          y1="0"
-          x2="8"
-          y2="8"
-          stroke="var(--color-primary)"
-          strokeWidth="1.5"
-        />
-        <line
-          x1="16"
-          y1="0"
-          x2="16"
-          y2="8"
-          stroke="var(--color-primary)"
-          strokeWidth="1.5"
-        />
-        <line
-          x1="24"
-          y1="0"
-          x2="24"
-          y2="8"
-          stroke="var(--color-primary)"
-          strokeWidth="1.5"
-        />
-        <line
-          x1="32"
-          y1="0"
-          x2="32"
-          y2="8"
-          stroke="var(--color-primary)"
-          strokeWidth="1.5"
-        />
-      </pattern>
-    </defs>
-    <rect width="100%" height="100%" fill="url(#ruler-ticks-portfolio)" />
-  </svg>
-);
-
-const Hamburger = ({
-  isOpen,
-  onClick,
-}: {
-  isOpen: boolean;
-  onClick: () => void;
-}) => (
-  <button
-    onClick={onClick}
-    className="flex flex-col justify-center items-end w-10 h-10 gap-1.25 focus:outline-none z-50 relative"
-    aria-label={isOpen ? "Close Menu" : "Open Menu"}
-    aria-expanded={isOpen}
-  >
-    <span
-      className={`w-7 h-0.75 bg-black transition-all duration-300 ease-out origin-center ${isOpen ? "rotate-45 translate-y-2" : ""}`}
-    />
-    <span
-      className={`w-7 h-0.75 bg-black transition-all duration-300 ease-out ${isOpen ? "opacity-0 translate-x-2" : ""}`}
-    />
-    <span
-      className={`w-7 h-0.75 bg-black transition-all duration-300 ease-out origin-center ${isOpen ? "-rotate-45 -translate-y-2" : ""}`}
-    />
-  </button>
-);
+const EMAIL = "musamusakannike@gmail.com";
 
 type NavbarProps = {
   lang: Locale;
@@ -100,39 +21,27 @@ type NavbarProps = {
   currentTrack?: PortfolioTrack;
 };
 
-const Navbar = ({ lang, dict, currentTrack = "all" }: NavbarProps) => {
-  const [isOpen, setIsOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
-  const [isTrackDropdownOpen, setIsTrackDropdownOpen] = useState(false);
-  const trackDropdownRef = useRef<HTMLDivElement>(null);
+export default function Navbar({
+  lang,
+  dict,
+  currentTrack = "all",
+}: NavbarProps) {
+  const isRtl = lang === "ar";
   const pathname = usePathname();
   const router = useRouter();
+  const { scrollTo, capabilities } = useMotion();
 
-  useEffect(() => {
-    const handleScroll = () => setScrolled(window.scrollY > 10);
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [trackOpen, setTrackOpen] = useState(false);
+  const [navHidden, setNavHidden] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const [activeSection, setActiveSection] = useState<string>("");
+  const [copied, setCopied] = useState(false);
 
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (
-        trackDropdownRef.current &&
-        !trackDropdownRef.current.contains(event.target as Node)
-      ) {
-        setIsTrackDropdownOpen(false);
-      }
-    };
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
-
-  useEffect(() => {
-    document.body.style.overflow = isOpen ? "hidden" : "";
-    return () => {
-      document.body.style.overflow = "";
-    };
-  }, [isOpen]);
+  const trackDropdownRef = useRef<HTMLDivElement>(null);
+  const mobileTriggerRef = useRef<HTMLButtonElement>(null);
+  const lastYRef = useRef(0);
+  const copyTimerRef = useRef<number | null>(null);
 
   const navLinks = [
     { name: dict.about, href: "#about" },
@@ -142,8 +51,108 @@ const Navbar = ({ lang, dict, currentTrack = "all" }: NavbarProps) => {
     { name: dict.testimonials, href: "#testimonials" },
   ];
 
+  // Auto-hide floating bar on downward scroll & show on upward scroll
+  useEffect(() => {
+    let ticking = false;
+    const update = () => {
+      ticking = false;
+      const y = window.scrollY;
+      setScrolled(y > 24);
+      if (y < 90 || trackOpen || mobileOpen) {
+        setNavHidden(false);
+      } else if (y - lastYRef.current > 10) {
+        setNavHidden(true);
+      } else if (lastYRef.current - y > 8) {
+        setNavHidden(false);
+      }
+      lastYRef.current = y;
+    };
+
+    const onScroll = () => {
+      if (!ticking) {
+        ticking = true;
+        window.requestAnimationFrame(update);
+      }
+    };
+
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [trackOpen, mobileOpen]);
+
+  // Active section spy
+  useEffect(() => {
+    const sectionIds = ["about", "stack", "projects", "experience", "testimonials"];
+    const elements = sectionIds
+      .map((id) => document.getElementById(id))
+      .filter((el): el is HTMLElement => Boolean(el));
+    if (!elements.length) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            setActiveSection(`#${entry.target.id}`);
+          }
+        }
+      },
+      { rootMargin: "-40% 0px -45% 0px", threshold: 0 }
+    );
+
+    elements.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, [pathname]);
+
+  // Outside click & Escape handling
+  useEffect(() => {
+    const onPointerDown = (e: MouseEvent) => {
+      if (
+        trackDropdownRef.current &&
+        !trackDropdownRef.current.contains(e.target as Node)
+      ) {
+        setTrackOpen(false);
+      }
+    };
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        if (trackOpen) setTrackOpen(false);
+        if (mobileOpen) {
+          setMobileOpen(false);
+          mobileTriggerRef.current?.focus();
+        }
+      }
+    };
+
+    document.addEventListener("mousedown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [trackOpen, mobileOpen]);
+
+  // Body scroll lock for mobile drawer
+  useEffect(() => {
+    if (mobileOpen) {
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "";
+    }
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [mobileOpen]);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current) window.clearTimeout(copyTimerRef.current);
+    };
+  }, []);
+
   const handleNavClick = (href: string) => {
-    setIsOpen(false);
+    setMobileOpen(false);
+    setTrackOpen(false);
+
     const isPortfolioPage =
       pathname === `/${lang}` ||
       pathname === `/${lang}/` ||
@@ -153,21 +162,19 @@ const Navbar = ({ lang, dict, currentTrack = "all" }: NavbarProps) => {
       );
 
     if (isPortfolioPage) {
-      const el = document.querySelector(href);
-      if (el) {
-        el.scrollIntoView({ behavior: "smooth" });
-        return;
-      }
+      scrollTo(href);
+      return;
     }
 
-    const trackPrefix = currentTrack && currentTrack !== "all" ? `/${currentTrack}` : "";
+    const trackPrefix =
+      currentTrack && currentTrack !== "all" ? `/${currentTrack}` : "";
     router.push(`/${lang}${trackPrefix}${href}`);
   };
 
   const handleLanguageSwitch = (targetLang: Locale) => {
+    setMobileOpen(false);
     document.cookie = `NEXT_LOCALE=${targetLang}; path=/; max-age=31536000; SameSite=Lax`;
 
-    // Replace current language in pathname
     let newPath = pathname;
     if (newPath.startsWith(`/${lang}`)) {
       newPath = `/${targetLang}${newPath.slice(lang.length + 1)}`;
@@ -180,84 +187,102 @@ const Navbar = ({ lang, dict, currentTrack = "all" }: NavbarProps) => {
     router.push(newPath);
   };
 
-  const isRtl = lang === "ar";
+  const handleCopyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(EMAIL);
+    } catch {
+      // ignore fallback
+    }
+    setCopied(true);
+    if (copyTimerRef.current) window.clearTimeout(copyTimerRef.current);
+    copyTimerRef.current = window.setTimeout(() => setCopied(false), 2000);
+  };
+
+  const shortTrackLabel = isRtl
+    ? TRACK_DEFINITIONS[currentTrack]?.shortLabelAr || "الكل"
+    : TRACK_DEFINITIONS[currentTrack]?.shortLabelEn || "All";
 
   return (
-    <header className="relative w-full z-50">
-      {/* Top Ruler Bar */}
-      <div className="relative w-full h-10 md:h-15 bg-black transition-all duration-300">
-        <RulerTicks />
-        {/* Brand mark in ruler */}
-        <div
-          className={`absolute ${isRtl ? "left-6" : "right-6"} top-1/2 -translate-y-1/2 text-primary font-bold tracking-[0.3em] text-xs uppercase hidden md:block font-heading`}
-        >
-          CODIAC
-        </div>
-      </div>
+    <>
+      <a href="#main-content" className="skip-link">
+        {dict.skipToContent}
+      </a>
 
-      {/* Main Navbar */}
-      <nav
-        className={`bg-white border-b-2 border-black py-4 px-6 md:px-8 lg:px-16 transition-all duration-300 ${scrolled ? "shadow-[0_4px_20px_rgba(0,0,0,0.08)]" : ""} lg:absolute lg:bottom-[-50%] lg:left-[5%] lg:right-[5%]`}
+      <header
+        className="fixed top-3 sm:top-4 inset-x-0 z-50 px-3 sm:px-6 lg:px-8 pointer-events-none transition-transform duration-500"
+        style={{
+          transform:
+            navHidden && !capabilities.prefersReducedMotion
+              ? "translate3d(0, -135%, 0)"
+              : "translate3d(0, 0, 0)",
+          transitionTimingFunction: "cubic-bezier(0.22, 1, 0.36, 1)",
+        }}
       >
-        <div className="max-w-7xl mx-auto flex items-center justify-between">
-          {/* Logo */}
-          <Link href={`/${lang}`} className="flex items-center gap-2 group">
-            <div
-              className="w-10 h-10 bg-black flex items-center justify-center border-2 border-black"
-              style={{ boxShadow: "3px 3px 0 var(--color-primary)" }}
-            >
-              <span className="text-primary font-bold text-sm tracking-widest font-heading">
-                MK
-              </span>
-            </div>
-            <span className="font-bold text-[18px] tracking-wide uppercase text-black hidden sm:block font-heading">
-              {isRtl ? (
-                <>
-                  موسى<span className="text-primary">.</span>كانيكي
-                </>
-              ) : (
-                <>
-                  Musa<span className="text-primary">.</span>Kannike
-                </>
-              )}
+        <div className="max-w-7xl mx-auto flex items-center justify-between gap-2 sm:gap-3">
+          {/* Start Pill: Brand */}
+          <Link
+            href={currentTrack !== "all" ? `/${lang}/${currentTrack}` : `/${lang}`}
+            prefetch={false}
+            className={`pointer-events-auto inline-flex items-center gap-2.5 rounded-full border border-[rgba(18,19,22,0.14)] bg-white/95 lg:bg-white/90 px-2.5 py-1.5 pe-3.5 transition-shadow duration-300 ${
+              scrolled ? "shadow-[0_8px_30px_-12px_rgba(18,19,22,0.18)]" : "shadow-sm"
+            } lg:backdrop-blur-md`}
+          >
+            <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[#111214] text-xs font-bold text-[#FF6B4A] font-display shrink-0">
+              MK
+            </span>
+            <span className="text-[13px] sm:text-sm font-bold text-[#121316] whitespace-nowrap font-display">
+              {isRtl ? "موسى كانيكي" : "Musa Kannike"}
             </span>
           </Link>
 
-          {/* Desktop Links */}
-          <div className="hidden lg:flex items-center gap-8">
-            {navLinks.map((link) => (
-              <button
-                key={link.name}
-                onClick={() => handleNavClick(link.href)}
-                className="relative py-1 font-semibold text-text hover:text-primary transition-colors text-[15px] tracking-wide bg-transparent border-none cursor-pointer"
-              >
-                <span className="relative z-10">{link.name}</span>
-              </button>
-            ))}
-          </div>
+          {/* Center Pill: Navigation + Track Switcher (Desktop) */}
+          <nav
+            aria-label={isRtl ? "التنقل الرئيسي" : "Main navigation"}
+            className={`pointer-events-auto hidden lg:flex items-center gap-0.5 rounded-full border border-[rgba(18,19,22,0.14)] bg-white/90 px-2 py-1.5 backdrop-blur-md transition-shadow duration-300 ${
+              scrolled ? "shadow-[0_8px_30px_-12px_rgba(18,19,22,0.18)]" : "shadow-sm"
+            }`}
+          >
+            {navLinks.map((link) => {
+              const isActive = activeSection === link.href;
+              return (
+                <button
+                  key={link.href}
+                  type="button"
+                  onClick={() => handleNavClick(link.href)}
+                  className={`rounded-full px-3 py-1.5 text-[13px] font-medium whitespace-nowrap transition-colors duration-200 ${
+                    isActive
+                      ? "bg-[#111214] text-[#F5F4F0]"
+                      : "text-[#54565B] hover:text-[#121316] hover:bg-[#EFECE6]/70"
+                  }`}
+                >
+                  {link.name}
+                </button>
+              );
+            })}
 
-          {/* Desktop CTA & Language Switcher */}
-          <div className="hidden lg:flex items-center gap-3">
-            {/* Track Switcher Dropdown */}
+            <span
+              className="mx-1 h-4 w-px bg-[rgba(18,19,22,0.14)]"
+              aria-hidden="true"
+            />
+
+            {/* Track dropdown */}
             <div className="relative" ref={trackDropdownRef}>
               <button
-                onClick={() => setIsTrackDropdownOpen(!isTrackDropdownOpen)}
-                aria-label="Select portfolio track"
-                aria-expanded={isTrackDropdownOpen}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 border-2 border-black bg-white hover:bg-[#F3F4F6] text-xs font-bold uppercase tracking-wider shadow-[2px_2px_0px_#0A0E11] transition-all font-heading cursor-pointer"
+                type="button"
+                onClick={() => setTrackOpen((v) => !v)}
+                aria-expanded={trackOpen}
+                aria-haspopup="menu"
+                className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] font-semibold text-[#121316] bg-[#EFECE6]/80 hover:bg-[#EFECE6] whitespace-nowrap transition-colors"
               >
-                <span className="w-2 h-2 rounded-full bg-primary" />
-                <span>
-                  {isRtl
-                    ? TRACK_DEFINITIONS[currentTrack]?.shortLabelAr || "المسار"
-                    : TRACK_DEFINITIONS[currentTrack]?.shortLabelEn || "Track"}
-                </span>
+                <span className="h-1.5 w-1.5 rounded-full bg-[#D94126] shrink-0" />
+                <span>{shortTrackLabel}</span>
                 <svg
-                  className={`w-3 h-3 text-black transition-transform ${
-                    isTrackDropdownOpen ? "rotate-180" : ""
+                  className={`h-3.5 w-3.5 text-[#54565B] transition-transform duration-200 ${
+                    trackOpen ? "rotate-180" : ""
                   }`}
                   viewBox="0 0 20 20"
                   fill="currentColor"
+                  aria-hidden="true"
                 >
                   <path
                     fillRule="evenodd"
@@ -267,46 +292,61 @@ const Navbar = ({ lang, dict, currentTrack = "all" }: NavbarProps) => {
                 </svg>
               </button>
 
-              {isTrackDropdownOpen && (
+              {trackOpen && (
                 <div
-                  className={`absolute top-full mt-1.5 ${
+                  role="menu"
+                  className={`absolute top-full mt-2 ${
                     isRtl ? "left-0" : "right-0"
-                  } w-52 bg-white border-2 border-black shadow-[4px_4px_0px_#0A0E11] z-50 flex flex-col p-1.5`}
+                  } w-52 rounded-2xl border border-[rgba(18,19,22,0.14)] bg-white p-1.5 shadow-[0_20px_45px_-16px_rgba(18,19,22,0.22)] z-50 flex flex-col gap-0.5`}
                 >
                   {TRACK_LIST.map((t) => {
                     const isActive = currentTrack === t.id;
                     return (
                       <Link
                         key={t.id}
+                        role="menuitem"
                         href={t.path(lang)}
-                        onClick={() => setIsTrackDropdownOpen(false)}
-                        className={`flex items-center justify-between px-3 py-2 text-xs font-bold uppercase tracking-wider transition-colors font-heading ${
+                        prefetch={false}
+                        onClick={() => setTrackOpen(false)}
+                        className={`flex items-center justify-between rounded-xl px-3 py-2 text-xs font-semibold transition-colors ${
                           isActive
-                            ? "bg-primary text-black"
-                            : "text-text hover:bg-[#F3F4F6] hover:text-black"
+                            ? "bg-[#111214] text-[#F5F4F0]"
+                            : "text-[#54565B] hover:bg-[#EFECE6]/70 hover:text-[#121316]"
                         }`}
                       >
                         <span>{isRtl ? t.labelAr : t.labelEn}</span>
-                        {isActive && <span className="text-black font-extrabold">✓</span>}
+                        {isActive && (
+                          <span className="text-[#FF6B4A]" aria-hidden="true">
+                            ●
+                          </span>
+                        )}
                       </Link>
                     );
                   })}
                 </div>
               )}
             </div>
+          </nav>
 
-            {/* Language Switcher Button */}
+          {/* End Pill: Actions (Desktop) */}
+          <div
+            className={`pointer-events-auto hidden lg:flex items-center gap-1.5 rounded-full border border-[rgba(18,19,22,0.14)] bg-white/90 p-1.5 backdrop-blur-md transition-shadow duration-300 ${
+              scrolled ? "shadow-[0_8px_30px_-12px_rgba(18,19,22,0.18)]" : "shadow-sm"
+            }`}
+          >
             <button
+              type="button"
               onClick={() => handleLanguageSwitch(dict.targetLang as Locale)}
               aria-label={`Switch to ${dict.switchTo}`}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 border-2 border-black bg-[#F3F4F6] hover:bg-black hover:text-white transition-all text-xs font-bold uppercase tracking-wider rounded-none shadow-[2px_2px_0px_#0A0E11]"
+              className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold text-[#54565B] hover:text-[#121316] hover:bg-[#EFECE6]/70 whitespace-nowrap transition-colors"
             >
               <svg
-                className="w-3.5 h-3.5 text-primary"
+                className="h-3.5 w-3.5 text-[#C2351C] shrink-0"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
                 strokeWidth="2"
+                aria-hidden="true"
               >
                 <circle cx="12" cy="12" r="10" />
                 <line x1="2" y1="12" x2="22" y2="12" />
@@ -315,132 +355,167 @@ const Navbar = ({ lang, dict, currentTrack = "all" }: NavbarProps) => {
               <span>{dict.switchTo}</span>
             </button>
 
-            <a
-              href="/musa-musa-kannike-fullstack-cv.pdf"
-              download
-              className="font-bold text-[14px] tracking-wide text-[#525252] hover:text-primary transition-colors"
+            <button
+              type="button"
+              onClick={handleCopyEmail}
+              className="hidden xl:inline-flex items-center gap-1.5 rounded-full bg-[#EFECE6]/80 hover:bg-[#EFECE6] px-3 py-1.5 text-xs font-semibold text-[#121316] whitespace-nowrap transition-colors"
+              aria-label={`${dict.copyEmail}: ${EMAIL}`}
             >
-              {dict.downloadCv}
-            </a>
+              <span
+                className={`h-1.5 w-1.5 rounded-full transition-colors ${
+                  copied ? "bg-emerald-600" : "bg-[#D94126]"
+                }`}
+              />
+              <span>{copied ? dict.copied : dict.copyEmail}</span>
+            </button>
+
+            <Magnetic strength={6}>
+              <button
+                type="button"
+                onClick={() => handleNavClick("#contact")}
+                className="inline-flex items-center justify-center rounded-full bg-[#111214] hover:bg-[#D94126] text-[#F5F4F0] px-4 py-1.5 text-xs font-semibold uppercase whitespace-nowrap transition-colors duration-200 font-display"
+              >
+                {dict.hireMe}
+              </button>
+            </Magnetic>
+          </div>
+
+          {/* Mobile Controls */}
+          <div className="pointer-events-auto lg:hidden flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => handleLanguageSwitch(dict.targetLang as Locale)}
+              aria-label={`Switch to ${dict.switchTo}`}
+              className="rounded-full border border-[rgba(18,19,22,0.14)] bg-white/95 px-3 py-2 text-xs font-semibold text-[#121316] shadow-sm"
+            >
+              {dict.switchTo}
+            </button>
 
             <button
+              ref={mobileTriggerRef}
+              type="button"
+              onClick={() => setMobileOpen((v) => !v)}
+              aria-expanded={mobileOpen}
+              aria-controls="mobile-nav-drawer"
+              aria-label={mobileOpen ? dict.menuClose : dict.menuOpen}
+              className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold transition-colors duration-200 shadow-sm font-display ${
+                mobileOpen
+                  ? "bg-[#D94126] text-white"
+                  : "bg-[#111214] text-[#F5F4F0]"
+              }`}
+            >
+              <span>{mobileOpen ? dict.menuClose : dict.menuOpen}</span>
+              <span aria-hidden="true" className="text-sm leading-none">
+                {mobileOpen ? "×" : "+"}
+              </span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* Mobile Scrim Overlay */}
+      <div
+        aria-hidden="true"
+        onClick={() => setMobileOpen(false)}
+        className={`fixed inset-0 z-40 bg-[#111214]/55 transition-opacity duration-300 lg:hidden ${
+          mobileOpen ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
+        }`}
+      />
+
+      {/* Mobile Morph Drawer Sheet */}
+      <div
+        id="mobile-nav-drawer"
+        role="dialog"
+        aria-modal="true"
+        aria-label={isRtl ? "قائمة التنقل" : "Navigation menu"}
+        className={`fixed top-18 inset-x-3 sm:inset-x-6 z-50 rounded-3xl bg-[#111214] text-[#F5F4F0] border border-white/15 p-5 sm:p-6 shadow-2xl max-h-[calc(100dvh-5.5rem)] overflow-y-auto transition-all duration-300 lg:hidden ${
+          mobileOpen
+            ? "opacity-100 translate-y-0 scale-100 pointer-events-auto"
+            : "opacity-0 -translate-y-3 scale-[0.98] pointer-events-none"
+        }`}
+        style={{
+          transitionTimingFunction: "cubic-bezier(0.22, 1, 0.36, 1)",
+        }}
+      >
+        <div className="flex flex-col gap-5">
+          {/* Primary Section Links */}
+          <nav className="flex flex-col divide-y divide-white/10">
+            {navLinks.map((link, idx) => (
+              <button
+                key={link.href}
+                type="button"
+                tabIndex={mobileOpen ? 0 : -1}
+                onClick={() => handleNavClick(link.href)}
+                className="flex items-center justify-between py-3.5 text-lg font-semibold text-start text-[#F5F4F0] hover:text-[#FF6B4A] transition-colors font-display"
+              >
+                <span>{link.name}</span>
+                <span className="text-xs text-[#A8AAB0] tabular-nums">
+                  0{idx + 1}
+                </span>
+              </button>
+            ))}
+          </nav>
+
+          {/* Specialty Track Grid */}
+          <div className="pt-2">
+            <span className="block text-[11px] font-semibold uppercase tracking-widest text-[#A8AAB0] mb-2.5 font-display">
+              {dict.tracksLabel}
+            </span>
+            <div className="grid grid-cols-2 gap-2">
+              {TRACK_LIST.map((t) => {
+                const isActive = currentTrack === t.id;
+                return (
+                  <Link
+                    key={t.id}
+                    tabIndex={mobileOpen ? 0 : -1}
+                    href={t.path(lang)}
+                    prefetch={false}
+                    onClick={() => setMobileOpen(false)}
+                    className={`rounded-xl px-3 py-2.5 text-xs font-semibold text-center transition-colors border ${
+                      isActive
+                        ? "bg-[#FF6B4A] text-[#111214] border-[#FF6B4A]"
+                        : "bg-white/5 text-[#F5F4F0] border-white/10 hover:bg-white/10"
+                    }`}
+                  >
+                    {isRtl ? t.shortLabelAr : t.shortLabelEn}
+                  </Link>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Drawer CTAs */}
+          <div className="flex flex-col gap-2.5 pt-2 border-t border-white/10">
+            <div className="grid grid-cols-2 gap-2.5">
+              <button
+                type="button"
+                tabIndex={mobileOpen ? 0 : -1}
+                onClick={handleCopyEmail}
+                className="rounded-full border border-white/20 bg-white/5 px-4 py-3 text-xs font-semibold text-[#F5F4F0] hover:bg-white/10 transition-colors"
+              >
+                {copied ? dict.copied : `${dict.copyEmail} Email`}
+              </button>
+              <a
+                tabIndex={mobileOpen ? 0 : -1}
+                href="/musa-musa-kannike-fullstack-cv.pdf"
+                download
+                onClick={() => setMobileOpen(false)}
+                className="inline-flex items-center justify-center rounded-full border border-white/20 bg-white/5 px-4 py-3 text-xs font-semibold text-[#F5F4F0] hover:bg-white/10 transition-colors"
+              >
+                {dict.downloadCv}
+              </a>
+            </div>
+            <button
+              type="button"
+              tabIndex={mobileOpen ? 0 : -1}
               onClick={() => handleNavClick("#contact")}
-              className="inline-flex items-center justify-center border-[3px] border-black bg-primary text-black font-bold uppercase tracking-wider text-[13px] px-5 py-2 transition-all duration-100 ease-out select-none cursor-pointer shadow-[2px_2px_0px_#0A0E11] hover:translate-x-px hover:translate-y-px hover:shadow-[1px_1px_0px_#0A0E11] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none font-heading"
+              className="w-full rounded-full bg-[#FF6B4A] text-[#111214] py-3.5 text-sm font-bold uppercase font-display"
             >
               {dict.hireMe}
             </button>
           </div>
-
-          {/* Mobile Actions: Language Switcher & Hamburger */}
-          <div className="lg:hidden flex items-center gap-3">
-            <button
-              onClick={() => handleLanguageSwitch(dict.targetLang as Locale)}
-              aria-label={`Switch to ${dict.switchTo}`}
-              className="px-2.5 py-1 border-2 border-black bg-[#F3F4F6] text-xs font-bold uppercase shadow-[1.5px_1.5px_0px_#0A0E11]"
-            >
-              {dict.switchTo}
-            </button>
-            <Hamburger isOpen={isOpen} onClick={() => setIsOpen(!isOpen)} />
-          </div>
-        </div>
-      </nav>
-
-      {/* Fullscreen Mobile Menu */}
-      <div
-        className={`fixed inset-0 z-40 bg-white flex flex-col transition-all duration-300 ease-in-out lg:hidden ${isOpen ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-full pointer-events-none"}`}
-      >
-        <div className="relative w-full h-10 bg-black">
-          <RulerTicks />
-        </div>
-        <div className="py-4 px-6 flex items-center justify-between border-b-2 border-black">
-          <Link
-            href={`/${lang}`}
-            onClick={() => setIsOpen(false)}
-            className="flex items-center gap-2"
-          >
-            <div className="w-9 h-9 bg-black flex items-center justify-center">
-              <span className="text-primary font-bold text-xs tracking-widest font-heading">
-                MK
-              </span>
-            </div>
-            <span className="font-bold text-[16px] uppercase font-heading">
-              {isRtl ? (
-                <>
-                  موسى<span className="text-primary">.</span>كانيكي
-                </>
-              ) : (
-                <>
-                  Musa<span className="text-primary">.</span>Kannike
-                </>
-              )}
-            </span>
-          </Link>
-          <button
-            onClick={() => {
-              setIsOpen(false);
-              handleLanguageSwitch(dict.targetLang as Locale);
-            }}
-            className="px-3 py-1.5 border-2 border-black bg-primary text-black font-bold text-xs uppercase tracking-wider"
-          >
-            {dict.switchTo}
-          </button>
-        </div>
-
-        {/* Portfolio Track Switcher in mobile menu */}
-        <div className="px-6 py-4 border-b-2 border-black bg-[#F9FAFB]">
-          <span className="block text-[11px] font-extrabold uppercase tracking-widest text-[#525252] mb-2 font-heading">
-            {isRtl ? "مسارات معرض الأعمال:" : "PORTFOLIO TRACKS:"}
-          </span>
-          <div className="grid grid-cols-2 gap-2">
-            {TRACK_LIST.map((t) => {
-              const isActive = currentTrack === t.id;
-              return (
-                <Link
-                  key={t.id}
-                  href={t.path(lang)}
-                  onClick={() => setIsOpen(false)}
-                  className={`flex items-center justify-center px-2.5 py-2 text-xs font-bold uppercase tracking-wider border-2 border-black transition-all font-heading text-center ${
-                    isActive
-                      ? "bg-primary text-black shadow-[2px_2px_0px_#0A0E11]"
-                      : "bg-white text-text hover:bg-neutral-100"
-                  }`}
-                >
-                  {isRtl ? t.shortLabelAr : t.shortLabelEn}
-                </Link>
-              );
-            })}
-          </div>
-        </div>
-        <div className="flex flex-col gap-1 p-6 pt-8">
-          {navLinks.map((link) => (
-            <button
-              key={link.name}
-              onClick={() => handleNavClick(link.href)}
-              className={`flex items-center w-full h-12 px-4 text-[16px] font-semibold text-text hover:bg-neutral-50 rounded-md transition-colors bg-transparent border-none cursor-pointer ${isRtl ? "text-right" : "text-left"}`}
-            >
-              {link.name}
-            </button>
-          ))}
-        </div>
-        <div className="mt-auto p-6 pb-12 flex flex-col gap-3">
-          <a
-            href="/musa-musa-kannike-fullstack-cv.pdf"
-            download
-            onClick={() => setIsOpen(false)}
-            className="flex h-12 w-full items-center justify-center border-[3px] border-black font-bold uppercase tracking-wider text-[15px] bg-white text-black font-heading"
-          >
-            {dict.downloadCv}
-          </a>
-          <button
-            onClick={() => handleNavClick("#contact")}
-            className="flex h-12 w-full items-center justify-center border-[3px] border-black bg-primary text-black font-bold uppercase tracking-wider text-[15px] shadow-[3px_3px_0px_#0A0E11] cursor-pointer font-heading"
-          >
-            {dict.hireMe}
-          </button>
         </div>
       </div>
-    </header>
+    </>
   );
-};
-
-export default Navbar;
+}
