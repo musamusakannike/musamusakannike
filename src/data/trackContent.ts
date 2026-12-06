@@ -43,7 +43,7 @@ export const trackContentEn: Record<PortfolioTrack, TrackContentOverrides> = {
       titleLine1: "SHIPPING INTUITIVE",
       titleLine2: "CROSS-PLATFORM",
       titleLine3: "MOBILE APPS.",
-      description: "4+ years engineering production iOS and Android apps with React Native & Expo. From gesture-driven 60fps UX to offline-first architectures, low-bandwidth resilience, and native payment flows across Africa and the Middle East.",
+      description: "I ship iOS and Android apps with React Native and Expo — smooth gestures, offline resilience, and native payments built for real-world networks.",
       productEngineer: "Mobile App Developer",
     },
     marquee: [
@@ -89,7 +89,7 @@ export const trackContentEn: Record<PortfolioTrack, TrackContentOverrides> = {
       titleLine1: "CRAFTING ENGAGING",
       titleLine2: "HIGH-PERFORMANCE",
       titleLine3: "WEB EXPERIENCES.",
-      description: "4+ years creating pixel-perfect, accessible, and fast web applications using React, Next.js, and TypeScript. Specializing in interactive 3D with Three.js, GSAP motion choreography, and high-converting product UI.",
+      description: "I build fast, accessible web experiences with React, Next.js, and TypeScript, focused on expressive 3D, GSAP motion, and conversion.",
       productEngineer: "Frontend Developer",
     },
     marquee: [
@@ -135,7 +135,7 @@ export const trackContentEn: Record<PortfolioTrack, TrackContentOverrides> = {
       titleLine1: "ENGINEERING RESILIENT",
       titleLine2: "HIGH-CONCURRENCY",
       titleLine3: "APIs & PLATFORMS.",
-      description: "4+ years architecting reliable backend services, Next.js API routes, transactional databases with PostgreSQL & MongoDB, Prisma ORM, and low-latency caching with Redis. Delivering sub-100ms response times and zero double-bookings.",
+      description: "I design reliable Node.js services, transactional data, Redis caching, and payment systems built for high concurrency and consistent responses.",
       productEngineer: "Backend Developer",
     },
     marquee: [
@@ -188,7 +188,7 @@ export const trackContentAr: Record<PortfolioTrack, TrackContentOverrides> = {
       titleLine1: "أطور تطبيقات جوال",
       titleLine2: "عالية الأداء",
       titleLine3: "وسلسة الاستخدام.",
-      description: "أكثر من 4 سنوات في تطوير تطبيقات iOS وAndroid المتقنة باستخدام React Native وExpo. من تجارب تفاعلية بمعدل 60 إطاراً في الثانية إلى بنى معمارية تعمل دون اتصال بالإنترنت وحلول دفع مرنة.",
+      description: "أطور تطبيقات iOS وAndroid باستخدام React Native وExpo — بحركات سلسة وعمل دون اتصال ومدفوعات أصيلة ملائمة للشبكات الحقيقية.",
       productEngineer: "مطور تطبيقات الجوال",
     },
     marquee: [
@@ -234,7 +234,7 @@ export const trackContentAr: Record<PortfolioTrack, TrackContentOverrides> = {
       titleLine1: "أصمم تجارب ويب",
       titleLine2: "سريعة الاستجابة",
       titleLine3: "وفريدة التصميم.",
-      description: "أكثر من 4 سنوات في هندسة واجهات ويب تفاعلية وسريعة باستخدام React وNext.js وTypeScript. متخصص في المؤثرات ثلاثية الأبعاد (Three.js)، حركات GSAP الانسيابية، وأنظمة التصميم القابلة للتوسع.",
+      description: "أبني تجارب ويب سريعة وميسّرة باستخدام React وNext.js وTypeScript، مع تركيز على WebGL وحركة GSAP ومعدلات التحويل.",
       productEngineer: "مطور واجهات أمامية",
     },
     marquee: [
@@ -280,7 +280,7 @@ export const trackContentAr: Record<PortfolioTrack, TrackContentOverrides> = {
       titleLine1: "أبني بنى تحتية",
       titleLine2: "قوية وموثوقة",
       titleLine3: "عالية التحمل.",
-      description: "أكثر من 4 سنوات في تصميم خوادم متينة، وخدمات Next.js API Routes، وقواعد بيانات للمعاملات (PostgreSQL وMongoDB) مع Prisma، وتسريع الاستجابة عبر Redis وحلول دفع مخصصة.",
+      description: "أصمم خدمات Node.js موثوقة وبيانات معاملات وتخزيناً مؤقتاً عبر Redis وأنظمة دفع للعمل المتزامن المكثف واستجابات مستقرة.",
       productEngineer: "مطور خوادم وأنظمة",
     },
     marquee: [
