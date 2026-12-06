@@ -5,7 +5,7 @@
 1. [Jan Decker (`deckerj.com`)](https://www.deckerj.com/) — Group Product Design Lead
 2. [Patrick Tischendorf (`patricktischendorf.de`)](https://www.patricktischendorf.de/) — Webdesigner & Webflow Developer
 
-Audited in headless Chromium (`1440×900` desktop) via Playwright DOM/CSS/JS extraction, bundle inspection, slow-scroll capture, and hover/click probing.
+Audited in Chromium (`1440×1000` desktop) via Playwright DOM/CSS/JS extraction, bundle inspection, slow-scroll capture, and hover/click probing. The December 6 refinement pass reconfirmed the computed palettes, font stacks, transition curves, section geometry, loaded libraries, and canvas counts below.
 
 ---
 
@@ -44,7 +44,7 @@ Audited in headless Chromium (`1440×900` desktop) via Playwright DOM/CSS/JS ext
   - **Hero:** Centerpiece portrait surrounded by subtle floating tags and interactive micro-greeting (`Hi, I'm JD`) + handwritten annotation.
   - **Scroll-Scrubbed & Pinned Sections:**
     - *Illuminated Manifesto (`#about`)*: Large narrative statement where each line/word transitions smoothly from muted grey (`opacity ~0.32`) to crisp `#141414` ink as the user scrolls past, accented by tilted inline badge pills.
-    - *Sticky Multi-Step Product Showcase (`#what`)*: `position: sticky` stage (`5640px` scroll runway) morphing through 5 workflow phases (*Listen -> Think -> Design & Code -> Ship -> Measure*) where sticky stakeholder notes connect via animated dashed SVG paths onto a live interactive product screen.
+    - *Sticky Multi-Step Product Showcase (`#what`)*: `position: sticky` stage (approximately `6200px` scroll runway in the latest capture) morphing through 5 workflow phases (*Listen -> Think -> Design & Code -> Ship -> Measure*) where sticky stakeholder notes connect via animated dashed SVG paths onto a live interactive product screen.
   - **Cards & Hover States:**
     - 4 numbered methodology cards (`01`–`04`) with crisp hover lift and pill category filter chips.
     - Floating nav links use a sliding `.hl` spring indicator pill (`left .5s var(--spring), width .5s var(--spring)`).
@@ -54,7 +54,7 @@ Audited in headless Chromium (`1440×900` desktop) via Playwright DOM/CSS/JS ext
 
 ### What Makes It Feel Premium vs. Too Heavy for Low-End Devices
 - **Premium:** Restraint in typography (two-tone contrast), tactile spring micro-interactions on pills, one-click Copy Email utility, scroll-illuminated manifesto, and purposeful real-time timezone context in the footer.
-- **Too Heavy / Avoid:** 9 active `<canvas>` instances (`canvases=9`), a massive `16,556px` scroll height with long `5,640px` pinned stages, SVG `feTurbulence` noise overlays on mobile, and draggable 2D physics sandboxes (`fluffbots.js`).
+- **Too Heavy / Avoid:** 9 active `<canvas>` instances (`canvases=9`), a massive `17,907px` scroll height in the latest capture with a roughly `6,200px` pinned stage, SVG `feTurbulence` noise overlays on mobile, and draggable 2D physics sandboxes (`fluffbots.js`).
 
 ---
 
@@ -110,7 +110,7 @@ Audited in headless Chromium (`1440×900` desktop) via Playwright DOM/CSS/JS ext
   - Replaces heavy `4px` hard-drop brutalist borders and `#ece0e0` pink-grey backgrounds with clean architectural poise while honoring Codiac's signature vermilion-coral + obsidian DNA.
 - **Typography:**
   - English (`en`, LTR): `Space Grotesk` (display) + `Plus Jakarta Sans` (body) — loaded *only* on `/en`.
-  - Arabic (`ar`, RTL): `Cairo` (display) + `IBM Plex Sans Arabic` (body) — loaded *only* on `/ar`, with `letter-spacing: 0` enforced on headings to preserve cursive shaping.
+  - Arabic (`ar`, RTL): variable `Cairo` for both display and body — loaded *only* on `/ar`, with `letter-spacing: 0` enforced on headings to preserve cursive shaping and a single font payload to reduce shaping work.
 
 | Codiac Section | Inspiration Mapping (Synthesized, Not Cloned) | Performance & RTL Safeguard |
 | :--- | :--- | :--- |

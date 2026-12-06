@@ -261,9 +261,9 @@ export default function Navbar({
           <Link
             href={currentTrack !== "all" ? `/${lang}/${currentTrack}` : `/${lang}`}
             prefetch={false}
-            className={`pointer-events-auto inline-flex items-center gap-2.5 rounded-full border border-[rgba(18,19,22,0.14)] bg-white/95 lg:bg-white/90 px-2.5 py-1.5 pe-3.5 transition-shadow duration-300 ${
+            className={`pointer-events-auto inline-flex items-center gap-2.5 rounded-full border border-[rgba(18,19,22,0.14)] bg-white/95 xl:bg-white/90 px-2.5 py-1.5 pe-3.5 transition-shadow duration-300 ${
               scrolled ? "shadow-[0_8px_30px_-12px_rgba(18,19,22,0.18)]" : "shadow-sm"
-            } lg:backdrop-blur-md`}
+            } xl:backdrop-blur-md`}
           >
             <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[#111214] text-xs font-bold text-[#FF6B4A] font-display shrink-0">
               MK
@@ -276,7 +276,7 @@ export default function Navbar({
           {/* Center Pill: Navigation + Track Switcher (Desktop) */}
           <nav
             aria-label={isRtl ? "التنقل الرئيسي" : "Main navigation"}
-            className={`pointer-events-auto hidden lg:flex items-center gap-0.5 rounded-full border border-[rgba(18,19,22,0.14)] bg-white/90 px-2 py-1.5 backdrop-blur-md transition-shadow duration-300 ${
+            className={`pointer-events-auto hidden xl:flex items-center gap-0.5 rounded-full border border-[rgba(18,19,22,0.14)] bg-white/90 px-2 py-1.5 backdrop-blur-md transition-shadow duration-300 ${
               scrolled ? "shadow-[0_8px_30px_-12px_rgba(18,19,22,0.18)]" : "shadow-sm"
             }`}
           >
@@ -369,7 +369,7 @@ export default function Navbar({
 
           {/* End Pill: Actions (Desktop) */}
           <div
-            className={`pointer-events-auto hidden lg:flex items-center gap-1.5 rounded-full border border-[rgba(18,19,22,0.14)] bg-white/90 p-1.5 backdrop-blur-md transition-shadow duration-300 ${
+            className={`pointer-events-auto hidden xl:flex items-center gap-1.5 rounded-full border border-[rgba(18,19,22,0.14)] bg-white/90 p-1.5 backdrop-blur-md transition-shadow duration-300 ${
               scrolled ? "shadow-[0_8px_30px_-12px_rgba(18,19,22,0.18)]" : "shadow-sm"
             }`}
           >
@@ -427,7 +427,7 @@ export default function Navbar({
           </div>
 
           {/* Mobile Controls */}
-          <div className="pointer-events-auto lg:hidden flex items-center gap-2">
+          <div className="pointer-events-auto xl:hidden flex items-center gap-2">
             <Link
               href={getLanguagePath(dict.targetLang as Locale)}
               prefetch={false}
@@ -469,7 +469,7 @@ export default function Navbar({
         <style>{`[aria-controls="mobile-nav-drawer"]{display:none!important}`}</style>
         <nav
           aria-label={isRtl ? "روابط التنقل" : "Navigation links"}
-          className="mx-3 mt-20 flex flex-wrap gap-2 rounded-2xl bg-[#111214] p-4 lg:hidden"
+          className="mx-3 mt-20 flex flex-wrap gap-2 rounded-2xl bg-[#111214] p-4 xl:hidden"
         >
           {navLinks.map((link) => (
             <a
@@ -493,7 +493,7 @@ export default function Navbar({
       <div
         aria-hidden="true"
         onClick={() => setMobileOpen(false)}
-        className={`fixed inset-0 z-40 bg-[#111214]/55 transition-opacity duration-300 lg:hidden ${
+        className={`fixed inset-0 z-40 bg-[#111214]/55 transition-opacity duration-300 xl:hidden ${
           mobileOpen ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
         }`}
       />
@@ -507,7 +507,7 @@ export default function Navbar({
         aria-hidden={!mobileOpen}
         inert={!mobileOpen}
         aria-label={isRtl ? "قائمة التنقل" : "Navigation menu"}
-        className={`fixed top-18 inset-x-3 sm:inset-x-6 z-50 rounded-3xl bg-[#111214] text-[#F5F4F0] border border-white/15 p-5 sm:p-6 shadow-2xl max-h-[calc(100dvh-5.5rem)] overflow-y-auto transition-all duration-300 lg:hidden ${
+        className={`fixed top-18 inset-x-3 sm:inset-x-6 z-50 rounded-3xl bg-[#111214] text-[#F5F4F0] border border-white/15 p-5 sm:p-6 shadow-2xl max-h-[calc(100dvh-5.5rem)] overflow-y-auto transition-all duration-300 xl:hidden ${
           mobileOpen
             ? "opacity-100 translate-y-0 scale-100 pointer-events-auto"
             : "opacity-0 -translate-y-3 scale-[0.98] pointer-events-none"
