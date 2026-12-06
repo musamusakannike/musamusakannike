@@ -62,9 +62,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       images: [
         {
           url: baseProject.image,
-          width: 1536,
-          height: 1536,
-          alt: `${localized.name} project screenshot`,
+          width: baseProject.width,
+          height: baseProject.height,
+          alt: isArabic
+            ? `لقطة من مشروع ${localized.name}`
+            : `${localized.name} project screenshot`,
         },
       ],
     },
@@ -178,7 +180,7 @@ export default async function ProjectPage({ params }: Props) {
           <div className="max-w-5xl mx-auto">
             {/* Breadcrumb */}
             <nav
-              aria-label="Breadcrumb"
+              aria-label={isRtl ? "مسار التنقل" : "Breadcrumb"}
               className="mb-8 pb-4 border-b border-[rgba(18,19,22,0.12)] text-xs font-semibold uppercase tracking-[0.12em] text-[#54565B] font-display flex items-center flex-wrap gap-2"
             >
               <Link
@@ -225,7 +227,7 @@ export default async function ProjectPage({ params }: Props) {
                 alt={`${localized.name} — ${localized.tagline}`}
                 fill
                 sizes="(max-width: 1024px) 100vw, 1024px"
-                className="object-cover"
+                className="object-contain p-4 sm:p-8"
                 preload={true}
               />
             </div>

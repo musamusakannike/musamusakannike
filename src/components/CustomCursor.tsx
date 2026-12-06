@@ -34,6 +34,8 @@ export default function CustomCursor() {
 
       if (Math.abs(dx) > 0.15 || Math.abs(dy) > 0.15) {
         rafId = window.requestAnimationFrame(tick);
+      } else {
+        el.style.willChange = "auto";
       }
     };
 
@@ -49,30 +51,27 @@ export default function CustomCursor() {
         setVisible(true);
       }
       if (!rafId) {
+        el.style.willChange = "transform";
         rafId = window.requestAnimationFrame(tick);
       }
     };
 
-    const onLeave = (e: PointerEvent) => {
-      if (!e.relatedTarget) {
-        active = false;
-        setVisible(false);
-        if (rafId) {
-          window.cancelAnimationFrame(rafId);
-          rafId = 0;
-        }
+    const stop = () => {
+      active = false;
+      setVisible(false);
+      el.style.willChange = "auto";
+      if (rafId) {
+        window.cancelAnimationFrame(rafId);
+        rafId = 0;
       }
     };
 
+    const onLeave = (e: PointerEvent) => {
+      if (!e.relatedTarget) stop();
+    };
+
     const onVisibility = () => {
-      if (document.hidden) {
-        active = false;
-        setVisible(false);
-        if (rafId) {
-          window.cancelAnimationFrame(rafId);
-          rafId = 0;
-        }
-      }
+      if (document.hidden) stop();
     };
 
     document.addEventListener("pointermove", onMove, { passive: true });
@@ -84,6 +83,7 @@ export default function CustomCursor() {
       document.removeEventListener("pointerout", onLeave);
       document.removeEventListener("visibilitychange", onVisibility);
       if (rafId) window.cancelAnimationFrame(rafId);
+      el.style.willChange = "auto";
     };
   }, [enabled]);
 
@@ -94,6 +94,7 @@ export default function CustomCursor() {
   return (
     <div
       ref={cursorRef}
+      data-custom-cursor=""
       aria-hidden="true"
       className="fixed top-0 left-0 z-[110] pointer-events-none select-none"
       style={{
@@ -101,23 +102,26 @@ export default function CustomCursor() {
         transition: "opacity 180ms ease",
       }}
     >
-      <div
-        className="flex items-center justify-center rounded-full bg-[#111214] text-[#F5F4F0] shadow-lg border border-white/15 transition-all duration-200"
+      <span
+        className="absolute block h-2.5 w-2.5 rounded-full bg-[#111214] border border-white/20 transition-[transform,opacity] duration-200"
         style={{
-          transform: "translate3d(-50%, -50%, 0)",
-          padding: hasLabel ? "0.45rem 0.9rem" : "0",
-          width: hasLabel ? "auto" : cursorInteractive ? "18px" : "10px",
-          height: hasLabel ? "auto" : cursorInteractive ? "18px" : "10px",
-          marginTop: hasLabel ? "0px" : "18px",
-          marginLeft: hasLabel ? "0px" : "18px",
+          opacity: hasLabel ? 0 : 1,
+          transform: `translate3d(14px, 14px, 0) translate(-50%, -50%) scale(${
+            hasLabel ? 0.5 : cursorInteractive ? 1.8 : 1
+          })`,
+        }}
+      />
+      <span
+        className="absolute flex items-center justify-center rounded-full bg-[#111214] text-[#F5F4F0] shadow-lg border border-white/15 px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-wider whitespace-nowrap font-display transition-[transform,opacity] duration-200"
+        style={{
+          opacity: hasLabel ? 1 : 0,
+          transform: `translate3d(18px, 18px, 0) translate(-50%, -50%) scale(${
+            hasLabel ? 1 : 0.85
+          })`,
         }}
       >
-        {hasLabel ? (
-          <span className="text-[11px] font-semibold uppercase tracking-wider whitespace-nowrap font-display">
-            {cursorLabel}
-          </span>
-        ) : null}
-      </div>
+        {cursorLabel}
+      </span>
     </div>
   );
 }

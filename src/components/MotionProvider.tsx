@@ -187,14 +187,7 @@ export default function MotionProvider({
       setCursorLabel(null);
       setCursorInteractive(false);
 
-      if (!window.location.hash) {
-        if (lenisRef.current) {
-          lenisRef.current.scrollTo(0, { immediate: true });
-        } else {
-          window.scrollTo({ top: 0, behavior: "instant" });
-        }
-      }
-
+      // Next.js handles PUSH scrolling and native Back/Forward restoration.
       const refreshTimer = window.setTimeout(async () => {
         if (capabilities.enableScrub) {
           try {
@@ -275,6 +268,60 @@ export default function MotionProvider({
     };
   }, [pathname, capabilities.prefersReducedMotion, capabilities.tier]);
 
+  // Run the marquee only while it is near the viewport and the tab is visible.
+  useEffect(() => {
+    const marquees = Array.from(
+      document.querySelectorAll<HTMLElement>("[data-marquee]")
+    );
+    if (!marquees.length) return;
+
+    const visibility = new WeakMap<Element, boolean>();
+    const sync = () => {
+      for (const marquee of marquees) {
+        const running =
+          !document.hidden &&
+          !capabilities.prefersReducedMotion &&
+          marquee.dataset.marqueeManual !== "paused" &&
+          visibility.get(marquee) === true;
+        marquee.dataset.marqueeState = running ? "running" : "paused";
+      }
+    };
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          visibility.set(entry.target, entry.isIntersecting);
+        }
+        sync();
+      },
+      { rootMargin: "120px 0px" }
+    );
+
+    const onToggle = (event: Event) => {
+      const marquee = event.currentTarget as HTMLElement;
+      marquee.dataset.marqueeManual = (event as CustomEvent<boolean>).detail
+        ? "paused"
+        : "auto";
+      sync();
+    };
+
+    for (const marquee of marquees) {
+      observer.observe(marquee);
+      marquee.addEventListener("marquee-toggle", onToggle);
+    }
+    document.addEventListener("visibilitychange", sync);
+
+    return () => {
+      observer.disconnect();
+      document.removeEventListener("visibilitychange", sync);
+      for (const marquee of marquees) {
+        marquee.removeEventListener("marquee-toggle", onToggle);
+        delete marquee.dataset.marqueeState;
+        delete marquee.dataset.marqueeManual;
+      }
+    };
+  }, [pathname, capabilities.prefersReducedMotion]);
+
   // Desktop-only delegated handler for all [data-magnetic] wrappers (0 mobile cost)
   useEffect(() => {
     if (
@@ -286,53 +333,82 @@ export default function MotionProvider({
     }
 
     let activeEl: HTMLElement | null = null;
+    let activeRect: DOMRect | null = null;
+    let pendingEl: HTMLElement | null = null;
+    let pointerX = 0;
+    let pointerY = 0;
+    let rafId = 0;
+
     const resetEl = (el: HTMLElement | null) => {
       if (!el) return;
       el.style.transition = "transform 480ms cubic-bezier(0.34, 1.45, 0.64, 1)";
       el.style.transform = "translate3d(0px, 0px, 0)";
+      el.style.willChange = "auto";
     };
 
-    const onPointerMove = (e: PointerEvent) => {
-      if (e.pointerType === "touch") return;
-      const target = (e.target as Element | null)?.closest<HTMLElement>(
-        "[data-magnetic]"
-      );
-      if (!target) {
-        if (activeEl) {
-          resetEl(activeEl);
-          activeEl = null;
-        }
+    const clearActive = () => {
+      resetEl(activeEl);
+      activeEl = null;
+      activeRect = null;
+      pendingEl = null;
+    };
+
+    const render = () => {
+      rafId = 0;
+      if (!pendingEl) {
+        clearActive();
         return;
       }
-      if (activeEl && activeEl !== target) {
+
+      if (activeEl !== pendingEl) {
         resetEl(activeEl);
+        activeEl = pendingEl;
+        // Read layout only when entering a new target, never on every pointer event.
+        activeRect = activeEl.getBoundingClientRect();
       }
-      activeEl = target;
-      const strength = Number(target.dataset.magneticStrength || 8);
-      const rect = target.getBoundingClientRect();
+      if (!activeEl || !activeRect) return;
+
+      const strength = Number(activeEl.dataset.magneticStrength || 8);
       const relX =
-        (e.clientX - (rect.left + rect.width / 2)) / Math.max(rect.width / 2, 1);
+        (pointerX - (activeRect.left + activeRect.width / 2)) /
+        Math.max(activeRect.width / 2, 1);
       const relY =
-        (e.clientY - (rect.top + rect.height / 2)) / Math.max(rect.height / 2, 1);
-      target.style.transition = "transform 160ms cubic-bezier(0.22, 1, 0.36, 1)";
-      target.style.transform = `translate3d(${(relX * strength).toFixed(2)}px, ${(
+        (pointerY - (activeRect.top + activeRect.height / 2)) /
+        Math.max(activeRect.height / 2, 1);
+      activeEl.style.willChange = "transform";
+      activeEl.style.transition = "transform 160ms cubic-bezier(0.22, 1, 0.36, 1)";
+      activeEl.style.transform = `translate3d(${(relX * strength).toFixed(2)}px, ${(
         relY * strength
       ).toFixed(2)}px, 0)`;
     };
 
-    const onDocLeave = () => {
-      if (activeEl) {
-        resetEl(activeEl);
-        activeEl = null;
+    const onPointerMove = (e: PointerEvent) => {
+      if (e.pointerType === "touch") return;
+      pointerX = e.clientX;
+      pointerY = e.clientY;
+      pendingEl =
+        (e.target as Element | null)?.closest<HTMLElement>("[data-magnetic]") ??
+        null;
+      if (!rafId) rafId = window.requestAnimationFrame(render);
+    };
+
+    const onScroll = () => {
+      if (rafId) {
+        window.cancelAnimationFrame(rafId);
+        rafId = 0;
       }
+      clearActive();
     };
 
     document.addEventListener("pointermove", onPointerMove, { passive: true });
-    document.documentElement.addEventListener("mouseleave", onDocLeave);
+    document.documentElement.addEventListener("mouseleave", onScroll);
+    window.addEventListener("scroll", onScroll, { passive: true });
     return () => {
       document.removeEventListener("pointermove", onPointerMove);
-      document.documentElement.removeEventListener("mouseleave", onDocLeave);
-      resetEl(activeEl);
+      document.documentElement.removeEventListener("mouseleave", onScroll);
+      window.removeEventListener("scroll", onScroll);
+      if (rafId) window.cancelAnimationFrame(rafId);
+      clearActive();
     };
   }, [
     capabilities.tier,
@@ -342,14 +418,15 @@ export default function MotionProvider({
 
   const scrollTo = useCallback(
     (target: string | number) => {
-      const reduced = capabilities.prefersReducedMotion;
+      const useMotion =
+        capabilities.tier === "full" && !capabilities.prefersReducedMotion;
       if (typeof target === "number") {
-        if (lenisRef.current && !reduced) {
+        if (lenisRef.current && useMotion) {
           lenisRef.current.scrollTo(target);
         } else {
           window.scrollTo({
             top: target,
-            behavior: reduced ? "instant" : "smooth",
+            behavior: useMotion ? "smooth" : "instant",
           });
         }
         return;
@@ -357,13 +434,13 @@ export default function MotionProvider({
 
       const el = document.querySelector(target);
       if (!el) return;
-      if (lenisRef.current && !reduced) {
+      if (lenisRef.current && useMotion) {
         lenisRef.current.scrollTo(el as HTMLElement, { offset: -24 });
       } else {
-        el.scrollIntoView({ behavior: reduced ? "auto" : "smooth" });
+        el.scrollIntoView({ behavior: useMotion ? "smooth" : "auto" });
       }
     },
-    [capabilities.prefersReducedMotion]
+    [capabilities.prefersReducedMotion, capabilities.tier]
   );
 
   const value = useMemo<MotionContextValue>(
@@ -386,8 +463,12 @@ export default function MotionProvider({
         enabled={capabilities.tier === "full" && !capabilities.prefersReducedMotion}
       />
       <div
-        key={hasNavigated ? pathname : "initial"}
-        className={hasNavigated && !capabilities.prefersReducedMotion ? "route-transition-enter" : undefined}
+        key={pathname}
+        className={
+          hasNavigated && !capabilities.prefersReducedMotion
+            ? "route-transition-enter"
+            : undefined
+        }
       >
         {children}
       </div>

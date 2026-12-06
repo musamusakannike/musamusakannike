@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef } from "react";
+import useCopyToClipboard from "@/lib/use-copy-to-clipboard";
 import type { Locale, Dictionary } from "@/app/[lang]/dictionaries";
 import { useMotion } from "./MotionProvider";
 import Magnetic from "./Magnetic";
@@ -23,7 +24,7 @@ export default function About({
   const { capabilities } = useMotion();
   const manifestoRef = useRef<HTMLDivElement>(null);
   const skillsRef = useRef<HTMLDivElement>(null);
-  const [copied, setCopied] = useState(false);
+  const { copied, copy } = useCopyToClipboard("musamusakannike@gmail.com");
 
   const eyebrowLabel = dict.tag.replace(/^\/\/\s*/, "");
 
@@ -143,16 +144,6 @@ export default function About({
       restoreBars();
     };
   }, [capabilities.prefersReducedMotion]);
-
-  const handleCopyEmail = async () => {
-    try {
-      await navigator.clipboard.writeText("musamusakannike@gmail.com");
-    } catch {
-      // ignore
-    }
-    setCopied(true);
-    window.setTimeout(() => setCopied(false), 2000);
-  };
 
   return (
     <section
@@ -308,10 +299,10 @@ export default function About({
                 </span>
                 <button
                   type="button"
-                  onClick={handleCopyEmail}
+                  onClick={() => void copy()}
                   className="rounded-full border border-white/15 bg-white/5 hover:bg-white/10 px-3 py-1 text-[11px] font-semibold text-[#F5F4F0] transition-colors"
                 >
-                  {copied ? copiedLabel : copyLabel}
+                  <span aria-live="polite">{copied ? copiedLabel : copyLabel}</span>
                 </button>
               </div>
               <div className="flex flex-col gap-2.5">

@@ -132,7 +132,15 @@ export default function Footer({
                             ? undefined
                             : "noopener noreferrer"
                         }
-                        aria-label={`${link.name} (opens in new tab)`}
+                        aria-label={
+                          link.href.startsWith("mailto:")
+                            ? undefined
+                            : `${link.name} (${
+                                isRtl
+                                  ? "يفتح في علامة تبويب جديدة"
+                                  : "opens in new tab"
+                              })`
+                        }
                         className="inline-flex items-center min-h-[28px] py-0.5 text-[#A8AAB0] hover:text-[#FF6B4A] transition-colors duration-200 text-sm"
                       >
                         {link.name}

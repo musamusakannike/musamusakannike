@@ -73,7 +73,7 @@ export async function generateMetadata({
         {
           url: "/profile.jpg",
           width: 1200,
-          height: 630,
+          height: 1500,
           alt: isArabic
             ? "موسى موسى كانيكي — مطور فل ستاك للويب والجوال"
             : "Musa Musa Kannike — Fullstack Web & Mobile App Developer",
@@ -164,7 +164,7 @@ export default async function ProjectsPage({ params, searchParams }: Props) {
           <div className="max-w-7xl mx-auto">
             {/* Breadcrumb */}
             <nav
-              aria-label="Breadcrumb"
+              aria-label={isRtl ? "مسار التنقل" : "Breadcrumb"}
               className="mb-8 pb-4 border-b border-[rgba(18,19,22,0.12)] text-xs font-semibold uppercase tracking-[0.12em] text-[#54565B] font-display flex items-center flex-wrap gap-2"
             >
               <Link
@@ -250,17 +250,19 @@ export default async function ProjectsPage({ params, searchParams }: Props) {
                     <article className="flex flex-col h-full rounded-3xl bg-white border border-[rgba(18,19,22,0.12)] overflow-hidden group hover:border-[rgba(18,19,22,0.28)] transition-colors duration-300">
                       <Link
                         href={`/${lang}/projects/${project.slug}`}
+                        tabIndex={-1}
+                        aria-hidden="true"
                         className="relative w-full aspect-[16/10] overflow-hidden bg-[#EFECE6] block"
                       >
                         <Image
                           src={project.image}
                           alt={`${localized.name} — ${localized.tagline}`}
                           fill
-                          preload={index < 2}
+                          preload={index === 0}
                           sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                          className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                          className="object-contain p-3 sm:p-4 transition-transform duration-500 group-hover:scale-[1.03]"
                         />
-                        <span className="absolute top-3 start-3 rounded-full bg-[#111214]/85 text-[#F5F4F0] px-2.5 py-1 text-[11px] font-semibold tabular-nums backdrop-blur-xs font-display">
+                        <span className="absolute top-3 start-3 rounded-full bg-[#111214]/85 text-[#F5F4F0] px-2.5 py-1 text-[11px] font-semibold tabular-nums font-display">
                           {String(index + 1).padStart(2, "0")} · {localized.year}
                         </span>
                       </Link>

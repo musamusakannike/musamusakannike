@@ -103,7 +103,11 @@ export default function CTA({ dict }: CTAProps) {
                 </a>
               </Magnetic>
 
-              <CTACopyEmailButton email={EMAIL} copiedLabel={dict.copiedEmail} />
+              <CTACopyEmailButton
+                email={EMAIL}
+                copyLabel={dict.copyEmail}
+                copiedLabel={dict.copiedEmail}
+              />
             </div>
           </div>
 

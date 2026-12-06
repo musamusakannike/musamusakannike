@@ -97,7 +97,6 @@ export default function Stack({ lang, dict }: StackProps) {
           {dict.items.map((spec, index) => (
             <div
               key={spec.title}
-              tabIndex={0}
               className={`group relative flex flex-col justify-between p-7 sm:p-9 transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[#D94126] ${
                 index === 0
                   ? "bg-[#FFFFFF]"

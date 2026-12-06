@@ -5,7 +5,6 @@ import Image from "next/image";
 import Link from "next/link";
 import type { Locale, Dictionary } from "@/app/[lang]/dictionaries";
 import type { PortfolioTrack } from "@/data/tracks";
-import { projects as projectsData } from "@/data/projects";
 import { useMotion } from "./MotionProvider";
 import Magnetic from "./Magnetic";
 import Reveal from "./Reveal";
@@ -32,17 +31,24 @@ export type ProjectSummaryItem = Omit<
   "detail"
 > & { detail?: string[] };
 
+export type PortfolioProject = ProjectSummaryItem & {
+  id: number;
+  slug: string;
+  image: string;
+  tracks: PortfolioTrack[];
+};
+
 type ProjectsProps = {
   lang: Locale;
   dict: Dictionary["projects"];
-  projectItems: Record<string, ProjectSummaryItem>;
+  projects: PortfolioProject[];
   track?: PortfolioTrack;
 };
 
 export default function Projects({
   lang,
   dict,
-  projectItems,
+  projects: relevantProjects,
   track = "all",
 }: ProjectsProps) {
   const isRtl = lang === "ar";
@@ -54,16 +60,16 @@ export default function Projects({
   const xToRef = useRef<((v: number) => void) | null>(null);
   const yToRef = useRef<((v: number) => void) | null>(null);
 
-  const relevantProjects = projectsData.filter(
-    (p) => track === "all" || p.tracks.includes(track)
-  );
-
   const eyebrowLabel = dict.tag.replace(/^\/\/\s*/, "");
   const isIndex = viewMode === "index";
   const enableFollower =
+    capabilities.tier === "full" &&
+    capabilities.enableCursor &&
     capabilities.isFinePointer &&
     !capabilities.prefersReducedMotion &&
     isIndex;
+  const hoveredProject =
+    hoveredIdx === null ? null : relevantProjects[hoveredIdx] ?? null;
 
   // Setup gsap.quickTo for smooth cursor-tracking project preview
   useEffect(() => {
@@ -115,11 +121,13 @@ export default function Projects({
 
   const updateFollowerPos = (clientX: number, clientY: number) => {
     if (!enableFollower) return;
+    const x = Math.min(window.innerWidth - 180, Math.max(180, clientX));
+    const y = Math.min(window.innerHeight - 125, Math.max(125, clientY));
     if (xToRef.current && yToRef.current) {
-      xToRef.current(clientX);
-      yToRef.current(clientY);
+      xToRef.current(x);
+      yToRef.current(y);
     } else if (previewRef.current) {
-      previewRef.current.style.transform = `translate3d(${clientX}px, ${clientY}px, 0) translate(-50%, -50%)`;
+      previewRef.current.style.transform = `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%)`;
     }
   };
 
@@ -190,9 +198,9 @@ export default function Projects({
         {/* UNIFIED RESPONSIVE PROJECTS LIST (Desktop Index rows + Mobile/Grid Cards) */}
         <div
           className="relative"
-          onMouseMove={isIndex ? handleListMouseMove : undefined}
+          onMouseMove={enableFollower ? handleListMouseMove : undefined}
           onMouseLeave={
-            isIndex
+            enableFollower
               ? () => {
                   setHoveredIdx(null);
                   setCursorLabel(null);
@@ -208,9 +216,7 @@ export default function Projects({
             }
           >
             {relevantProjects.map((project, index) => {
-              const localized =
-                projectItems[project.slug as keyof typeof projectItems] ||
-                project;
+              const localized = project;
               const isDimmed = isIndex && hoveredIdx !== null && hoveredIdx !== index;
 
               return (
@@ -221,7 +227,7 @@ export default function Projects({
                 >
                   <article
                     onMouseEnter={
-                      isIndex
+                      enableFollower
                         ? (e) => {
                             setHoveredIdx(index);
                             updateFollowerPos(e.clientX, e.clientY);
@@ -229,7 +235,7 @@ export default function Projects({
                           }
                         : undefined
                     }
-                    onMouseLeave={isIndex ? () => setCursorLabel(null) : undefined}
+                    onMouseLeave={enableFollower ? () => setCursorLabel(null) : undefined}
                     className={
                       isIndex
                         ? `group flex flex-col h-full rounded-3xl bg-[#F8F7F4] border border-[rgba(18,19,22,0.12)] overflow-hidden hover:border-[rgba(18,19,22,0.28)] lg:h-auto lg:flex-row lg:items-center lg:justify-between lg:gap-8 lg:rounded-none lg:bg-transparent lg:border-0 lg:overflow-visible lg:py-8 xl:py-9 transition-[border-color,opacity] duration-300 ${
@@ -242,6 +248,8 @@ export default function Projects({
                     <Link
                       href={`/${lang}/projects/${project.slug}`}
                       prefetch={false}
+                      tabIndex={-1}
+                      aria-hidden="true"
                       className={`relative w-full aspect-[16/10] overflow-hidden bg-[#EFECE6] ${
                         isIndex ? "block lg:hidden" : "block"
                       }`}
@@ -256,9 +264,9 @@ export default function Projects({
                             : "(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
                         }
                         loading="lazy"
-                        className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                        className="object-contain p-3 sm:p-4 transition-transform duration-500 group-hover:scale-[1.03]"
                       />
-                      <span className="absolute top-3 start-3 rounded-full bg-[#111214]/85 text-[#F5F4F0] px-2.5 py-1 text-[11px] font-semibold tabular-nums backdrop-blur-xs font-display">
+                      <span className="absolute top-3 start-3 rounded-full bg-[#111214]/85 text-[#F5F4F0] px-2.5 py-1 text-[11px] font-semibold tabular-nums font-display">
                         {String(index + 1).padStart(2, "0")} · {localized.year}
                       </span>
                     </Link>
@@ -349,9 +357,9 @@ export default function Projects({
                             ? "flex flex-col gap-3 mt-auto lg:mt-0 lg:flex-row lg:items-center lg:gap-5 lg:shrink-0"
                             : "flex flex-col gap-3 mt-auto"
                         }
-                        onMouseEnter={isIndex ? () => setCursorLabel(null) : undefined}
+                        onMouseEnter={enableFollower ? () => setCursorLabel(null) : undefined}
                         onMouseLeave={
-                          isIndex ? () => setCursorLabel(dict.viewProject) : undefined
+                          enableFollower ? () => setCursorLabel(dict.viewProject) : undefined
                         }
                       >
                         <div
@@ -414,40 +422,33 @@ export default function Projects({
             })}
           </div>
 
-          {/* Floating Cursor Preview Card (desktop fine-pointer only) */}
+          {/* Floating Cursor Preview Card (full desktop motion tier only) */}
           {enableFollower && (
             <div
               ref={previewRef}
+              data-project-preview=""
               aria-hidden="true"
               className="fixed top-0 left-0 z-40 w-[340px] h-[215px] rounded-2xl overflow-hidden border border-[rgba(18,19,22,0.18)] bg-[#EFECE6] shadow-[0_30px_70px_-18px_rgba(18,19,22,0.35)] pointer-events-none select-none"
               style={{
-                opacity: hoveredIdx !== null ? 1 : 0,
+                opacity: hoveredProject ? 1 : 0,
                 transition: "opacity 220ms cubic-bezier(0.22, 1, 0.36, 1)",
               }}
             >
-              <div
-                className="w-full h-full will-change-transform transition-transform duration-400"
-                style={{
-                  transform: `translate3d(0, -${(hoveredIdx ?? 0) * 100}%, 0)`,
-                  transitionTimingFunction: "cubic-bezier(0.22, 1, 0.36, 1)",
-                }}
-              >
-                {relevantProjects.map((project) => (
-                  <div
-                    key={project.id}
-                    className="relative w-full h-full shrink-0"
-                  >
-                    <Image
-                      src={project.image}
-                      alt=""
-                      fill
-                      sizes="340px"
-                      loading={hoveredIdx !== null ? "eager" : "lazy"}
-                      className="object-cover"
-                    />
-                  </div>
-                ))}
-              </div>
+              {hoveredProject && (
+                <div
+                  key={hoveredProject.id}
+                  className="project-preview-swap relative w-full h-full"
+                >
+                  <Image
+                    src={hoveredProject.image}
+                    alt=""
+                    fill
+                    sizes="340px"
+                    loading="eager"
+                    className="object-cover"
+                  />
+                </div>
+              )}
             </div>
           )}
         </div>

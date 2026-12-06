@@ -17,6 +17,7 @@ export default function Testimonials({ lang, dict }: TestimonialsProps) {
   const [active, setActive] = useState(0);
   const [stageState, setStageState] = useState<"visible" | "fading">("visible");
   const timerRef = useRef<number | null>(null);
+  const pendingIndexRef = useRef(0);
 
   const items = dict.items;
   const total = items.length;
@@ -30,7 +31,8 @@ export default function Testimonials({ lang, dict }: TestimonialsProps) {
   }, []);
 
   const goTo = (nextIndex: number) => {
-    if (nextIndex === active || total < 2) return;
+    if ((nextIndex === active && stageState === "visible") || total < 2) return;
+    pendingIndexRef.current = nextIndex;
     if (timerRef.current) window.clearTimeout(timerRef.current);
 
     if (capabilities.prefersReducedMotion) {
@@ -41,13 +43,14 @@ export default function Testimonials({ lang, dict }: TestimonialsProps) {
 
     setStageState("fading");
     timerRef.current = window.setTimeout(() => {
-      setActive(nextIndex);
+      setActive(pendingIndexRef.current);
       setStageState("visible");
     }, 200);
   };
 
-  const handlePrev = () => goTo((active - 1 + total) % total);
-  const handleNext = () => goTo((active + 1) % total);
+  const handlePrev = () =>
+    goTo((pendingIndexRef.current - 1 + total) % total);
+  const handleNext = () => goTo((pendingIndexRef.current + 1) % total);
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
     if (e.key === "ArrowLeft") {
@@ -97,9 +100,10 @@ export default function Testimonials({ lang, dict }: TestimonialsProps) {
         <div
           tabIndex={0}
           onKeyDown={handleKeyDown}
+          role="region"
           aria-roledescription="carousel"
           aria-label={dict.heading}
-          className="rounded-3xl bg-[#F8F7F4] border border-[rgba(18,19,22,0.12)] p-7 sm:p-11 lg:p-14 focus-visible:outline-2 focus-visible:outline-[#D94126]"
+          className="testimonial-enhanced rounded-3xl bg-[#F8F7F4] border border-[rgba(18,19,22,0.12)] p-7 sm:p-11 lg:p-14 focus-visible:outline-2 focus-visible:outline-[#D94126]"
         >
           {/* Top indicator row */}
           <div className="flex items-center justify-between gap-4 mb-8">
@@ -112,23 +116,22 @@ export default function Testimonials({ lang, dict }: TestimonialsProps) {
               <path d="M14.017 21v-7.391c0-5.704 3.731-9.57 8.983-10.609l.995 2.151c-2.432.917-3.995 3.638-3.995 5.849h4v10h-9.983zm-14.017 0v-7.391c0-5.704 3.748-9.57 9-10.609l.996 2.151c-2.433.917-3.996 3.638-3.996 5.849h3.983v10h-9.983z" />
             </svg>
 
-            <div className="flex items-center gap-0.5" role="tablist" aria-label={dict.heading}>
+            <div className="flex items-center gap-0.5" role="group" aria-label={dict.heading}>
               {items.map((item, i) => (
                 <button
                   key={item.name}
                   type="button"
-                  role="tab"
-                  aria-selected={i === active}
+                  aria-pressed={i === active}
                   aria-label={`${item.name} (${i + 1} / ${total})`}
                   onClick={() => goTo(i)}
-                  className="group min-w-[28px] min-h-[28px] flex items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-[#D94126]"
+                  className="group min-w-[36px] min-h-[36px] flex items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-[#D94126]"
                 >
                   <span
                     aria-hidden="true"
-                    className={`h-2 rounded-full transition-all duration-300 ${
+                    className={`h-2 w-7 rounded-full transition-[transform,background-color] duration-300 ${
                       i === active
-                        ? "w-7 bg-[#111214]"
-                        : "w-2 bg-[rgba(18,19,22,0.22)] group-hover:bg-[rgba(18,19,22,0.45)]"
+                        ? "scale-x-100 bg-[#111214]"
+                        : "scale-x-[0.29] bg-[rgba(18,19,22,0.22)] group-hover:bg-[rgba(18,19,22,0.45)]"
                     }`}
                   />
                 </button>
@@ -138,8 +141,7 @@ export default function Testimonials({ lang, dict }: TestimonialsProps) {
 
           {/* Quote */}
           <div
-            aria-live="polite"
-            className="transition-all duration-300"
+            className="transition-[transform,opacity] duration-300"
             style={{
               opacity: stageState === "fading" ? 0 : 1,
               transform:
@@ -149,7 +151,11 @@ export default function Testimonials({ lang, dict }: TestimonialsProps) {
               transitionTimingFunction: "cubic-bezier(0.22, 1, 0.36, 1)",
             }}
           >
-            <blockquote className="text-[clamp(1.15rem,2.1vw,1.75rem)] font-medium leading-[1.55] text-[#121316] mb-10 min-h-[140px] sm:min-h-[130px]">
+            <blockquote
+              aria-live="polite"
+              aria-atomic="true"
+              className="text-[clamp(1.15rem,2.1vw,1.75rem)] font-medium leading-[1.55] text-[#121316] mb-10 min-h-[140px] sm:min-h-[130px]"
+            >
               &ldquo;{currentItem.quote}&rdquo;
             </blockquote>
 
@@ -250,6 +256,24 @@ export default function Testimonials({ lang, dict }: TestimonialsProps) {
             </div>
           </div>
         </div>
+
+        <noscript>
+          <style>{`.testimonial-enhanced{display:none!important}`}</style>
+          <ol className="grid grid-cols-1 md:grid-cols-2 gap-5 list-none p-0">
+            {items.map((item) => (
+              <li
+                key={item.name}
+                className="rounded-3xl bg-[#F8F7F4] border border-[rgba(18,19,22,0.12)] p-7"
+              >
+                <blockquote className="text-base leading-[1.7] text-[#121316]">
+                  &ldquo;{item.quote}&rdquo;
+                </blockquote>
+                <p className="mt-5 font-bold text-sm text-[#121316]">{item.name}</p>
+                <p className="mt-1 text-xs text-[#54565B]">{item.title}</p>
+              </li>
+            ))}
+          </ol>
+        </noscript>
       </div>
     </section>
   );

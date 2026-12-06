@@ -56,6 +56,9 @@ export default function Hero({
                 start: "top top",
                 end: "bottom top",
                 scrub: true,
+                onToggle: (self: { isActive: boolean }) => {
+                  target.style.willChange = self.isActive ? "transform" : "auto";
+                },
               },
             }
           );
@@ -69,6 +72,7 @@ export default function Hero({
       cancelled = true;
       window.clearTimeout(timer);
       ctx?.revert();
+      target.style.willChange = "auto";
     };
   }, [capabilities.enableScrub, capabilities.tier]);
 
@@ -91,7 +95,9 @@ export default function Hero({
 
           {/* Single Unified H1 with Line-Mask Reveals */}
           <h1 className="text-[clamp(2.05rem,5.4vw,5.15rem)] font-bold leading-[1.04] tracking-[-0.03em] text-[#121316] font-display flex flex-col">
-            <span className="sr-only">Musa Musa Kannike — </span>
+            <span className="sr-only">
+              {isRtl ? "موسى موسى كانيكي — " : "Musa Musa Kannike — "}
+            </span>
             <span className="overflow-hidden block">
               <span className="block hero-line-reveal hero-line-delay-1">
                 {dict.titleLine1}
@@ -120,9 +126,13 @@ export default function Hero({
           {/* Pill CTAs */}
           <div className="flex flex-wrap items-center gap-3 sm:gap-3.5 pt-1">
             <Magnetic>
-              <button
-                type="button"
-                onClick={() => scrollTo("#projects")}
+              <a
+                href="#projects"
+                onClick={(event) => {
+                  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+                  event.preventDefault();
+                  scrollTo("#projects");
+                }}
                 className="group inline-flex items-center justify-center gap-2 rounded-full bg-[#111214] hover:bg-[#D94126] text-[#F5F4F0] font-semibold text-sm sm:text-[15px] px-5 sm:px-7 py-3.5 transition-colors duration-200 font-display"
               >
                 <span>{dict.viewWork}</span>
@@ -144,17 +154,21 @@ export default function Hero({
                     strokeLinejoin="round"
                   />
                 </svg>
-              </button>
+              </a>
             </Magnetic>
 
             <Magnetic>
-              <button
-                type="button"
-                onClick={() => scrollTo("#contact")}
+              <a
+                href="#contact"
+                onClick={(event) => {
+                  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+                  event.preventDefault();
+                  scrollTo("#contact");
+                }}
                 className="inline-flex items-center justify-center rounded-full border border-[rgba(18,19,22,0.22)] bg-white/80 hover:bg-white hover:border-[#121316] text-[#121316] font-semibold text-sm sm:text-[15px] px-5 sm:px-7 py-3.5 transition-colors duration-200 font-display"
               >
                 {dict.hireMe}
-              </button>
+              </a>
             </Magnetic>
           </div>
 
@@ -177,25 +191,29 @@ export default function Hero({
         <div className="lg:col-span-5 w-full max-w-[430px] mx-auto lg:ms-auto lg:me-0">
           <div className="rounded-[1.75rem] bg-[#EFECE6] border border-[rgba(18,19,22,0.12)] p-2.5 sm:p-3 shadow-[0_24px_60px_-28px_rgba(18,19,22,0.2)]">
             <div className="relative aspect-[4/5] w-full rounded-[1.25rem] overflow-hidden bg-[#E6E3DC]">
-              <div ref={parallaxRef} className="w-full h-full will-change-transform">
+              <div ref={parallaxRef} className="w-full h-full">
                 <picture>
                   <source
                     type="image/avif"
                     srcSet="/images/profile/profile-480.avif 480w, /images/profile/profile-800.avif 800w, /images/profile/profile-1200.avif 1200w"
-                    sizes="(max-width: 640px) 92vw, (max-width: 1024px) 430px, 36vw"
+                    sizes="(max-width: 480px) calc(100vw - 56px), 430px"
                   />
                   <source
                     type="image/webp"
                     srcSet="/images/profile/profile-480.webp 480w, /images/profile/profile-800.webp 800w, /images/profile/profile-1200.webp 1200w"
-                    sizes="(max-width: 640px) 92vw, (max-width: 1024px) 430px, 36vw"
+                    sizes="(max-width: 480px) calc(100vw - 56px), 430px"
                   />
                   <img
                     src="/images/profile/profile-800.jpg"
                     srcSet="/images/profile/profile-800.jpg 800w, /images/profile/profile-1200.jpg 1200w"
-                    sizes="(max-width: 640px) 92vw, (max-width: 1024px) 430px, 36vw"
+                    sizes="(max-width: 480px) calc(100vw - 56px), 430px"
                     width={800}
                     height={1000}
-                    alt="Musa Musa Kannike — Fullstack Web & Mobile App Developer, Codiac"
+                    alt={
+                      isRtl
+                        ? "موسى موسى كانيكي — مطور فل ستاك للويب وتطبيقات الجوال، كودياك"
+                        : "Musa Musa Kannike — Fullstack Web & Mobile App Developer, Codiac"
+                    }
                     decoding="async"
                     fetchPriority="high"
                     className="w-full h-full object-cover object-top"

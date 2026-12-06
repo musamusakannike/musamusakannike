@@ -8,6 +8,8 @@ export type Project = {
   description: string;
   detail: string[];
   image: string;
+  width: number;
+  height: number;
   tags: string[];
   role: string;
   year: string;
@@ -29,6 +31,8 @@ export const projects: Project[] = [
       "Terrachow was launched to production on both Google Play and the Apple App Store, successfully processing customer orders across multiple Nigerian urban centers.",
     ],
     image: "/projects/terrachow.jpeg",
+    width: 2064,
+    height: 2034,
     tags: ["React Native", "Expo", "Mobile UX", "Mobile Development"],
     role: "Mobile App Developer",
     year: "2023",
@@ -52,6 +56,8 @@ export const projects: Project[] = [
       "The product shipped concurrently to the Google Play Store, Apple App Store, and responsive web, establishing a scalable foundation that drove reliable revenue across both physical merchandise and recurring digital top-ups.",
     ],
     image: "/projects/360gadgets.jpg",
+    width: 1536,
+    height: 1536,
     tags: ["React Native", "Next.js", "Node.js", "MongoDB", "Paystack", "Fullstack"],
     role: "Lead Fullstack & Mobile Developer",
     year: "2023",
@@ -75,6 +81,8 @@ export const projects: Project[] = [
       "By establishing clean user funnels and clear information architecture, the new platform eliminated operational bottlenecks for staff and allowed prospective students across Nigeria to discover, enroll, and pay for courses completely online.",
     ],
     image: "/projects/a1infotech.jpg",
+    width: 1600,
+    height: 1267,
     tags: ["Next.js", "TypeScript", "Node.js", "MongoDB", "Fullstack Architecture"],
     role: "Lead Fullstack Developer",
     year: "2024",
@@ -97,6 +105,8 @@ export const projects: Project[] = [
       "The backend serves as the single source of truth for GlamConnect's Play Store, App Store, and web applications, ensuring consistent business logic, sub-100ms API responses, and zero double-bookings.",
     ],
     image: "/projects/glamconnect.jpg",
+    width: 1536,
+    height: 1536,
     tags: ["Node.js", "Express", "MongoDB", "REST API", "System Design"],
     role: "Backend & Systems Developer",
     year: "2024",
@@ -120,6 +130,8 @@ export const projects: Project[] = [
       "The resulting experience balances high visual craft with clear conversion paths, significantly increasing inquiry conversions and presenting an agency image on par with world-class digital product studios.",
     ],
     image: "/projects/cloudstech.jpg",
+    width: 1536,
+    height: 1536,
     tags: ["Next.js", "Three.js", "GSAP", "TypeScript", "UX & Interaction"],
     role: "Frontend & Interactive Web Developer",
     year: "2024",
@@ -141,6 +153,8 @@ export const projects: Project[] = [
       "The platform was engineered as an omnichannel experience with full web availability and a native iOS mobile application, featuring localized Naira (₦) payment integration and offline-friendly architecture tailored for varying mobile data conditions.",
     ],
     image: "/projects/sabilearn.png",
+    width: 2048,
+    height: 1344,
     tags: ["Next.js", "React Native", "AI Integration", "TypeScript", "EdTech", "Tailwind CSS"],
     role: "Lead Fullstack & Mobile Developer",
     year: "2025",
@@ -164,6 +178,8 @@ export const projects: Project[] = [
       "Built with modern architecture including Expo Router, Reanimated 3, Flash List, and Tailwind CSS, Quranic delivers 60fps animations and instant screen transitions. The app is distributed globally on Google Play, the Apple App Store, and hosted on Expo EAS at quranic.expo.app.",
     ],
     image: "/projects/quranic.jpg",
+    width: 1536,
+    height: 1536,
     tags: ["React Native", "Expo", "Next.js", "TypeScript", "Tailwind CSS", "Mobile Development"],
     role: "Lead Fullstack & Mobile Developer",
     year: "2026",

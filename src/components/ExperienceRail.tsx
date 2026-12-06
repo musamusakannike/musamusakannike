@@ -39,6 +39,9 @@ export default function ExperienceRail() {
                 start: "top 75%",
                 end: "bottom 75%",
                 scrub: true,
+                onToggle: (self: { isActive: boolean }) => {
+                  progress.style.willChange = self.isActive ? "transform" : "auto";
+                },
               },
             }
           );
@@ -52,6 +55,7 @@ export default function ExperienceRail() {
       cancelled = true;
       window.clearTimeout(timer);
       ctx?.revert();
+      progress.style.willChange = "auto";
     };
   }, [capabilities.enableScrub, capabilities.tier]);
 
@@ -62,7 +66,7 @@ export default function ExperienceRail() {
     >
       <div
         ref={progressRef}
-        className="w-full h-full bg-[#D94126] origin-top will-change-transform"
+        className="w-full h-full bg-[#D94126] origin-top"
       />
     </div>
   );

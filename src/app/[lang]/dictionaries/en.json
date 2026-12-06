@@ -42,7 +42,7 @@
     "titleLine1": "BUILDING THINGS",
     "titleLine2": "THAT ACTUALLY",
     "titleLine3": "WORK.",
-    "description": "4+ years crafting production-grade web, mobile, and cloud applications for startups and scale-ups — from 0 to 1 and beyond. Specializing in React, Next.js, React Native (Expo), and Node.js.",
+    "description": "I build production web, mobile, and cloud products with React, Next.js, React Native, and Node.js — from first sketch to reliable scale.",
     "viewWork": "VIEW MY WORK",
     "hireMe": "HIRE ME",
     "stats": [
@@ -80,8 +80,8 @@
   "about": {
     "tag": "// WHO I AM",
     "heading": "Fullstack Web & Mobile Developer\nBuilding Scalable Digital Products",
-    "bio1": "I'm Musa Musa Kannike, also known online as Codiac — a Fullstack Web & Mobile App Developer with 4+ years of experience turning complex product concepts into scalable, user-centric production software.",
-    "bio2": "I don't just write code; I partner closely with founders, designers, and engineering teams to solve real customer friction. From scoping MVPs to shipping mission-critical cross-platform mobile apps, web applications, and resilient payment workflows, I build end-to-end digital solutions that drive customer value and business growth.",
+    "bio1": "I'm Musa Musa Kannike (Codiac), a fullstack developer with 4+ years turning complex ideas into scalable, user-centered products.",
+    "bio2": "I work with founders and teams from MVP scope to production, building cross-platform apps, resilient payments, and end-to-end features that solve real customer friction.",
     "skills": [
       { "label": "TypeScript / JavaScript", "percent": 95 },
       { "label": "React.js / Next.js", "percent": 92 },
@@ -110,17 +110,17 @@
     "items": [
       {
         "title": "Full-Cycle Web & Mobile Development",
-        "description": "Translating product specs, user stories, and customer feedback into intuitive, high-converting digital interfaces. I own features end-to-end — from wireframe prototyping to production rollouts, accessibility, and UX polish.",
+        "description": "Product strategy, intuitive interfaces, and production delivery — owned end to end with accessible design systems and thoughtful UX.",
         "tags": ["Fullstack Strategy", "UX Architecture", "Design Systems", "Next.js", "TypeScript"]
       },
       {
         "title": "Cross-Platform Mobile & Web",
-        "description": "Crafting polished iOS & Android apps with React Native (Expo) and performant web applications with Next.js. Engineered for smooth 60fps gesture handling, offline resilience, and frictionless checkout funnels.",
+        "description": "Polished iOS, Android, and web apps with React Native, Expo, and Next.js — designed for smooth gestures, offline resilience, and frictionless checkout.",
         "tags": ["React Native", "Expo", "Next.js", "Mobile UX", "Tailwind CSS"]
       },
       {
         "title": "Scalable Systems & API Infrastructure",
-        "description": "Architecting resilient REST APIs, Next.js API routes, and transactional databases with PostgreSQL, MongoDB, Prisma, and Redis. Extensive experience integrating payment infrastructure (Paystack, Flutterwave) with high reliability.",
+        "description": "Resilient APIs, transactional data, caching, and payment infrastructure with Node.js, PostgreSQL, MongoDB, Prisma, and Redis.",
         "tags": ["Node.js", "Next.js API Routes", "PostgreSQL", "Prisma", "Redis", "MongoDB", "Payment Gateways"]
       }
     ]
@@ -135,7 +135,7 @@
         "period": "May 2026 – Aug 2026",
         "type": "Contract",
         "typeLabel": "Contract",
-        "description": "Spearheaded the 0-to-1 digital transformation for A1 Info Tech. Designed and built a dual-portal ecosystem uniting customer hardware repair intake with an interactive training academy for students, complete with curriculum delivery and automated tuition checkout.",
+        "description": "Led the 0-to-1 build of a dual portal for repair intake and online training, including curriculum delivery and tuition checkout.",
         "tags": ["Next.js", "TypeScript", "Node.js", "MongoDB", "Fullstack Architecture"]
       },
       {
@@ -144,7 +144,7 @@
         "period": "Jan 2026 – Present",
         "type": "Current",
         "typeLabel": "Current",
-        "description": "Engineered high-performance web applications and internal tools for an international software & AI agency. Utilized Next.js, Three.js, and GSAP to deliver an engaging, interactive digital identity optimized for client lead generation and fast Core Web Vitals.",
+        "description": "Built high-performance sites and internal tools for an international software and AI agency, combining Next.js, Three.js, and GSAP with strong Core Web Vitals.",
         "tags": ["Next.js", "Three.js", "GSAP", "TypeScript", "Interactive UX"]
       },
       {
@@ -153,7 +153,7 @@
         "period": "Apr 2025 – Jan 2026",
         "type": "Hybrid",
         "typeLabel": "Hybrid",
-        "description": "Led fullstack feature delivery across mobile (React Native) and web (Next.js). Tackled checkout drop-offs by architecting multi-gateway payment routing with Paystack and Flutterwave, while engineering automated microservices for instant VTU digital service fulfillment.",
+        "description": "Shipped React Native and Next.js features, multi-gateway payment routing, and automated services for instant digital fulfillment.",
         "tags": ["React Native", "Next.js", "Node.js", "Paystack", "Flutterwave", "Checkout UX"]
       },
       {
@@ -162,7 +162,7 @@
         "period": "Jun 2024 – Mar 2025",
         "type": "Remote",
         "typeLabel": "Remote",
-        "description": "Contributed to customer-facing mobile application development on React Native (Expo) for a multi-city Nigerian food delivery startup. Designed intuitive food discovery and checkout flows, integrated real-time delivery tracking, and improved mobile performance for lower-bandwidth networks.",
+        "description": "Built customer-facing Expo flows for food discovery, checkout, and real-time delivery tracking, optimized for lower-bandwidth networks.",
         "tags": ["React Native", "Expo", "Mobile UX", "Order Tracking", "Remote"]
       }
     ]
@@ -170,7 +170,7 @@
   "projects": {
     "tag": "// MY WORK",
     "heading": "Production Projects",
-    "subheading": "Engineered from 0 to 1 and scaled in production — solving real user and commercial problems across Africa, the Middle East, and globally.",
+    "subheading": "Production web, mobile, and cloud products built from 0 to 1 for real users and commercial constraints.",
     "viewAll": "View All Projects",
     "caseStudy": "Case Study",
     "allWorkTag": "// ALL WORK",
@@ -226,7 +226,7 @@
   "cta": {
     "tag": "LET'S WORK TOGETHER",
     "heading": "Got a project in mind?",
-    "description": "I'm open to fullstack web & mobile development roles, high-impact consulting, and startup collaborations. Let's build scalable products that drive real results.",
+    "description": "Open to fullstack roles, consulting, and startup collaborations. Let’s build something useful, scalable, and ready for real users.",
     "sendEmail": "SEND ME AN EMAIL",
     "cv": "CV",
     "copyEmail": "Copy email",
@@ -237,7 +237,7 @@
     "availableNow": "Available for new projects"
   },
   "footer": {
-    "tagline": "Fullstack Web & Mobile Developer building production-grade web, mobile & cloud products for startups and companies worldwide.",
+    "tagline": "Fullstack developer shipping web, mobile, and cloud products for startups and teams worldwide.",
     "downloadCv": "DOWNLOAD CV",
     "navTitle": "NAVIGATION",
     "projectsTitle": "PROJECTS",
@@ -252,7 +252,7 @@
     "terrachow": {
       "name": "Terrachow",
       "tagline": "Nigerian Food Delivery & Logistics Platform",
-      "description": "An on-demand food delivery platform connecting hungry users with local restaurants across Nigeria. Designed with a mobile-first checkout flow, real-time order tracking, and friction-free payments tuned for Nigerian network conditions.",
+      "description": "Nigerian food delivery with mobile-first checkout, live order tracking, and payments designed for variable network conditions.",
       "detail": [
         "Terrachow is an on-demand food delivery mobile platform connecting everyday consumers with local culinary vendors across Nigeria. As Mobile App Developer, I took full ownership of the customer-facing mobile application built in React Native (Expo), focusing on user discovery, frictionless cart-to-checkout flows, and order placement ergonomics.",
         "To ensure high retention and customer trust in a market where delivery reliability is paramount, I engineered real-time GPS courier tracking and live status updates from kitchen dispatch to doorstep. I also implemented resilient in-app payment handling tuned for fluctuating mobile networks, providing an intuitive, native-feeling user experience.",
@@ -270,7 +270,7 @@
     "360gadgets-africa": {
       "name": "360Gadgets Africa",
       "tagline": "E-commerce & Instant Digital Services Platform",
-      "description": "An omnichannel e-commerce and digital services (VTU) platform. Built to optimize checkout conversion by pairing multi-gateway payment failover (Paystack & Flutterwave) with instant automated digital top-up delivery.",
+      "description": "Commerce and instant digital services with multi-gateway payment failover and automated top-up delivery.",
       "detail": [
         "360Gadgets Africa is an omnichannel commerce platform providing consumer electronics alongside high-frequency digital services including instant airtime and data subscriptions (VTU). As Lead Fullstack & Mobile Developer, I bridged the gap between commercial strategy and engineering execution across mobile (React Native), web (Next.js), and backend micro-services.",
         "A primary product bottleneck was payment abandonment. To address this, I architected dual-gateway integration with Paystack and Flutterwave featuring intelligent fallback logic, reducing failed checkouts and boosting transaction completion rates. On the backend, I designed transactional workflows in Node.js and MongoDB to automate digital service dispatch within seconds.",
@@ -288,7 +288,7 @@
     "a1-information-technology": {
       "name": "A1 Information Technology",
       "tagline": "Tech Education & Service Ecosystem",
-      "description": "An end-to-end digital ecosystem unifying gadget repair services, technician training academies, and repair tool commerce. Engineered from 0 to 1 with self-serve enrollment and seamless service scheduling.",
+      "description": "A unified repair, training, and commerce ecosystem with self-serve enrollment and service scheduling.",
       "detail": [
         "A1 Information Technology operates at the intersection of technical vocational education and hardware repair services. Previously reliant on fragmented physical workflows, the organization needed a unified digital ecosystem to scale its physical academy, online courses, and customer repair intake. As Lead Fullstack Developer, I owned the 0-to-1 build of their digital infrastructure.",
         "I designed and architected two deeply integrated properties: a high-converting customer service portal for booking hardware repairs and tool purchasing, and a dedicated academy web application enabling student onboarding, curriculum management, and online tuition payments. Both applications were engineered with Next.js, TypeScript, Node.js, and MongoDB.",
@@ -305,7 +305,7 @@
     "glamconnect": {
       "name": "GlamConnect",
       "tagline": "Beauty Professionals Marketplace (Saudi Arabia)",
-      "description": "A Saudi Arabian marketplace connecting beauty professionals with clients. Engineered the core booking availability algorithms, multi-platform REST API, and transactional flows powering mobile and web clients.",
+      "description": "A Saudi beauty marketplace powered by booking availability logic, a shared REST API, and transactional flows.",
       "detail": [
         "GlamConnect is an on-demand beauty services marketplace operating in Saudi Arabia, connecting independent beauty specialists and salons with clients. As Backend & Systems Developer, I built the unified REST API backend that powers both native mobile clients and the web application.",
         "Marketplace dynamics required rock-solid scheduling logic: preventing overlapping appointments across varying time zones, handling multi-service bookings, and supporting localized payment settlements. Using Node.js, Express, and MongoDB, I engineered a high-concurrency booking engine with real-time slot reservation locks.",
@@ -323,7 +323,7 @@
     "cloudstech": {
       "name": "Cloudstech",
       "tagline": "International Software & AI Agency Platform",
-      "description": "A high-conversion interactive brand platform for an international software & AI agency. Merged custom 3D WebGL visuals and scroll-triggered motion choreography with fast Core Web Vitals to maximize inbound sales leads.",
+      "description": "An interactive software and AI agency platform combining WebGL, scroll motion, and fast Core Web Vitals.",
       "detail": [
         "Cloudstech is an international software and artificial intelligence agency providing custom enterprise solutions. To position the agency effectively in a competitive global market, the firm required a flagship web presence that conveyed technical sophistication while driving qualified inbound client leads. As Frontend & Interactive Web Developer, I built the platform from concept to deployment.",
         "I engineered interactive 3D elements using Three.js and choreographed scroll-driven animations with GSAP, ensuring 60fps rendering across desktop and mobile devices without degrading Core Web Vitals or search engine indexability.",
@@ -339,7 +339,7 @@
     "sabilearn": {
       "name": "SabiLearn",
       "tagline": "Interactive EdTech & AI Study Platform",
-      "description": "A comprehensive Nigerian EdTech platform built to make learning practical tech and vocational skills engaging. Combines interactive lessons, practice quizzes, offline-resilient study tools, and AI-powered learning assistance.",
+      "description": "A Nigerian EdTech platform with interactive lessons, quizzes, offline-friendly study tools, and AI learning support.",
       "detail": [
         "SabiLearn is an all-in-one EdTech and skills mastery platform built specifically for Nigerian and African learners. The ecosystem delivers structured curriculum paths across technology, business, and vocational skills, accompanied by checkpoint quizzes, interactive exercises, and verified digital certificates of completion.",
         "To accelerate learning retention, the platform features an AI Study Assistant that automates note summaries, generates custom multiple-choice quizzes on the fly, and delivers instant, step-by-step explanations for complex coursework questions. It also includes an in-browser code execution playground supporting HTML, CSS, JavaScript, and Python.",
@@ -357,7 +357,7 @@
     "quranic": {
       "name": "Quranic",
       "tagline": "Modern & Premium Islamic Companion App",
-      "description": "A feature-rich, high-performance Islamic companion application delivering an ad-free digital Mushaf experience, accurate location-based prayer times with Adhan audio, Qiblah compass, Hijri calendar, and curated daily Adhkaar.",
+      "description": "An ad-free Islamic companion with a digital Mushaf, prayer times, Adhan audio, Qiblah, Hijri calendar, and daily Adhkaar.",
       "detail": [
         "Quranic is a high-performance open-source Islamic companion designed for Muslims worldwide. As Lead Fullstack & Mobile Developer, I engineered the multi-platform experience spanning an Expo (React Native) mobile application and a Next.js 15 web platform, delivering a tranquil, typography-first digital Mushaf rendered with crystal-clear Arabic font scaling and offline caching.",
         "To provide an all-in-one spiritual companion, I implemented high-precision mathematical prayer time calculations using Adhan JS with localized audio notifications, a sensor-driven real-time Qiblah compass, dynamic Gregorian-to-Hijri calendar conversion, and curated daily morning/evening Adhkaar with haptic counters. Recitation audio streaming was integrated with background playback support.",

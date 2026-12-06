@@ -3,7 +3,8 @@ import Hero from "@/components/Hero";
 import Marquee from "@/components/Marquee";
 import About from "@/components/About";
 import Stack from "@/components/Stack";
-import Projects, { type ProjectSummaryItem } from "@/components/Projects";
+import Projects, { type PortfolioProject } from "@/components/Projects";
+import { projects as projectsData } from "@/data/projects";
 import Experience from "@/components/Experience";
 import Testimonials from "@/components/Testimonials";
 import CTA from "@/components/CTA";
@@ -25,11 +26,18 @@ export default function PortfolioView({
 }: PortfolioViewProps) {
   const dict = applyTrackToDictionary(rawDict, track, lang);
 
-  // Omit full case study prose arrays from the landing page RSC payload
-  const projectSummaries = Object.fromEntries(
-    Object.entries(dict.projectItems).map(([slug, item]) => [
-      slug,
-      {
+  // Send only rendered summaries to the client; full case studies stay server-side.
+  const projectSummaries: PortfolioProject[] = projectsData
+    .filter((project) => track === "all" || project.tracks.includes(track))
+    .map((project) => {
+      const item =
+        dict.projectItems[project.slug as keyof typeof dict.projectItems] ||
+        project;
+      return {
+        id: project.id,
+        slug: project.slug,
+        image: project.image,
+        tracks: project.tracks,
         name: item.name,
         tagline: item.tagline,
         description: item.description,
@@ -37,16 +45,15 @@ export default function PortfolioView({
         year: item.year,
         tags: item.tags,
         links: item.links,
-      } satisfies ProjectSummaryItem,
-    ])
-  );
+      };
+    });
 
   return (
     <>
       <Navbar lang={lang} dict={dict.nav} currentTrack={track} />
       <main id="main-content" className="min-h-screen bg-[#F8F7F4] text-[#121316]">
         <Hero lang={lang} dict={dict.hero} currentTrack={track} />
-        <Marquee skills={dict.marquee} />
+        <Marquee skills={dict.marquee} lang={lang} />
         <About
           lang={lang}
           dict={dict.about}
@@ -57,7 +64,7 @@ export default function PortfolioView({
         <Projects
           lang={lang}
           dict={dict.projects}
-          projectItems={projectSummaries}
+          projects={projectSummaries}
           track={track}
         />
         <Experience lang={lang} dict={dict.experience} />

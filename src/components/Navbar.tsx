@@ -12,6 +12,7 @@ import {
 } from "@/data/tracks";
 import { useMotion } from "./MotionProvider";
 import Magnetic from "./Magnetic";
+import useCopyToClipboard from "@/lib/use-copy-to-clipboard";
 
 const EMAIL = "musamusakannike@gmail.com";
 
@@ -30,18 +31,19 @@ export default function Navbar({
   const pathname = usePathname();
   const router = useRouter();
   const { scrollTo, capabilities } = useMotion();
+  const { copied, copy } = useCopyToClipboard(EMAIL);
 
   const [mobileOpen, setMobileOpen] = useState(false);
   const [trackOpen, setTrackOpen] = useState(false);
   const [navHidden, setNavHidden] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [activeSection, setActiveSection] = useState<string>("");
-  const [copied, setCopied] = useState(false);
 
   const trackDropdownRef = useRef<HTMLDivElement>(null);
+  const trackTriggerRef = useRef<HTMLButtonElement>(null);
   const mobileTriggerRef = useRef<HTMLButtonElement>(null);
+  const mobileDrawerRef = useRef<HTMLDivElement>(null);
   const lastYRef = useRef(0);
-  const copyTimerRef = useRef<number | null>(null);
 
   const navLinks = [
     { name: dict.about, href: "#about" },
@@ -102,7 +104,7 @@ export default function Navbar({
     return () => observer.disconnect();
   }, [pathname]);
 
-  // Outside click & Escape handling
+  // Outside click, Escape restoration, and modal focus containment.
   useEffect(() => {
     const onPointerDown = (e: MouseEvent) => {
       if (
@@ -115,10 +117,35 @@ export default function Navbar({
 
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
-        if (trackOpen) setTrackOpen(false);
+        if (trackOpen) {
+          setTrackOpen(false);
+          trackTriggerRef.current?.focus();
+        }
         if (mobileOpen) {
           setMobileOpen(false);
           mobileTriggerRef.current?.focus();
+        }
+      }
+
+      if (e.key === "Tab" && mobileOpen && mobileDrawerRef.current) {
+        const focusable = Array.from(
+          mobileDrawerRef.current.querySelectorAll<HTMLElement>(
+            'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'
+          )
+        ).filter((element) => element.tabIndex >= 0);
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (!first || !last) return;
+
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        } else if (!mobileDrawerRef.current.contains(document.activeElement)) {
+          e.preventDefault();
+          first.focus();
         }
       }
     };
@@ -131,71 +158,82 @@ export default function Navbar({
     };
   }, [trackOpen, mobileOpen]);
 
-  // Body scroll lock for mobile drawer
+  // Lock background scroll and place keyboard focus inside the open drawer.
   useEffect(() => {
-    if (mobileOpen) {
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "";
-    }
+    if (!mobileOpen) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const focusTimer = window.setTimeout(() => {
+      mobileDrawerRef.current
+        ?.querySelector<HTMLElement>("a[href], button:not([disabled])")
+        ?.focus();
+    }, 0);
+
     return () => {
-      document.body.style.overflow = "";
+      window.clearTimeout(focusTimer);
+      document.body.style.overflow = previousOverflow;
     };
   }, [mobileOpen]);
 
-  useEffect(() => {
-    return () => {
-      if (copyTimerRef.current) window.clearTimeout(copyTimerRef.current);
-    };
-  }, []);
+  const trackPrefix =
+    currentTrack && currentTrack !== "all" ? `/${currentTrack}` : "";
+  const isPortfolioPage =
+    pathname === `/${lang}` ||
+    pathname === `/${lang}/` ||
+    pathname === "/" ||
+    PORTFOLIO_TRACKS.some(
+      (t) => pathname === `/${lang}/${t}` || pathname === `/${lang}/${t}/`
+    );
+  const getNavHref = (href: string) =>
+    isPortfolioPage ? href : `/${lang}${trackPrefix}${href}`;
 
   const handleNavClick = (href: string) => {
+    const restoreFocus = mobileOpen;
     setMobileOpen(false);
     setTrackOpen(false);
-
-    const isPortfolioPage =
-      pathname === `/${lang}` ||
-      pathname === `/${lang}/` ||
-      pathname === "/" ||
-      PORTFOLIO_TRACKS.some(
-        (t) => pathname === `/${lang}/${t}` || pathname === `/${lang}/${t}/`
-      );
+    if (restoreFocus) mobileTriggerRef.current?.focus();
 
     if (isPortfolioPage) {
       scrollTo(href);
       return;
     }
-
-    const trackPrefix =
-      currentTrack && currentTrack !== "all" ? `/${currentTrack}` : "";
-    router.push(`/${lang}${trackPrefix}${href}`);
+    router.push(getNavHref(href));
   };
 
-  const handleLanguageSwitch = (targetLang: Locale) => {
-    setMobileOpen(false);
-    document.cookie = `NEXT_LOCALE=${targetLang}; path=/; max-age=31536000; SameSite=Lax`;
+  const handleAnchorClick = (
+    event: React.MouseEvent<HTMLAnchorElement>,
+    href: string
+  ) => {
+    if (
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey ||
+      event.button !== 0
+    ) {
+      setMobileOpen(false);
+      return;
+    }
+    event.preventDefault();
+    handleNavClick(href);
+  };
 
+  const getLanguagePath = (targetLang: Locale) => {
     let newPath = pathname;
     if (newPath.startsWith(`/${lang}`)) {
       newPath = `/${targetLang}${newPath.slice(lang.length + 1)}`;
     } else {
       newPath = `/${targetLang}${newPath}`;
     }
-    if (!newPath.startsWith(`/${targetLang}`)) {
-      newPath = `/${targetLang}`;
-    }
-    router.push(newPath);
+    return newPath.startsWith(`/${targetLang}`) ? newPath : `/${targetLang}`;
   };
 
-  const handleCopyEmail = async () => {
-    try {
-      await navigator.clipboard.writeText(EMAIL);
-    } catch {
-      // ignore fallback
-    }
-    setCopied(true);
-    if (copyTimerRef.current) window.clearTimeout(copyTimerRef.current);
-    copyTimerRef.current = window.setTimeout(() => setCopied(false), 2000);
+  const handleLanguageSwitch = (targetLang: Locale) => {
+    setMobileOpen(false);
+    document.cookie = `NEXT_LOCALE=${targetLang}; path=/; max-age=31536000; SameSite=Lax`;
+    router.push(
+      `${getLanguagePath(targetLang)}${window.location.search}${window.location.hash}`
+    );
   };
 
   const shortTrackLabel = isRtl
@@ -245,10 +283,11 @@ export default function Navbar({
             {navLinks.map((link) => {
               const isActive = activeSection === link.href;
               return (
-                <button
+                <Link
                   key={link.href}
-                  type="button"
-                  onClick={() => handleNavClick(link.href)}
+                  href={getNavHref(link.href)}
+                  prefetch={false}
+                  onClick={(event) => handleAnchorClick(event, link.href)}
                   className={`rounded-full px-3 py-1.5 text-[13px] font-medium whitespace-nowrap transition-colors duration-200 ${
                     isActive
                       ? "bg-[#111214] text-[#F5F4F0]"
@@ -256,7 +295,7 @@ export default function Navbar({
                   }`}
                 >
                   {link.name}
-                </button>
+                </Link>
               );
             })}
 
@@ -268,10 +307,11 @@ export default function Navbar({
             {/* Track dropdown */}
             <div className="relative" ref={trackDropdownRef}>
               <button
+                ref={trackTriggerRef}
                 type="button"
                 onClick={() => setTrackOpen((v) => !v)}
                 aria-expanded={trackOpen}
-                aria-haspopup="menu"
+                aria-controls="track-navigation"
                 className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] font-semibold text-[#121316] bg-[#EFECE6]/80 hover:bg-[#EFECE6] whitespace-nowrap transition-colors"
               >
                 <span className="h-1.5 w-1.5 rounded-full bg-[#D94126] shrink-0" />
@@ -294,7 +334,7 @@ export default function Navbar({
 
               {trackOpen && (
                 <div
-                  role="menu"
+                  id="track-navigation"
                   className={`absolute top-full mt-2 ${
                     isRtl ? "left-0" : "right-0"
                   } w-52 rounded-2xl border border-[rgba(18,19,22,0.14)] bg-white p-1.5 shadow-[0_20px_45px_-16px_rgba(18,19,22,0.22)] z-50 flex flex-col gap-0.5`}
@@ -304,7 +344,6 @@ export default function Navbar({
                     return (
                       <Link
                         key={t.id}
-                        role="menuitem"
                         href={t.path(lang)}
                         prefetch={false}
                         onClick={() => setTrackOpen(false)}
@@ -334,10 +373,16 @@ export default function Navbar({
               scrolled ? "shadow-[0_8px_30px_-12px_rgba(18,19,22,0.18)]" : "shadow-sm"
             }`}
           >
-            <button
-              type="button"
-              onClick={() => handleLanguageSwitch(dict.targetLang as Locale)}
-              aria-label={`Switch to ${dict.switchTo}`}
+            <Link
+              href={getLanguagePath(dict.targetLang as Locale)}
+              prefetch={false}
+              onClick={(event) => {
+                if (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
+                  event.preventDefault();
+                  handleLanguageSwitch(dict.targetLang as Locale);
+                }
+              }}
+              aria-label={isRtl ? `التبديل إلى ${dict.switchTo}` : `Switch to ${dict.switchTo}`}
               className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold text-[#54565B] hover:text-[#121316] hover:bg-[#EFECE6]/70 whitespace-nowrap transition-colors"
             >
               <svg
@@ -353,11 +398,11 @@ export default function Navbar({
                 <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
               </svg>
               <span>{dict.switchTo}</span>
-            </button>
+            </Link>
 
             <button
               type="button"
-              onClick={handleCopyEmail}
+              onClick={() => void copy()}
               className="hidden xl:inline-flex items-center gap-1.5 rounded-full bg-[#EFECE6]/80 hover:bg-[#EFECE6] px-3 py-1.5 text-xs font-semibold text-[#121316] whitespace-nowrap transition-colors"
               aria-label={`${dict.copyEmail}: ${EMAIL}`}
             >
@@ -366,30 +411,37 @@ export default function Navbar({
                   copied ? "bg-emerald-600" : "bg-[#D94126]"
                 }`}
               />
-              <span>{copied ? dict.copied : dict.copyEmail}</span>
+              <span aria-live="polite">{copied ? dict.copied : dict.copyEmail}</span>
             </button>
 
             <Magnetic strength={6}>
-              <button
-                type="button"
-                onClick={() => handleNavClick("#contact")}
+              <Link
+                href={getNavHref("#contact")}
+                prefetch={false}
+                onClick={(event) => handleAnchorClick(event, "#contact")}
                 className="inline-flex items-center justify-center rounded-full bg-[#111214] hover:bg-[#D94126] text-[#F5F4F0] px-4 py-1.5 text-xs font-semibold uppercase whitespace-nowrap transition-colors duration-200 font-display"
               >
                 {dict.hireMe}
-              </button>
+              </Link>
             </Magnetic>
           </div>
 
           {/* Mobile Controls */}
           <div className="pointer-events-auto lg:hidden flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => handleLanguageSwitch(dict.targetLang as Locale)}
-              aria-label={`Switch to ${dict.switchTo}`}
+            <Link
+              href={getLanguagePath(dict.targetLang as Locale)}
+              prefetch={false}
+              onClick={(event) => {
+                if (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
+                  event.preventDefault();
+                  handleLanguageSwitch(dict.targetLang as Locale);
+                }
+              }}
+              aria-label={isRtl ? `التبديل إلى ${dict.switchTo}` : `Switch to ${dict.switchTo}`}
               className="rounded-full border border-[rgba(18,19,22,0.14)] bg-white/95 px-3 py-2 text-xs font-semibold text-[#121316] shadow-sm"
             >
               {dict.switchTo}
-            </button>
+            </Link>
 
             <button
               ref={mobileTriggerRef}
@@ -413,6 +465,30 @@ export default function Navbar({
         </div>
       </header>
 
+      <noscript>
+        <style>{`[aria-controls="mobile-nav-drawer"]{display:none!important}`}</style>
+        <nav
+          aria-label={isRtl ? "روابط التنقل" : "Navigation links"}
+          className="mx-3 mt-20 flex flex-wrap gap-2 rounded-2xl bg-[#111214] p-4 lg:hidden"
+        >
+          {navLinks.map((link) => (
+            <a
+              key={link.href}
+              href={getNavHref(link.href)}
+              className="rounded-full border border-white/20 px-3 py-2 text-xs font-semibold text-[#F5F4F0]"
+            >
+              {link.name}
+            </a>
+          ))}
+          <a
+            href={getNavHref("#contact")}
+            className="rounded-full bg-[#FF6B4A] px-3 py-2 text-xs font-bold text-[#111214]"
+          >
+            {dict.hireMe}
+          </a>
+        </nav>
+      </noscript>
+
       {/* Mobile Scrim Overlay */}
       <div
         aria-hidden="true"
@@ -424,9 +500,12 @@ export default function Navbar({
 
       {/* Mobile Morph Drawer Sheet */}
       <div
+        ref={mobileDrawerRef}
         id="mobile-nav-drawer"
         role="dialog"
-        aria-modal="true"
+        aria-modal={mobileOpen ? "true" : undefined}
+        aria-hidden={!mobileOpen}
+        inert={!mobileOpen}
         aria-label={isRtl ? "قائمة التنقل" : "Navigation menu"}
         className={`fixed top-18 inset-x-3 sm:inset-x-6 z-50 rounded-3xl bg-[#111214] text-[#F5F4F0] border border-white/15 p-5 sm:p-6 shadow-2xl max-h-[calc(100dvh-5.5rem)] overflow-y-auto transition-all duration-300 lg:hidden ${
           mobileOpen
@@ -441,18 +520,19 @@ export default function Navbar({
           {/* Primary Section Links */}
           <nav className="flex flex-col divide-y divide-white/10">
             {navLinks.map((link, idx) => (
-              <button
+              <Link
                 key={link.href}
-                type="button"
+                href={getNavHref(link.href)}
+                prefetch={false}
                 tabIndex={mobileOpen ? 0 : -1}
-                onClick={() => handleNavClick(link.href)}
+                onClick={(event) => handleAnchorClick(event, link.href)}
                 className="flex items-center justify-between py-3.5 text-lg font-semibold text-start text-[#F5F4F0] hover:text-[#FF6B4A] transition-colors font-display"
               >
                 <span>{link.name}</span>
                 <span className="text-xs text-[#A8AAB0] tabular-nums">
                   0{idx + 1}
                 </span>
-              </button>
+              </Link>
             ))}
           </nav>
 
@@ -490,10 +570,12 @@ export default function Navbar({
               <button
                 type="button"
                 tabIndex={mobileOpen ? 0 : -1}
-                onClick={handleCopyEmail}
+                onClick={() => void copy()}
                 className="rounded-full border border-white/20 bg-white/5 px-4 py-3 text-xs font-semibold text-[#F5F4F0] hover:bg-white/10 transition-colors"
               >
-                {copied ? dict.copied : `${dict.copyEmail} Email`}
+                <span aria-live="polite">
+                  {copied ? dict.copied : `${dict.copyEmail} Email`}
+                </span>
               </button>
               <a
                 tabIndex={mobileOpen ? 0 : -1}
@@ -505,14 +587,15 @@ export default function Navbar({
                 {dict.downloadCv}
               </a>
             </div>
-            <button
-              type="button"
+            <Link
+              href={getNavHref("#contact")}
+              prefetch={false}
               tabIndex={mobileOpen ? 0 : -1}
-              onClick={() => handleNavClick("#contact")}
-              className="w-full rounded-full bg-[#FF6B4A] text-[#111214] py-3.5 text-sm font-bold uppercase font-display"
+              onClick={(event) => handleAnchorClick(event, "#contact")}
+              className="w-full rounded-full bg-[#FF6B4A] text-[#111214] py-3.5 text-sm font-bold uppercase font-display text-center"
             >
               {dict.hireMe}
-            </button>
+            </Link>
           </div>
         </div>
       </div>

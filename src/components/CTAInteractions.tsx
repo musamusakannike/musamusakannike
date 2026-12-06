@@ -2,31 +2,25 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import Magnetic from "./Magnetic";
+import useCopyToClipboard from "@/lib/use-copy-to-clipboard";
 
 export function CTACopyEmailButton({
   email,
+  copyLabel,
   copiedLabel,
 }: {
   email: string;
+  copyLabel: string;
   copiedLabel: string;
 }) {
-  const [copied, setCopied] = useState(false);
-
-  const handleCopyEmail = async () => {
-    try {
-      await navigator.clipboard.writeText(email);
-    } catch {
-      // ignore fallback
-    }
-    setCopied(true);
-    window.setTimeout(() => setCopied(false), 2000);
-  };
+  const { copied, copy } = useCopyToClipboard(email);
 
   return (
     <Magnetic>
       <button
         type="button"
-        onClick={handleCopyEmail}
+        onClick={() => void copy()}
+        aria-label={copied ? copiedLabel : `${copyLabel}: ${email}`}
         className="inline-flex items-center justify-center gap-2 rounded-full border border-white/20 bg-white/5 hover:bg-white/10 text-[#F5F4F0] font-semibold text-xs sm:text-sm px-6 py-4 transition-colors duration-200 font-display"
       >
         <span
@@ -34,7 +28,7 @@ export function CTACopyEmailButton({
             copied ? "bg-emerald-400" : "bg-[#FF6B4A]"
           }`}
         />
-        <span dir="ltr">{copied ? copiedLabel : email}</span>
+        <span dir="ltr" aria-live="polite">{copied ? copiedLabel : email}</span>
       </button>
     </Magnetic>
   );
@@ -50,8 +44,8 @@ export function CTATimezoneCard({
   riyadhLabel: string;
 }) {
   const [times, setTimes] = useState<{ lagos: string; riyadh: string }>({
-    lagos: "--:--",
-    riyadh: "--:--",
+    lagos: "UTC+1",
+    riyadh: "UTC+3",
   });
   const clockRef = useRef<HTMLDivElement>(null);
 

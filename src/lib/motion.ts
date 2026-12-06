@@ -42,8 +42,8 @@ export function detectMotionCapabilities(): MotionCapabilities {
   };
 
   const lowCpu =
-    typeof nav.hardwareConcurrency === "number" && nav.hardwareConcurrency < 2;
-  const lowMem = typeof nav.deviceMemory === "number" && nav.deviceMemory <= 2;
+    typeof nav.hardwareConcurrency === "number" && nav.hardwareConcurrency < 4;
+  const lowMem = typeof nav.deviceMemory === "number" && nav.deviceMemory < 4;
   const saveData = Boolean(nav.connection?.saveData);
   const isFinePointer = window.matchMedia(
     "(hover: hover) and (pointer: fine)"

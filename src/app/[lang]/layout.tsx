@@ -162,10 +162,10 @@ export default async function RootLayout({ children, params }: LayoutProps) {
       dir={isRtl ? "rtl" : "ltr"}
       className={fontClasses}
     >
-      <body className="min-h-screen flex flex-col bg-[#F8F7F4] text-[#121316]">
+      <body id="top" className="min-h-screen flex flex-col bg-[#F8F7F4] text-[#121316]">
         <script
           dangerouslySetInnerHTML={{
-            __html: `try{if(sessionStorage.getItem('codiac_intro_seen')||matchMedia('(prefers-reduced-motion: reduce)').matches||matchMedia('(max-width: 1023px)').matches){document.documentElement.classList.add('intro-skip')}}catch(e){document.documentElement.classList.add('intro-skip')}`,
+            __html: `try{var n=navigator,c=n.connection;if(sessionStorage.getItem('codiac_intro_seen')||matchMedia('(prefers-reduced-motion: reduce)').matches||matchMedia('(max-width: 1023px)').matches||!matchMedia('(hover: hover) and (pointer: fine)').matches||n.hardwareConcurrency<4||(n.deviceMemory&&n.deviceMemory<4)||(c&&c.saveData)){document.documentElement.classList.add('intro-skip')}}catch(e){document.documentElement.classList.add('intro-skip')}`, 
           }}
         />
         <noscript>
