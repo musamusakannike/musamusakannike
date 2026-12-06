@@ -5,7 +5,6 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import type { Locale } from "@/app/[lang]/dictionaries";
 import { useMotion } from "./MotionProvider";
-import Magnetic from "./Magnetic";
 
 export default function FooterActions({
   lang,
@@ -41,25 +40,22 @@ export default function FooterActions({
           document.cookie = `NEXT_LOCALE=${targetLang}; path=/; max-age=31536000; SameSite=Lax`;
           router.push(`${languagePath}${window.location.search}${window.location.hash}`);
         }}
-        className="rounded-full border border-white/15 hover:border-[#FF6B4A] text-[#F5F4F0] hover:text-[#FF6B4A] px-4 py-2.5 text-xs font-semibold transition-colors duration-200"
+        className="mono-label rounded-full border border-white/15 px-4 py-3 text-[#f6f6f3] transition-colors hover:border-[var(--brand)] hover:text-[var(--brand)]"
       >
         {switchToLabel}
       </Link>
-
-      <Magnetic strength={5}>
-        <a
-          href="#top"
-          onClick={(event) => {
-            if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-            event.preventDefault();
-            scrollTo(0);
-          }}
-          className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.04] hover:bg-white hover:text-[#111214] text-[#F5F4F0] px-4 py-2.5 text-xs font-semibold transition-colors duration-200 font-display"
-        >
-          <span aria-hidden="true">↑</span>
-          <span>{backToTopLabel}</span>
-        </a>
-      </Magnetic>
+      <a
+        href="#top"
+        onClick={(event) => {
+          if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+          event.preventDefault();
+          scrollTo(0);
+        }}
+        className="mono-label inline-flex items-center gap-2 rounded-full border border-white/15 px-4 py-3 text-[#f6f6f3] transition-colors hover:bg-white hover:text-[#121212]"
+      >
+        <span aria-hidden="true">↑</span>
+        {backToTopLabel}
+      </a>
     </>
   );
 }

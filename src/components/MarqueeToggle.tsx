@@ -25,7 +25,7 @@ export default function MarqueeToggle({
           ?.querySelector("[data-marquee]");
         track?.dispatchEvent(new CustomEvent("marquee-toggle", { detail: next }));
       }}
-      className="marquee-toggle absolute end-2 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-[#111214] text-xs text-[#F5F4F0] transition-colors hover:border-[#FF6B4A] hover:text-[#FF6B4A]"
+      className="marquee-toggle absolute end-2 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-[#121212] text-xs text-[#F6F6F3] transition-colors hover:border-[#FF5A1F] hover:text-[#FF5A1F]"
     >
       <span aria-hidden="true">{paused ? "▶" : "Ⅱ"}</span>
     </button>

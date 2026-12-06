@@ -1,242 +1,142 @@
-"use client";
-
-import React, { useEffect, useRef } from "react";
+import React from "react";
+import Image from "next/image";
 import type { Locale, Dictionary } from "@/app/[lang]/dictionaries";
 import type { PortfolioTrack } from "@/data/tracks";
-import { useMotion } from "./MotionProvider";
-import Magnetic from "./Magnetic";
-import TrackSwitcher from "./TrackSwitcher";
+import ScrollLink from "./ScrollLink";
+import { BrandDot } from "./SplitWords";
 
 type HeroProps = {
   lang: Locale;
   dict: Dictionary["hero"];
+  home: Dictionary["home"];
   currentTrack?: PortfolioTrack;
+  images: { src: string; name: string }[];
 };
 
-export default function Hero({
-  lang,
-  dict,
-  currentTrack = "all",
-}: HeroProps) {
+const CARDS = [
+  { cls: "start-[4%] top-[11%] w-[23vw] sm:w-[17vw] lg:w-[14vw]", rot: -7, speed: 0.2, mouse: 26, delay: 450 },
+  { cls: "start-[16%] bottom-[9%] hidden sm:block w-[13vw]", rot: 5, speed: 0.42, mouse: 42, delay: 600 },
+  { cls: "end-[4%] top-[10%] w-[22vw] sm:w-[15vw] lg:w-[13vw]", rot: 6, speed: 0.3, mouse: 34, delay: 520 },
+  { cls: "end-[14%] bottom-[8%] hidden sm:block w-[15vw]", rot: -5, speed: 0.55, mouse: 50, delay: 680 },
+];
+
+export default function Hero({ lang, dict, home, images }: HeroProps) {
   const isRtl = lang === "ar";
-  const { scrollTo, capabilities } = useMotion();
-  const parallaxRef = useRef<HTMLDivElement>(null);
-  const sectionRef = useRef<HTMLElement>(null);
-
-  useEffect(() => {
-    if (!capabilities.enableScrub || capabilities.tier !== "full") return;
-    const target = parallaxRef.current;
-    const trigger = sectionRef.current;
-    if (!target || !trigger) return;
-
-    let ctx: { revert: () => void } | null = null;
-    let cancelled = false;
-
-    const timer = window.setTimeout(async () => {
-      try {
-        const [gsapMod, stMod] = await Promise.all([
-          import("gsap"),
-          import("gsap/ScrollTrigger"),
-        ]);
-        if (cancelled) return;
-        const gsap = gsapMod.gsap || gsapMod.default;
-        const ScrollTrigger = stMod.ScrollTrigger || stMod.default;
-        gsap.registerPlugin(ScrollTrigger);
-
-        ctx = gsap.context(() => {
-          gsap.fromTo(
-            target,
-            { yPercent: -5, scale: 1.07 },
-            {
-              yPercent: 5,
-              scale: 1.07,
-              ease: "none",
-              scrollTrigger: {
-                trigger,
-                start: "top top",
-                end: "bottom top",
-                scrub: true,
-                onToggle: (self: { isActive: boolean }) => {
-                  target.style.willChange = self.isActive ? "transform" : "auto";
-                },
-              },
-            }
-          );
-        }, sectionRef);
-      } catch {
-        // ignore
-      }
-    }, 140);
-
-    return () => {
-      cancelled = true;
-      window.clearTimeout(timer);
-      ctx?.revert();
-      target.style.willChange = "auto";
-    };
-  }, [capabilities.enableScrub, capabilities.tier]);
+  const lines = [dict.titleLine1, dict.titleLine2, dict.titleLine3];
 
   return (
     <section
-      ref={sectionRef}
-      className="relative w-full bg-[#F8F7F4] pt-24 pb-16 sm:pt-28 sm:pb-20 lg:pt-36 lg:pb-24 px-5 sm:px-8 lg:px-12 border-b border-[rgba(18,19,22,0.12)]"
+      id="top-hero"
+      data-progress=""
+      className="relative flex min-h-[100svh] flex-col items-center justify-center overflow-clip px-5 pb-28 pt-28 text-center"
     >
-      <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
-        {/* Start Column: Editorial Typography & Controls */}
-        <div className="lg:col-span-7 flex flex-col items-start gap-6 sm:gap-8">
-          {/* Minimal Hairline Eyebrow */}
-          <div className="inline-flex items-center gap-2 text-[9.5px] sm:text-xs font-semibold uppercase tracking-[0.03em] sm:tracking-[0.14em] leading-4 text-[#54565B] font-display">
-            <span
-              className="h-1.5 w-1.5 rounded-full bg-[#D94126] shrink-0"
-              aria-hidden="true"
-            />
-            <span>{dict.badge}</span>
-          </div>
-
-          {/* Single Unified H1 with Line-Mask Reveals */}
-          <h1 className="text-[clamp(2.05rem,5.4vw,5.15rem)] font-bold leading-[1.04] tracking-[-0.03em] text-[#121316] font-display flex flex-col">
-            <span className="sr-only">
-              {isRtl ? "موسى موسى كانيكي — " : "Musa Musa Kannike — "}
-            </span>
-            <span className="overflow-hidden block">
-              <span className="block hero-line-reveal hero-line-delay-1">
-                {dict.titleLine1}
-              </span>
-            </span>
-            <span className="overflow-hidden block text-[#54565B]">
-              <span className="block hero-line-reveal hero-line-delay-2">
-                {dict.titleLine2}
-              </span>
-            </span>
-            <span className="overflow-hidden block text-[#C2351C]">
-              <span className="block hero-line-reveal hero-line-delay-3">
-                {dict.titleLine3}
-              </span>
-            </span>
-          </h1>
-
-          {/* Lead Summary */}
-          <p className="text-[#54565B] text-[0.875rem] sm:text-base lg:text-[1.125rem] leading-[1.68] max-w-[56ch] font-normal">
-            {dict.description}
-          </p>
-
-          {/* Inline Specialty Track Switcher */}
-          <TrackSwitcher currentTrack={currentTrack} lang={lang} />
-
-          {/* Pill CTAs */}
-          <div className="flex flex-wrap items-center gap-3 sm:gap-3.5 pt-1">
-            <Magnetic>
-              <a
-                href="#projects"
-                onClick={(event) => {
-                  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-                  event.preventDefault();
-                  scrollTo("#projects");
-                }}
-                className="group inline-flex items-center justify-center gap-2 rounded-full bg-[#111214] hover:bg-[#D94126] text-[#F5F4F0] font-semibold text-sm sm:text-[15px] px-5 sm:px-7 py-3.5 transition-colors duration-200 font-display"
-              >
-                <span>{dict.viewWork}</span>
-                <svg
-                  className={`w-4 h-4 shrink-0 transition-transform duration-200 ${
-                    isRtl
-                      ? "rotate-180 group-hover:-translate-x-1"
-                      : "group-hover:translate-x-1"
-                  }`}
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.2"
-                  aria-hidden="true"
+      {/* Floating project shots: parallax + mouse depth */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+        {CARDS.map((c, i) => {
+          const img = images[i];
+          if (!img) return null;
+          return (
+            <div key={img.src} className={`absolute ${c.cls}`}>
+              <div data-parallax={c.speed} data-mouse={c.mouse}>
+                <div
+                  className="hero-card aspect-[4/5] overflow-hidden rounded-[18px] border-[5px] border-white bg-white shadow-[0_24px_50px_-18px_rgba(20,20,20,0.35)]"
+                  style={{ "--rot": `${c.rot}deg`, "--cd": `${c.delay}ms` } as React.CSSProperties}
                 >
-                  <path
-                    d="M5 12h14M12 5l7 7-7 7"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
+                  <Image
+                    src={img.src}
+                    alt=""
+                    width={480}
+                    height={600}
+                    sizes="(min-width: 1024px) 14vw, 27vw"
+                    priority={i < 2}
+                    className="h-full w-full object-cover"
                   />
-                </svg>
-              </a>
-            </Magnetic>
-
-            <Magnetic>
-              <a
-                href="#contact"
-                onClick={(event) => {
-                  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-                  event.preventDefault();
-                  scrollTo("#contact");
-                }}
-                className="inline-flex items-center justify-center rounded-full border border-[rgba(18,19,22,0.22)] bg-white/80 hover:bg-white hover:border-[#121316] text-[#121316] font-semibold text-sm sm:text-[15px] px-5 sm:px-7 py-3.5 transition-colors duration-200 font-display"
-              >
-                {dict.hireMe}
-              </a>
-            </Magnetic>
-          </div>
-
-          {/* Hairline Stats Row (visible across mobile and desktop) */}
-          <div className="w-full pt-6 mt-1 border-t border-[rgba(18,19,22,0.12)] grid grid-cols-3 gap-4 sm:gap-8 max-w-lg">
-            {dict.stats.map((stat) => (
-              <div key={stat.label} className="flex flex-col gap-1">
-                <span className="text-2xl sm:text-4xl font-bold leading-none text-[#121316] tabular-nums font-display">
-                  {stat.value}
-                </span>
-                <span className="text-[11px] sm:text-xs font-medium text-[#54565B] uppercase tracking-wider leading-[1.35] min-h-[2.7em] sm:min-h-0">
-                  {stat.label}
-                </span>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* End Column: Studio Portrait Frame */}
-        <div className="lg:col-span-5 w-full max-w-[430px] mx-auto lg:ms-auto lg:me-0">
-          <div className="rounded-[1.75rem] bg-[#EFECE6] border border-[rgba(18,19,22,0.12)] p-2.5 sm:p-3 shadow-[0_24px_60px_-28px_rgba(18,19,22,0.2)]">
-            <div className="relative aspect-[4/5] w-full rounded-[1.25rem] overflow-hidden bg-[#E6E3DC]">
-              <div ref={parallaxRef} className="w-full h-full">
-                <picture>
-                  <source
-                    type="image/avif"
-                    srcSet="/images/profile/profile-480.avif 480w, /images/profile/profile-800.avif 800w, /images/profile/profile-1200.avif 1200w"
-                    sizes="(max-width: 480px) calc(100vw - 56px), 430px"
-                  />
-                  <source
-                    type="image/webp"
-                    srcSet="/images/profile/profile-480.webp 480w, /images/profile/profile-800.webp 800w, /images/profile/profile-1200.webp 1200w"
-                    sizes="(max-width: 480px) calc(100vw - 56px), 430px"
-                  />
-                  <img
-                    src="/images/profile/profile-800.jpg"
-                    srcSet="/images/profile/profile-800.jpg 800w, /images/profile/profile-1200.jpg 1200w"
-                    sizes="(max-width: 480px) calc(100vw - 56px), 430px"
-                    width={800}
-                    height={1000}
-                    alt={
-                      isRtl
-                        ? "موسى موسى كانيكي — مطور فل ستاك للويب وتطبيقات الجوال، كودياك"
-                        : "Musa Musa Kannike — Fullstack Web & Mobile App Developer, Codiac"
-                    }
-                    decoding="async"
-                    fetchPriority="high"
-                    className="w-full h-full object-cover object-top"
-                  />
-                </picture>
+                </div>
               </div>
             </div>
+          );
+        })}
+      </div>
 
-            {/* Clean Editorial Caption Strip (Zero Portrait Occlusion) */}
-            <div className="flex items-center justify-between gap-3 px-2.5 pt-3 pb-1 text-xs">
-              <div className="inline-flex items-center gap-2 text-[#121316] font-medium">
-                <span
-                  className="h-2 w-2 rounded-full bg-emerald-600 shrink-0"
-                  aria-hidden="true"
-                />
-                <span>{dict.availableForHire}</span>
-              </div>
-              <span className="font-semibold text-[#54565B] uppercase tracking-wider font-display text-[11px]">
-                {dict.productEngineer}
+      <div className="hero-out relative z-10 flex w-full flex-col items-center">
+        <div
+          className="hero-fade mono-label inline-flex items-center gap-2.5 rounded-full border border-[var(--line)] bg-white px-3.5 py-2 text-[var(--ink)]"
+          style={{ "--fd": "300ms" } as React.CSSProperties}
+        >
+          <span className="pulse-dot h-2 w-2 rounded-full bg-[var(--brand)]" />
+          {dict.availableForHire}
+        </div>
+
+        <h1
+          data-parallax="0.1"
+          className="font-display lowercase-display mt-7 max-w-[96vw] text-[clamp(2.35rem,9.3vw,9.25rem)] font-semibold lowercase leading-[0.95] rtl:text-[clamp(2.1rem,7.2vw,7.2rem)] rtl:leading-[1.15] tracking-[-0.045em]"
+        >
+          {lines.map((line, i) => (
+            <span key={i} className="line-mask">
+              <span style={{ "--i": i } as React.CSSProperties}>
+                <BrandDot text={isRtl ? line : line.toLowerCase()} />
               </span>
-            </div>
-          </div>
+            </span>
+          ))}
+        </h1>
+
+        <p
+          className="hero-fade mt-8 max-w-xl text-[clamp(1.05rem,1.5vw,1.35rem)] font-medium leading-snug text-[var(--ink)]"
+          style={{ "--fd": "800ms" } as React.CSSProperties}
+        >
+          {dict.productEngineer} {home.subline}
+        </p>
+        <p
+          className="hero-fade mono-label mt-3 text-[var(--ink-muted)]"
+          style={{ "--fd": "900ms" } as React.CSSProperties}
+        >
+          {home.thatsMe}
+        </p>
+
+        <div
+          className="hero-fade mt-9 flex flex-wrap items-center justify-center gap-4"
+          style={{ "--fd": "1000ms" } as React.CSSProperties}
+        >
+          <ScrollLink href="#projects" data-cursor="" className="btn3d">
+            {dict.viewWork}
+            <span aria-hidden="true" className={isRtl ? "-scale-x-100" : ""}>→</span>
+          </ScrollLink>
+          <ScrollLink href="#contact" className="btn3d btn3d-light">
+            {dict.hireMe}
+          </ScrollLink>
         </div>
+      </div>
+
+      {/* Bottom bar: stats + scroll cue */}
+      <div
+        className="hero-fade absolute inset-x-0 bottom-6 z-10 mx-auto flex max-w-6xl items-end justify-between gap-4 px-5 sm:px-8"
+        style={{ "--fd": "1200ms" } as React.CSSProperties}
+      >
+        <dl className="flex gap-6 sm:gap-10">
+          {dict.stats.map((s) => (
+            <div key={s.label} className="text-start">
+              <dt className="sr-only">{s.label}</dt>
+              <dd className="m-0">
+                <span data-count="" className="font-display text-2xl font-semibold tracking-tight sm:text-3xl">
+                  {s.value}
+                </span>
+                <span className="mono-label mt-1 block max-w-[8rem] text-[0.62rem] leading-tight text-[var(--ink-muted)]">
+                  {s.label}
+                </span>
+              </dd>
+            </div>
+          ))}
+        </dl>
+        <ScrollLink
+          href="#about"
+          aria-label={home.scroll}
+          className="mono-label hidden items-center gap-3 text-[var(--ink-muted)] sm:inline-flex"
+        >
+          {home.scroll}
+          <span className="relative block h-10 w-px overflow-hidden bg-[var(--line)]">
+            <span className="absolute inset-x-0 top-0 h-1/2 animate-[scrollCue_1.8s_var(--ease)_infinite] bg-[var(--brand)]" />
+          </span>
+        </ScrollLink>
       </div>
     </section>
   );

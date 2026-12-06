@@ -31,8 +31,9 @@ export default function MarqueeSection({
   return (
     <div
       data-marquee-root=""
-      className="relative w-full overflow-hidden bg-[#111214] border-y border-white/10 py-4 select-none"
+      className="relative w-full overflow-hidden bg-[#121212] py-5 sm:py-7 select-none"
     >
+      <div className="marquee-skew">
       <div
         data-marquee=""
         data-marquee-state="paused"
@@ -46,12 +47,13 @@ export default function MarqueeSection({
               key={i}
               data-marquee-dup={isDup ? "true" : undefined}
               aria-hidden={isDup ? true : undefined}
-              className="marquee-item font-semibold text-[#F5F4F0] tracking-widest uppercase text-xs sm:text-[13px] font-display"
+              className={`marquee-item font-display text-[clamp(2rem,5.2vw,4.5rem)] font-semibold lowercase leading-none tracking-[-0.03em] ${i % 2 ? "text-transparent [-webkit-text-stroke:1.5px_#F6F6F3]" : "text-[#F6F6F3]"}`}
             >
               {skill}
             </span>
           );
         })}
+      </div>
       </div>
       <MarqueeToggle
         pauseLabel={lang === "ar" ? "إيقاف الشريط المتحرك" : "Pause technology ticker"}

@@ -19,7 +19,7 @@ export default async function OpengraphImage() {
           flexDirection: "column",
           justifyContent: "space-between",
           alignItems: "flex-start",
-          background: "#111214",
+          background: "#121212",
           padding: "76px 84px",
         }}
       >
@@ -36,12 +36,12 @@ export default async function OpengraphImage() {
               width: 56,
               height: 56,
               borderRadius: 999,
-              background: "#FF6B4A",
+              background: "#FF7A3D",
               alignItems: "center",
               justifyContent: "center",
               fontWeight: 700,
               fontSize: 22,
-              color: "#111214",
+              color: "#121212",
             }}
           >
             MK
@@ -70,7 +70,7 @@ export default async function OpengraphImage() {
         >
           <span style={{ color: "#F5F4F0" }}>Building things</span>
           <span style={{ color: "#A8AAB0" }}>that actually</span>
-          <span style={{ color: "#FF6B4A" }}>work.</span>
+          <span style={{ color: "#FF7A3D" }}>work.</span>
         </div>
 
         <div

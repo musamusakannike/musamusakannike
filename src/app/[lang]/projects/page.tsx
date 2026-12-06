@@ -158,7 +158,7 @@ export default async function ProjectsPage({ params, searchParams }: Props) {
 
       <main
         id="main-content"
-        className="min-h-screen bg-[#F8F7F4] text-[#121316] pt-24 sm:pt-28"
+        className="min-h-screen bg-[#F6F6F3] text-[#141414] pt-24 sm:pt-28"
       >
         <section className="py-12 lg:py-20 px-5 sm:px-8 lg:px-12 w-full">
           <div className="max-w-7xl mx-auto">
@@ -169,18 +169,18 @@ export default async function ProjectsPage({ params, searchParams }: Props) {
             >
               <Link
                 href={`/${lang}`}
-                className="hover:text-[#C2351C] transition-colors"
+                className="hover:text-[#D9420A] transition-colors"
               >
                 {dict.projects.breadcrumbHome}
               </Link>
               <span aria-hidden="true">/</span>
-              <span className="text-[#121316]">
+              <span className="text-[#141414]">
                 {dict.projects.breadcrumbProjects}
               </span>
               {currentTrack !== "all" && (
                 <>
                   <span aria-hidden="true">/</span>
-                  <span className="text-[#C2351C]">
+                  <span className="text-[#D9420A]">
                     {isRtl
                       ? TRACK_DEFINITIONS[currentTrack]?.labelAr
                       : TRACK_DEFINITIONS[currentTrack]?.labelEn}
@@ -190,11 +190,11 @@ export default async function ProjectsPage({ params, searchParams }: Props) {
             </nav>
 
             <div className="mb-10 lg:mb-12">
-              <span className="inline-flex items-center gap-2 text-xs font-semibold tracking-[0.14em] uppercase text-[#C2351C] mb-3 font-display">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#D94126]" aria-hidden="true" />
+              <span className="inline-flex items-center gap-2 text-xs font-semibold tracking-[0.14em] uppercase text-[#D9420A] mb-3 font-display">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#FF5A1F]" aria-hidden="true" />
                 {eyebrowLabel}
               </span>
-              <h1 className="text-[clamp(2.25rem,5vw,4rem)] font-bold leading-[1.08] tracking-[-0.025em] text-[#121316] font-display">
+              <h1 className="text-[clamp(2.25rem,5vw,4rem)] font-bold leading-[1.08] tracking-[-0.025em] text-[#141414] font-display">
                 {dict.projects.allWorkHeading}
               </h1>
               <p className="text-[#54565B] text-[clamp(1rem,1.2vw,1.125rem)] leading-[1.7] mt-3 max-w-2xl">
@@ -219,16 +219,16 @@ export default async function ProjectsPage({ params, searchParams }: Props) {
                     href={href}
                     className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs sm:text-[13px] font-semibold border transition-colors font-display ${
                       isActive
-                        ? "bg-[#111214] text-[#F5F4F0] border-[#111214]"
-                        : "bg-white text-[#54565B] border-[rgba(18,19,22,0.14)] hover:border-[#121316] hover:text-[#121316]"
+                        ? "bg-[#121212] text-[#F5F4F0] border-[#121212]"
+                        : "bg-white text-[#54565B] border-[rgba(18,19,22,0.14)] hover:border-[#141414] hover:text-[#141414]"
                     }`}
                   >
                     <span>{isRtl ? t.labelAr : t.labelEn}</span>
                     <span
                       className={`rounded-full px-2 py-0.5 text-[11px] tabular-nums ${
                         isActive
-                          ? "bg-[#FF6B4A] text-[#111214]"
-                          : "bg-[#EFECE6] text-[#121316]"
+                          ? "bg-[#FF7A3D] text-[#121212]"
+                          : "bg-[#EFECE6] text-[#141414]"
                       }`}
                     >
                       {count}
@@ -262,22 +262,22 @@ export default async function ProjectsPage({ params, searchParams }: Props) {
                           sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
                           className="object-contain p-3 sm:p-4 transition-transform duration-500 group-hover:scale-[1.03]"
                         />
-                        <span className="absolute top-3 start-3 rounded-full bg-[#111214]/85 text-[#F5F4F0] px-2.5 py-1 text-[11px] font-semibold tabular-nums font-display">
+                        <span className="absolute top-3 start-3 rounded-full bg-[#121212]/85 text-[#F5F4F0] px-2.5 py-1 text-[11px] font-semibold tabular-nums font-display">
                           {String(index + 1).padStart(2, "0")} · {localized.year}
                         </span>
                       </Link>
 
                       <div className="flex flex-col gap-3 p-6 flex-1">
                         <div>
-                          <h2 className="font-bold text-[#121316] text-xl font-display">
+                          <h2 className="font-bold text-[#141414] text-xl font-display">
                             <Link
                               href={`/${lang}/projects/${project.slug}`}
-                              className="hover:text-[#C2351C] transition-colors"
+                              className="hover:text-[#D9420A] transition-colors"
                             >
                               {localized.name}
                             </Link>
                           </h2>
-                          <p className="text-[#C2351C] text-xs font-semibold mt-0.5">
+                          <p className="text-[#D9420A] text-xs font-semibold mt-0.5">
                             {localized.tagline}
                           </p>
                         </div>
@@ -290,7 +290,7 @@ export default async function ProjectsPage({ params, searchParams }: Props) {
                           {localized.tags.map((tag) => (
                             <span
                               key={tag}
-                              className="rounded-full border border-[rgba(18,19,22,0.12)] bg-[#F8F7F4] px-2.5 py-0.5 text-[11px] font-medium text-[#54565B]"
+                              className="rounded-full border border-[rgba(18,19,22,0.12)] bg-[#F6F6F3] px-2.5 py-0.5 text-[11px] font-medium text-[#54565B]"
                             >
                               {tag}
                             </span>
@@ -300,7 +300,7 @@ export default async function ProjectsPage({ params, searchParams }: Props) {
                         <div className="flex flex-wrap items-center gap-3 pt-3 border-t border-[rgba(18,19,22,0.1)] mt-auto">
                           <Link
                             href={`/${lang}/projects/${project.slug}`}
-                            className="text-xs font-bold text-[#C2351C] hover:text-[#121316] transition-colors uppercase font-display"
+                            className="text-xs font-bold text-[#D9420A] hover:text-[#141414] transition-colors uppercase font-display"
                           >
                             {dict.projects.caseStudy}
                           </Link>
@@ -310,7 +310,7 @@ export default async function ProjectsPage({ params, searchParams }: Props) {
                               href={link.href}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="text-xs font-semibold text-[#121316] hover:text-[#C2351C] transition-colors inline-flex items-center"
+                              className="text-xs font-semibold text-[#141414] hover:text-[#D9420A] transition-colors inline-flex items-center"
                             >
                               {link.label}
                               <ExternalIcon isRtl={isRtl} />

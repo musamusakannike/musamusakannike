@@ -1,8 +1,7 @@
 import React from "react";
 import type { Locale, Dictionary } from "@/app/[lang]/dictionaries";
-import { CTACopyEmailButton, CTATimezoneCard } from "./CTAInteractions";
-import Magnetic from "./Magnetic";
-import Reveal from "./Reveal";
+import { CopyEmailButton, TimezoneCard } from "./CTAInteractions";
+import { SplitWords } from "./SplitWords";
 
 const EMAIL = "musamusakannike@gmail.com";
 
@@ -35,126 +34,75 @@ const socials = [
     ),
   },
 ];
-
 type CTAProps = {
   lang: Locale;
   dict: Dictionary["cta"];
+  home: Dictionary["home"];
 };
 
-export default function CTA({ dict }: CTAProps) {
+export default function CTA({ lang, dict, home }: CTAProps) {
+  const isRtl = lang === "ar";
   return (
     <section
       id="contact"
-      className="relative w-full bg-[#111214] text-[#F5F4F0] rounded-t-[2rem] lg:rounded-t-[3rem] overflow-hidden pt-20 pb-16 lg:pt-28 lg:pb-20 px-5 sm:px-8 lg:px-12"
+      className="relative w-full overflow-hidden rounded-t-[2rem] bg-[#121212] px-5 pb-20 pt-24 text-[#f6f6f3] sm:px-8 lg:rounded-t-[3rem] lg:px-12 lg:pb-28 lg:pt-36"
     >
-      {/* Subtle Pure-CSS Ambient Glow (Zero image payload) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-40 inset-x-0 mx-auto h-80 max-w-2xl rounded-full opacity-25"
-        style={{
-          background:
-            "radial-gradient(closest-side, rgba(255, 107, 74, 0.35), transparent)",
-        }}
+        data-parallax="0.25"
+        className="pointer-events-none absolute -top-48 start-1/2 h-[28rem] w-[28rem] -translate-x-1/2 rounded-full opacity-40 blur-3xl rtl:translate-x-1/2"
+        style={{ background: "radial-gradient(closest-side, #ff5a1f, transparent)" }}
       />
+      <div className="relative mx-auto max-w-7xl">
+        <p className="mono-label text-[#ff7a3d]" data-anim="">{dict.tag}</p>
+        <h2
+          data-anim="words"
+          className="font-display mt-6 text-[clamp(3.4rem,13vw,13rem)] font-semibold leading-[0.88] tracking-[-0.055em]"
+        >
+          <SplitWords text={home.cta.heading} />
+        </h2>
 
-      <div className="relative max-w-7xl mx-auto">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-end">
-          {/* Primary Headline + CTAs */}
-          <div className="lg:col-span-7 flex flex-col items-start gap-6">
-            <div className="inline-flex items-center gap-2.5 text-xs font-semibold uppercase tracking-[0.14em] text-[#FF6B4A] font-display">
-              <span
-                className="h-2 w-2 rounded-full bg-emerald-400 shrink-0"
-                aria-hidden="true"
-              />
-              <span>{dict.availableNow}</span>
-            </div>
-
-            <Reveal>
-              <h2 className="text-[clamp(2.25rem,5.2vw,4.5rem)] font-bold leading-[1.06] tracking-[-0.025em] text-[#F5F4F0] font-display">
-                {dict.heading}
-              </h2>
-            </Reveal>
-
-            <p className="text-[#A8AAB0] text-[clamp(0.975rem,1.2vw,1.125rem)] leading-[1.7] max-w-xl">
-              {dict.description}
-            </p>
-
-            <div className="flex flex-wrap items-center gap-3.5 pt-2">
-              <Magnetic>
-                <a
-                  href={`mailto:${EMAIL}`}
-                  className="inline-flex items-center justify-center gap-2.5 rounded-full bg-[#FF6B4A] hover:bg-white text-[#111214] font-bold uppercase text-xs sm:text-sm px-7 py-4 transition-colors duration-200 font-display"
-                >
-                  <svg
-                    className="w-4 h-4 shrink-0"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                    strokeWidth="2.2"
-                    aria-hidden="true"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
-                    />
-                  </svg>
-                  <span>{dict.sendEmail}</span>
-                </a>
-              </Magnetic>
-
-              <CTACopyEmailButton
-                email={EMAIL}
-                copyLabel={dict.copyEmail}
-                copiedLabel={dict.copiedEmail}
-              />
-            </div>
-          </div>
-
-          {/* Right Column: Live Timezone Overlap + Socials */}
-          <div className="lg:col-span-5 flex flex-col gap-5">
-            <CTATimezoneCard
-              timezoneTitle={dict.timezoneTitle}
-              lagosLabel={dict.lagosLabel}
-              riyadhLabel={dict.riyadhLabel}
-            />
-
-            <div className="flex flex-wrap items-center gap-2.5">
-              {socials.map((s) => (
-                <a
-                  key={s.label}
-                  href={s.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={s.label}
-                  className="h-11 w-11 rounded-full border border-white/15 bg-white/[0.04] text-[#F5F4F0] hover:border-[#FF6B4A] hover:text-[#FF6B4A] flex items-center justify-center transition-colors duration-200"
-                >
-                  {s.icon}
-                </a>
-              ))}
-
-              <a
-                href="/musa-musa-kannike-fullstack-cv.pdf"
-                download
-                className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.04] text-[#F5F4F0] hover:border-[#FF6B4A] hover:text-[#FF6B4A] px-5 h-11 text-xs font-semibold uppercase tracking-wider transition-colors duration-200 font-display ms-auto"
-              >
-                <svg
-                  className="w-4 h-4 shrink-0"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                  strokeWidth="2.2"
-                  aria-hidden="true"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"
-                  />
-                </svg>
-                <span>{dict.cv}</span>
+        <div className="mt-14 grid gap-12 lg:grid-cols-12">
+          <div className="lg:col-span-6" data-anim="">
+            <p className="max-w-lg text-lg leading-relaxed text-[#a3a39d] sm:text-xl">{dict.description}</p>
+            <div className="mt-9 flex flex-wrap items-center gap-4">
+              <a href={`mailto:${EMAIL}`} className="btn3d">
+                {dict.sendEmail}
+                <span aria-hidden="true" className={isRtl ? "-scale-x-100" : ""}>→</span>
               </a>
+              <CopyEmailButton email={EMAIL} label={dict.copyEmail} copiedLabel={dict.copiedEmail} />
             </div>
+            <ul className="m-0 mt-10 flex list-none flex-wrap gap-3 p-0">
+              {socials.map((s) => (
+                <li key={s.label}>
+                  <a
+                    href={s.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mono-label inline-flex items-center gap-2 rounded-full border border-white/15 px-4 py-2.5 text-[#f6f6f3] transition-colors hover:border-[var(--brand)] hover:text-[var(--brand)]"
+                  >
+                    {s.icon}
+                    {s.label}
+                  </a>
+                </li>
+              ))}
+              <li>
+                <a
+                  href="/musa-musa-kannike-fullstack-cv.pdf"
+                  download
+                  className="mono-label inline-flex items-center gap-2 rounded-full border border-white/15 px-4 py-2.5 text-[#f6f6f3] transition-colors hover:border-[var(--brand)] hover:text-[var(--brand)]"
+                >
+                  {dict.cv} ↓
+                </a>
+              </li>
+            </ul>
+          </div>
+          <div className="lg:col-span-5 lg:col-start-8" data-anim="" style={{ "--d": "150ms" } as React.CSSProperties}>
+            <TimezoneCard timezoneTitle={dict.timezoneTitle} lagosLabel={dict.lagosLabel} riyadhLabel={dict.riyadhLabel} />
+            <p className="mono-label mt-5 inline-flex items-center gap-2 text-[#f6f6f3]">
+              <span className="pulse-dot h-2 w-2 rounded-full bg-[var(--brand)]" />
+              {dict.availableNow}
+            </p>
           </div>
         </div>
       </div>

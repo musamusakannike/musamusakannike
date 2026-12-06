@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import {
-  Space_Grotesk,
-  Plus_Jakarta_Sans,
+  Bricolage_Grotesque,
+  Inter,
+  JetBrains_Mono,
   Cairo,
 } from "next/font/google";
 import { notFound } from "next/navigation";
@@ -14,16 +15,23 @@ import {
   type Locale,
 } from "./dictionaries";
 
-const spaceGrotesk = Space_Grotesk({
+const bricolage = Bricolage_Grotesque({
   subsets: ["latin"],
   variable: "--font-display",
   display: "swap",
   preload: false,
 });
 
-const plusJakartaSans = Plus_Jakarta_Sans({
+const inter = Inter({
   subsets: ["latin"],
   variable: "--font-sans",
+  display: "swap",
+  preload: false,
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ["latin"],
+  variable: "--font-mono",
   display: "swap",
   preload: false,
 });
@@ -105,7 +113,7 @@ export default async function RootLayout({ children, params }: LayoutProps) {
   const isRtl = lang === "ar";
   const fontClasses = isRtl
     ? cairo.variable
-    : `${spaceGrotesk.variable} ${plusJakartaSans.variable}`;
+    : `${bricolage.variable} ${inter.variable} ${jetbrainsMono.variable}`;
 
   const personJsonLd = {
     "@context": "https://schema.org",
@@ -161,8 +169,10 @@ export default async function RootLayout({ children, params }: LayoutProps) {
       lang={lang}
       dir={isRtl ? "rtl" : "ltr"}
       className={fontClasses}
+      suppressHydrationWarning
     >
-      <body id="top" className="min-h-screen flex flex-col bg-[#F8F7F4] text-[#121316]">
+      <body id="top" className="min-h-screen flex flex-col bg-[#F6F6F3] text-[#141414]">
+        <div aria-hidden="true" className="grain" />
         <script
           dangerouslySetInnerHTML={{
             __html: `try{var n=navigator,c=n.connection;if(sessionStorage.getItem('codiac_intro_seen')||matchMedia('(prefers-reduced-motion: reduce)').matches||matchMedia('(max-width: 1023px)').matches||!matchMedia('(hover: hover) and (pointer: fine)').matches||n.hardwareConcurrency<4||(n.deviceMemory&&n.deviceMemory<4)||(c&&c.saveData)){document.documentElement.classList.add('intro-skip')}}catch(e){document.documentElement.classList.add('intro-skip')}`, 

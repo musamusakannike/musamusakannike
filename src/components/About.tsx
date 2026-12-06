@@ -1,349 +1,120 @@
-"use client";
-
-import React, { useEffect, useMemo, useRef } from "react";
-import useCopyToClipboard from "@/lib/use-copy-to-clipboard";
+import React from "react";
+import Image from "next/image";
 import type { Locale, Dictionary } from "@/app/[lang]/dictionaries";
-import { useMotion } from "./MotionProvider";
-import Magnetic from "./Magnetic";
-import Reveal from "./Reveal";
+import { SplitWords, ScrubWords } from "./SplitWords";
+import { CopyEmailButton } from "./CTAInteractions";
+
+const EMAIL = "musamusakannike@gmail.com";
 
 type AboutProps = {
   lang: Locale;
   dict: Dictionary["about"];
-  copyLabel?: string;
-  copiedLabel?: string;
+  home: Dictionary["home"];
+  copyLabel: string;
+  copiedLabel: string;
 };
 
-export default function About({
-  lang,
-  dict,
-  copyLabel = "Copy",
-  copiedLabel = "Copied",
-}: AboutProps) {
+export default function About({ lang, dict, home, copyLabel, copiedLabel }: AboutProps) {
   const isRtl = lang === "ar";
-  const { capabilities } = useMotion();
-  const manifestoRef = useRef<HTMLDivElement>(null);
-  const skillsRef = useRef<HTMLDivElement>(null);
-  const { copied, copy } = useCopyToClipboard("musamusakannike@gmail.com");
-
-  const eyebrowLabel = dict.tag.replace(/^\/\/\s*/, "");
-
-  // Split into whitespace-preserving word tokens ONLY (safe for Arabic cursive joining)
-  const manifestoHeadingTokens = useMemo(
-    () => dict.heading.split(/(\s+)/),
-    [dict.heading]
-  );
-  const manifestoBioTokens = useMemo(
-    () => dict.bio1.split(/(\s+)/),
-    [dict.bio1]
-  );
-
-  // Scroll-scrubbed manifesto word illumination on desktop "full" tier
-  useEffect(() => {
-    if (!capabilities.enableScrub || capabilities.tier !== "full") return;
-    const container = manifestoRef.current;
-    if (!container) return;
-
-    const words = container.querySelectorAll<HTMLElement>("[data-scrub-word]");
-    if (!words.length) return;
-
-    let ctx: { revert: () => void } | null = null;
-    let cancelled = false;
-
-    const timer = window.setTimeout(async () => {
-      try {
-        const [gsapMod, stMod] = await Promise.all([
-          import("gsap"),
-          import("gsap/ScrollTrigger"),
-        ]);
-        if (cancelled) return;
-        const gsap = gsapMod.gsap || gsapMod.default;
-        const ScrollTrigger = stMod.ScrollTrigger || stMod.default;
-        gsap.registerPlugin(ScrollTrigger);
-
-        ctx = gsap.context(() => {
-          gsap.fromTo(
-            words,
-            { opacity: 0.28 },
-            {
-              opacity: 1,
-              stagger: 0.03,
-              ease: "none",
-              scrollTrigger: {
-                trigger: container,
-                start: "top 82%",
-                end: "bottom 52%",
-                scrub: 0.4,
-              },
-            }
-          );
-        }, manifestoRef);
-      } catch {
-        // leave fully visible
-      }
-    }, 160);
-
-    return () => {
-      cancelled = true;
-      window.clearTimeout(timer);
-      ctx?.revert();
-    };
-  }, [capabilities.enableScrub, capabilities.tier, dict.heading, dict.bio1]);
-
-  // Skill bar compositor-only scaleX trigger without synchronous layout reads
-  useEffect(() => {
-    const el = skillsRef.current;
-    if (!el || capabilities.prefersReducedMotion) return;
-
-    const bars = Array.from(el.querySelectorAll<HTMLElement>("[data-skill-bar]"));
-    if (!bars.length) return;
-
-    let initialized = false;
-    let raf1 = 0;
-    let raf2 = 0;
-
-    const restoreBars = () => {
-      for (const bar of bars) {
-        bar.style.transition = "";
-        bar.style.transform = `scaleX(${bar.dataset.targetScale || "1"})`;
-      }
-    };
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (!initialized) {
-            initialized = true;
-            if (!entry.isIntersecting && entry.boundingClientRect.top > window.innerHeight) {
-              for (const bar of bars) {
-                bar.style.transition = "none";
-                bar.style.transform = "scaleX(0)";
-              }
-            } else {
-              observer.unobserve(el);
-            }
-            return;
-          }
-
-          if (entry.isIntersecting) {
-            raf1 = window.requestAnimationFrame(() => {
-              raf2 = window.requestAnimationFrame(restoreBars);
-            });
-            observer.unobserve(el);
-          }
-        }
-      },
-      { threshold: 0.12 }
-    );
-
-    observer.observe(el);
-    return () => {
-      observer.disconnect();
-      if (raf1) window.cancelAnimationFrame(raf1);
-      if (raf2) window.cancelAnimationFrame(raf2);
-      restoreBars();
-    };
-  }, [capabilities.prefersReducedMotion]);
+  const badge = isRtl ? "فل ستاك • ويب • جوال • " : "FULLSTACK • WEB • MOBILE • ";
+  const links = [
+    { label: dict.contacts.github, href: "https://github.com/musamusakannike" },
+    { label: dict.contacts.linkedin, href: "https://www.linkedin.com/in/musa-musa-kannike-02604b418/" },
+    { label: dict.contacts.email, href: `mailto:${EMAIL}` },
+  ];
 
   return (
-    <section
-      id="about"
-      className="w-full bg-[#FFFFFF] py-20 lg:py-28 px-5 sm:px-8 lg:px-12 border-b border-[rgba(18,19,22,0.12)]"
-    >
-      <div className="max-w-7xl mx-auto">
-        {/* Section Header */}
-        <div className="flex items-center justify-between border-b border-[rgba(18,19,22,0.12)] pb-4 mb-12 lg:mb-16">
-          <span className="text-xs font-semibold uppercase tracking-[0.14em] text-[#54565B] font-display">
-            01 / {eyebrowLabel}
-          </span>
-          <span className="text-xs font-medium text-[#686B72] hidden sm:inline">
-            {isRtl ? "نبذة وخبرة" : "Profile & Craft"}
-          </span>
-        </div>
-
-        {/* Scroll-Scrubbed Manifesto Statement (tokenized on desktop full tier only) */}
-        <div
-          ref={manifestoRef}
-          data-cv-light="manifesto"
-          className="mb-16 lg:mb-20 max-w-5xl"
-        >
-          <h2 className="text-[clamp(1.85rem,3.8vw,3.35rem)] font-bold leading-[1.15] tracking-[-0.02em] text-[#121316] font-display whitespace-pre-line mb-6">
-            {capabilities.enableScrub && capabilities.tier === "full"
-              ? manifestoHeadingTokens.map((token, idx) =>
-                  /\s+/.test(token) ? (
-                    <React.Fragment key={idx}>{token}</React.Fragment>
-                  ) : (
-                    <span key={idx} data-scrub-word className="inline">
-                      {token}
-                    </span>
-                  )
-                )
-              : dict.heading}
-          </h2>
-          <p className="text-[clamp(1.1rem,1.8vw,1.5rem)] leading-[1.6] font-medium text-[#121316]/90">
-            {capabilities.enableScrub && capabilities.tier === "full"
-              ? manifestoBioTokens.map((token, idx) =>
-                  /\s+/.test(token) ? (
-                    <React.Fragment key={idx}>{token}</React.Fragment>
-                  ) : (
-                    <span key={idx} data-scrub-word className="inline">
-                      {token}
-                    </span>
-                  )
-                )
-              : dict.bio1}
-          </p>
-        </div>
-
-        {/* Details Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
-          {/* Start Column: Bio 2 + ScaleX Skill Bars + CV Download */}
-          <div data-cv-light="skills" className="lg:col-span-6 flex flex-col">
-            <Reveal>
-              <p className="text-[#54565B] text-[clamp(0.975rem,1.1vw,1.0625rem)] leading-[1.75] mb-10">
-                {dict.bio2}
-              </p>
-            </Reveal>
-
-            <div ref={skillsRef} className="flex flex-col gap-5">
-              {dict.skills.map((skill, idx) => (
-                <div key={skill.label} className="flex flex-col gap-2">
-                  <div className="flex items-center justify-between text-sm">
-                    <span className="font-semibold text-[#121316]">
-                      {skill.label}
-                    </span>
-                    <span className="font-semibold text-[#C2351C] tabular-nums">
-                      {skill.percent}%
-                    </span>
-                  </div>
-                  <div className="w-full h-1.5 rounded-full bg-[#EFECE6] overflow-hidden">
-                    <div
-                      data-skill-bar
-                      data-target-scale={String(skill.percent / 100)}
-                      className="h-full w-full rounded-full bg-[#D94126] origin-left rtl:origin-right transition-transform duration-700"
-                      style={{
-                        transform: `scaleX(${skill.percent / 100})`,
-                        transitionTimingFunction:
-                          "cubic-bezier(0.22, 1, 0.36, 1)",
-                        transitionDelay: `${idx * 55}ms`,
-                      }}
-                    />
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            <div className="mt-10">
-              <Magnetic>
-                <a
-                  href="/musa-musa-kannike-fullstack-cv.pdf"
-                  download
-                  className="inline-flex items-center gap-2.5 rounded-full bg-[#111214] hover:bg-[#D94126] text-[#F5F4F0] font-semibold uppercase text-xs sm:text-sm px-7 py-3.5 transition-colors duration-200 font-display"
-                >
-                  <svg
-                    className="w-4 h-4 shrink-0"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                    strokeWidth="2.2"
-                    aria-hidden="true"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"
-                    />
-                  </svg>
-                  <span>{dict.downloadCv}</span>
-                </a>
-              </Magnetic>
+    <section id="about" className="relative px-5 py-24 sm:px-8 lg:px-12 lg:py-40">
+      <div className="mx-auto grid max-w-7xl items-start gap-14 lg:grid-cols-12 lg:gap-10">
+        {/* Portrait */}
+        <div className="relative lg:col-span-5">
+          <div data-anim="mask" className="relative aspect-[4/5] w-full overflow-hidden rounded-[28px] bg-[var(--tile)]">
+            <div data-parallax="-0.08" className="absolute -inset-y-[9%] inset-x-0">
+              <Image
+                src="/profile.jpg"
+                alt={isRtl ? "صورة موسى موسى كانيكي" : "Portrait of Musa Musa Kannike"}
+                fill
+                sizes="(min-width: 1024px) 40vw, 92vw"
+                className="object-cover"
+              />
             </div>
           </div>
+          {/* Spinning badge */}
+          <div
+            data-anim="pop"
+            data-parallax="0.12"
+            aria-hidden="true"
+            className="absolute -bottom-8 end-2 sm:-end-6 sm:-bottom-10"
+            style={{ "--d": "500ms" } as React.CSSProperties}
+          >
+            <div className="relative grid h-32 w-32 place-items-center rounded-full bg-[var(--brand)] text-white shadow-[0_18px_30px_-14px_rgba(255,90,31,0.7)] sm:h-40 sm:w-40">
+              <svg viewBox="0 0 120 120" className="spin-slow absolute inset-0 h-full w-full">
+                <defs>
+                  <path id="badge-circle" d="M60,60 m-44,0 a44,44 0 1,1 88,0 a44,44 0 1,1 -88,0" />
+                </defs>
+                <text className="mono-label fill-white" style={{ fontSize: 10.5, letterSpacing: "0.22em" }}>
+                  <textPath href="#badge-circle">{badge.repeat(2)}</textPath>
+                </text>
+              </svg>
+              <span className="font-display text-3xl font-semibold sm:text-4xl">4+</span>
+            </div>
+          </div>
+        </div>
 
-          {/* End Column: Numbered Metric Cards + Quick Contact */}
-          <div className="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {dict.statCards.map((item, i) => (
-              <Reveal
-                key={item.label}
-                delay={i * 70}
-                className="flex flex-col justify-between gap-6 rounded-2xl bg-[#F8F7F4] border border-[rgba(18,19,22,0.1)] p-6 hover:border-[rgba(18,19,22,0.24)] transition-colors duration-300"
+        {/* Copy */}
+        <div className="lg:col-span-7 lg:ps-10">
+          <p className="mono-label text-[var(--brand-deep)]" data-anim="">{home.intro.tag}</p>
+          <h2
+            data-anim="words"
+            className="font-display mt-5 text-[clamp(2.8rem,8.4vw,7.5rem)] font-semibold leading-[0.95] tracking-[-0.045em]"
+          >
+            <SplitWords text={home.intro.hi} />
+          </h2>
+          <p data-anim="" className="mt-4 text-[var(--ink-muted)] text-lg" style={{ "--d": "150ms" } as React.CSSProperties}>
+            {home.intro.formal}
+          </p>
+
+          <p
+            data-scrub=""
+            className="font-display mt-10 text-[clamp(1.55rem,2.9vw,2.75rem)] font-medium leading-[1.18] tracking-[-0.02em]"
+          >
+            <ScrubWords text={home.intro.text} />
+          </p>
+
+          <dl className="mt-12 grid grid-cols-2 gap-3 sm:grid-cols-4">
+            {dict.statCards.map((s, i) => (
+              <div
+                key={s.label}
+                data-anim=""
+                style={{ "--d": `${i * 90}ms` } as React.CSSProperties}
+                className="rounded-2xl border border-[var(--line)] bg-white p-5"
               >
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold text-[#686B72] tabular-nums font-display">
-                    0{i + 1}
-                  </span>
-                  <span
-                    className="h-2 w-2 rounded-full bg-[#D94126]/70"
-                    aria-hidden="true"
-                  />
-                </div>
-                <div>
-                  <span className="block text-[2.5rem] font-bold leading-none text-[#121316] tabular-nums font-display mb-2">
-                    {item.value}
-                  </span>
-                  <span className="text-xs font-medium text-[#54565B] leading-snug block">
-                    {item.label}
-                  </span>
-                </div>
-              </Reveal>
+                <dt className="sr-only">{s.label}</dt>
+                <dd className="m-0">
+                  <span data-count="" className="font-display text-4xl font-semibold tracking-tight">{s.value}</span>
+                  <span className="mono-label mt-2 block text-[0.62rem] leading-snug text-[var(--ink-muted)]">{s.label}</span>
+                </dd>
+              </div>
             ))}
+          </dl>
 
-            {/* Quick Contact Card */}
-            <Reveal
-              delay={220}
-              className="sm:col-span-2 rounded-2xl bg-[#111214] text-[#F5F4F0] p-6 border border-white/10"
-            >
-              <div className="flex items-center justify-between mb-4">
-                <span className="text-[#FF6B4A] font-semibold text-xs uppercase tracking-widest font-display">
-                  {dict.quickContact}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => void copy()}
-                  className="rounded-full border border-white/15 bg-white/5 hover:bg-white/10 px-3 py-1 text-[11px] font-semibold text-[#F5F4F0] transition-colors"
-                >
-                  <span aria-live="polite">{copied ? copiedLabel : copyLabel}</span>
-                </button>
-              </div>
-              <div className="flex flex-col gap-2.5">
-                {[
-                  {
-                    label: dict.contacts.email,
-                    value: "musamusakannike@gmail.com",
-                    href: "mailto:musamusakannike@gmail.com",
-                  },
-                  {
-                    label: dict.contacts.github,
-                    value: "github.com/musamusakannike",
-                    href: "https://github.com/musamusakannike",
-                  },
-                  {
-                    label: dict.contacts.linkedin,
-                    value: "linkedin.com/in/musa-musa-kannike-02604b418",
-                    href: "https://www.linkedin.com/in/musa-musa-kannike-02604b418/",
-                  },
-                ].map((item) => (
-                  <a
-                    key={item.label}
-                    href={item.href}
-                    target={item.href.startsWith("mailto:") ? undefined : "_blank"}
-                    rel={
-                      item.href.startsWith("mailto:")
-                        ? undefined
-                        : "noopener noreferrer"
-                    }
-                    className="flex items-center justify-between gap-3 py-1 text-sm text-[#A8AAB0] hover:text-[#F5F4F0] transition-colors border-b border-white/5 last:border-none"
-                  >
-                    <span className="text-[#FF6B4A] font-semibold shrink-0">
-                      {item.label}
-                    </span>
-                    <span className="truncate font-mono text-xs" dir="ltr">
-                      {item.value}
-                    </span>
-                  </a>
-                ))}
-              </div>
-            </Reveal>
+          <div data-anim="" className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-4">
+            <a href="/musa-musa-kannike-fullstack-cv.pdf" download className="btn3d btn3d-dark">
+              {dict.downloadCv}
+              <span aria-hidden="true">↓</span>
+            </a>
+            <CopyEmailButton email={EMAIL} label={copyLabel} copiedLabel={copiedLabel} variant="link" />
+            {links.map((l) => (
+              <a
+                key={l.label}
+                href={l.href}
+                target={l.href.startsWith("mailto:") ? undefined : "_blank"}
+                rel="noopener noreferrer"
+                className="link-u mono-label text-[var(--ink)]"
+              >
+                {l.label} ↗
+              </a>
+            ))}
           </div>
         </div>
       </div>

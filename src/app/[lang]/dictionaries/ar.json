@@ -47,9 +47,18 @@
     "viewWork": "استعرض أعمالي",
     "hireMe": "وظّفني",
     "stats": [
-      { "value": "+4", "label": "سنوات خبرة" },
-      { "value": "+10", "label": "منتجات تم إطلاقها" },
-      { "value": "+5", "label": "شركات وفرق عمل" }
+      {
+        "value": "+4",
+        "label": "سنوات خبرة"
+      },
+      {
+        "value": "+10",
+        "label": "منتجات تم إطلاقها"
+      },
+      {
+        "value": "+5",
+        "label": "شركات وفرق عمل"
+      }
     ],
     "availableForHire": "متاح للعمل والمشاريع",
     "productEngineer": "مطور فل ستاك"
@@ -85,19 +94,49 @@
     "bio1": "أنا موسى موسى كانيكي (كودياك)، مطور فل ستاك بخبرة تتجاوز 4 سنوات في تحويل الأفكار المعقدة إلى منتجات قابلة للتوسع تتمحور حول المستخدم.",
     "bio2": "أعمل مع المؤسسين والفرق من تحديد نطاق النموذج الأولي حتى الإنتاج، وأبني تطبيقات متعددة المنصات ومدفوعات موثوقة ومزايا متكاملة تحل مشكلات حقيقية للعملاء.",
     "skills": [
-      { "label": "TypeScript / JavaScript", "percent": 95 },
-      { "label": "React.js / Next.js", "percent": 92 },
-      { "label": "React Native (Expo)", "percent": 88 },
-      { "label": "Node.js / Express / NestJS", "percent": 88 },
-      { "label": "قواعد البيانات (PostgreSQL / MongoDB / Prisma)", "percent": 85 },
-      { "label": "التخزين المؤقت وAPI Routes (Redis / Next.js)", "percent": 82 }
+      {
+        "label": "TypeScript / JavaScript",
+        "percent": 95
+      },
+      {
+        "label": "React.js / Next.js",
+        "percent": 92
+      },
+      {
+        "label": "React Native (Expo)",
+        "percent": 88
+      },
+      {
+        "label": "Node.js / Express / NestJS",
+        "percent": 88
+      },
+      {
+        "label": "قواعد البيانات (PostgreSQL / MongoDB / Prisma)",
+        "percent": 85
+      },
+      {
+        "label": "التخزين المؤقت وAPI Routes (Redis / Next.js)",
+        "percent": 82
+      }
     ],
     "downloadCv": "تحميل السيرة الذاتية",
     "statCards": [
-      { "value": "+4", "label": "سنوات من الخبرة" },
-      { "value": "+10", "label": "منتجات تم إطلاقها" },
-      { "value": "+5", "label": "شركات وفرق عمل" },
-      { "value": "3", "label": "منصات (ويب، جوال، سحابة)" }
+      {
+        "value": "+4",
+        "label": "سنوات من الخبرة"
+      },
+      {
+        "value": "+10",
+        "label": "منتجات تم إطلاقها"
+      },
+      {
+        "value": "+5",
+        "label": "شركات وفرق عمل"
+      },
+      {
+        "value": "3",
+        "label": "منصات (ويب، جوال، سحابة)"
+      }
     ],
     "quickContact": "تواصل سريع",
     "contacts": {
@@ -113,17 +152,37 @@
       {
         "title": "تطوير تطبيقات الويب والجوال المتكاملة",
         "description": "استراتيجية منتج وواجهات سهلة وتسليم جاهز للإنتاج — بملكية كاملة للعمل وأنظمة تصميم ميسّرة وتجربة استخدام مدروسة.",
-        "tags": ["تطوير فل ستاك", "معمارية تجربة المستخدم", "أنظمة التصميم", "Next.js", "TypeScript"]
+        "tags": [
+          "تطوير فل ستاك",
+          "معمارية تجربة المستخدم",
+          "أنظمة التصميم",
+          "Next.js",
+          "TypeScript"
+        ]
       },
       {
         "title": "تطبيقات الجوال والويب المتعددة المنصات",
         "description": "تطبيقات مصقولة لأنظمة iOS وAndroid والويب باستخدام React Native وExpo وNext.js — بحركات سلسة وعمل دون اتصال ودفع بلا تعقيد.",
-        "tags": ["React Native", "Expo", "Next.js", "تجربة الجوال UX", "Tailwind CSS"]
+        "tags": [
+          "React Native",
+          "Expo",
+          "Next.js",
+          "تجربة الجوال UX",
+          "Tailwind CSS"
+        ]
       },
       {
         "title": "أنظمة برمجية وبنية تحتية للواجهات قابلة للتوسع",
         "description": "واجهات API موثوقة وبيانات معاملات وتخزين مؤقت وبنية دفع باستخدام Node.js وPostgreSQL وMongoDB وPrisma وRedis.",
-        "tags": ["Node.js", "Next.js API Routes", "PostgreSQL", "Prisma", "Redis", "MongoDB", "بوابات الدفع"]
+        "tags": [
+          "Node.js",
+          "Next.js API Routes",
+          "PostgreSQL",
+          "Prisma",
+          "Redis",
+          "MongoDB",
+          "بوابات الدفع"
+        ]
       }
     ]
   },
@@ -138,7 +197,13 @@
         "type": "Contract",
         "typeLabel": "عقد",
         "description": "قدت بناء بوابتين من الصفر لاستقبال طلبات الصيانة والتدريب عبر الإنترنت، مع إدارة المناهج ودفع الرسوم.",
-        "tags": ["Next.js", "TypeScript", "Node.js", "MongoDB", "معمارية الفل ستاك"]
+        "tags": [
+          "Next.js",
+          "TypeScript",
+          "Node.js",
+          "MongoDB",
+          "معمارية الفل ستاك"
+        ]
       },
       {
         "role": "مطور واجهات أمامية وتفاعلية",
@@ -147,7 +212,13 @@
         "type": "Current",
         "typeLabel": "حالي",
         "description": "بنيت مواقع وأدوات داخلية عالية الأداء لوكالة برمجيات وذكاء اصطناعي دولية باستخدام Next.js وThree.js وGSAP مع نتائج قوية في Core Web Vitals.",
-        "tags": ["Next.js", "Three.js", "GSAP", "TypeScript", "تجربة تفاعلية"]
+        "tags": [
+          "Next.js",
+          "Three.js",
+          "GSAP",
+          "TypeScript",
+          "تجربة تفاعلية"
+        ]
       },
       {
         "role": "مطور فل ستاك للويب وتطبيقات الجوال",
@@ -156,7 +227,14 @@
         "type": "Hybrid",
         "typeLabel": "هجين",
         "description": "أطلقت مزايا عبر React Native وNext.js ومسارات دفع متعددة البوابات وخدمات آلية للتسليم الرقمي الفوري.",
-        "tags": ["React Native", "Next.js", "Node.js", "Paystack", "Flutterwave", "تجربة الدفع"]
+        "tags": [
+          "React Native",
+          "Next.js",
+          "Node.js",
+          "Paystack",
+          "Flutterwave",
+          "تجربة الدفع"
+        ]
       },
       {
         "role": "مطور تطبيقات الجوال",
@@ -165,7 +243,13 @@
         "type": "Remote",
         "typeLabel": "عن بعد",
         "description": "طورت مسارات Expo لاستكشاف الطعام والدفع والتتبع الحي للتوصيل، مع تحسين الأداء للشبكات ضعيفة السعة.",
-        "tags": ["React Native", "Expo", "تجربة الجوال UX", "تتبع الطلبات", "عن بعد"]
+        "tags": [
+          "React Native",
+          "Expo",
+          "تجربة الجوال UX",
+          "تتبع الطلبات",
+          "عن بعد"
+        ]
       }
     ]
   },
@@ -262,11 +346,25 @@
       ],
       "role": "مطور تطبيقات الجوال",
       "year": "2023",
-      "tags": ["React Native", "Expo", "تجربة الجوال UX", "تطوير الجوال"],
+      "tags": [
+        "React Native",
+        "Expo",
+        "تجربة الجوال UX",
+        "تطوير الجوال"
+      ],
       "links": [
-        { "label": "الموقع الإلكتروني", "href": "https://www.terrachow.com/" },
-        { "label": "Play Store", "href": "https://play.google.com/store/apps/details?id=com.terrachow.terrachow" },
-        { "label": "App Store", "href": "https://apps.apple.com/us/app/terrachow/id1587526296" }
+        {
+          "label": "الموقع الإلكتروني",
+          "href": "https://www.terrachow.com/"
+        },
+        {
+          "label": "Play Store",
+          "href": "https://play.google.com/store/apps/details?id=com.terrachow.terrachow"
+        },
+        {
+          "label": "App Store",
+          "href": "https://apps.apple.com/us/app/terrachow/id1587526296"
+        }
       ]
     },
     "360gadgets-africa": {
@@ -280,11 +378,27 @@
       ],
       "role": "مطور فل ستاك وتطبيقات جوال رئيسي",
       "year": "2023",
-      "tags": ["React Native", "Next.js", "Node.js", "MongoDB", "Paystack", "فل ستاك"],
+      "tags": [
+        "React Native",
+        "Next.js",
+        "Node.js",
+        "MongoDB",
+        "Paystack",
+        "فل ستاك"
+      ],
       "links": [
-        { "label": "الموقع الإلكتروني", "href": "https://360gadgetsafrica.com/" },
-        { "label": "Play Store", "href": "https://play.google.com/store/apps/details?id=com.gadgetsafrica.gadgetsafrica" },
-        { "label": "App Store", "href": "https://apps.apple.com/us/app/360gadgetsafrica/id6736353137" }
+        {
+          "label": "الموقع الإلكتروني",
+          "href": "https://360gadgetsafrica.com/"
+        },
+        {
+          "label": "Play Store",
+          "href": "https://play.google.com/store/apps/details?id=com.gadgetsafrica.gadgetsafrica"
+        },
+        {
+          "label": "App Store",
+          "href": "https://apps.apple.com/us/app/360gadgetsafrica/id6736353137"
+        }
       ]
     },
     "a1-information-technology": {
@@ -298,10 +412,22 @@
       ],
       "role": "مطور فل ستاك رئيسي",
       "year": "2024",
-      "tags": ["Next.js", "TypeScript", "Node.js", "MongoDB", "معمارية الفل ستاك"],
+      "tags": [
+        "Next.js",
+        "TypeScript",
+        "Node.js",
+        "MongoDB",
+        "معمارية الفل ستاك"
+      ],
       "links": [
-        { "label": "الموقع الرئيسي", "href": "https://www.a1info.tech/" },
-        { "label": "الأكاديمية", "href": "https://academy.a1info.tech/" }
+        {
+          "label": "الموقع الرئيسي",
+          "href": "https://www.a1info.tech/"
+        },
+        {
+          "label": "الأكاديمية",
+          "href": "https://academy.a1info.tech/"
+        }
       ]
     },
     "glamconnect": {
@@ -315,11 +441,26 @@
       ],
       "role": "مطور الأنظمة الخلفية والخوادم",
       "year": "2024",
-      "tags": ["Node.js", "Express", "MongoDB", "REST API", "تصميم الأنظمة"],
+      "tags": [
+        "Node.js",
+        "Express",
+        "MongoDB",
+        "REST API",
+        "تصميم الأنظمة"
+      ],
       "links": [
-        { "label": "تطبيق الويب", "href": "https://glam-sync-mvp.vercel.app/" },
-        { "label": "Play Store", "href": "https://play.google.com/store/apps/details?id=sa.aba.glam_connect" },
-        { "label": "App Store", "href": "https://apps.apple.com/us/app/glamconnect/id6755059933" }
+        {
+          "label": "تطبيق الويب",
+          "href": "https://glam-sync-mvp.vercel.app/"
+        },
+        {
+          "label": "Play Store",
+          "href": "https://play.google.com/store/apps/details?id=sa.aba.glam_connect"
+        },
+        {
+          "label": "App Store",
+          "href": "https://apps.apple.com/us/app/glamconnect/id6755059933"
+        }
       ]
     },
     "cloudstech": {
@@ -333,9 +474,18 @@
       ],
       "role": "مطور واجهات أمامية وتفاعلية",
       "year": "2024",
-      "tags": ["Next.js", "Three.js", "GSAP", "TypeScript", "تجربة وتفاعل UX"],
+      "tags": [
+        "Next.js",
+        "Three.js",
+        "GSAP",
+        "TypeScript",
+        "تجربة وتفاعل UX"
+      ],
       "links": [
-        { "label": "الموقع الإلكتروني", "href": "https://www.cloudstech.org/" }
+        {
+          "label": "الموقع الإلكتروني",
+          "href": "https://www.cloudstech.org/"
+        }
       ]
     },
     "sabilearn": {
@@ -349,11 +499,27 @@
       ],
       "role": "مطور فل ستاك وتطبيقات جوال رئيسي",
       "year": "2025",
-      "tags": ["Next.js", "React Native", "تكامل الذكاء الاصطناعي", "TypeScript", "تكنولوجيا التعليم", "Tailwind CSS"],
+      "tags": [
+        "Next.js",
+        "React Native",
+        "تكامل الذكاء الاصطناعي",
+        "TypeScript",
+        "تكنولوجيا التعليم",
+        "Tailwind CSS"
+      ],
       "links": [
-        { "label": "الموقع الإلكتروني", "href": "https://www.sabilearn.online" },
-        { "label": "Play Store", "href": "https://play.google.com/store/apps/details?id=com.codiac.sabilearn" },
-        { "label": "App Store", "href": "https://apps.apple.com/us/app/sabilearn/id6800027018" }
+        {
+          "label": "الموقع الإلكتروني",
+          "href": "https://www.sabilearn.online"
+        },
+        {
+          "label": "Play Store",
+          "href": "https://play.google.com/store/apps/details?id=com.codiac.sabilearn"
+        },
+        {
+          "label": "App Store",
+          "href": "https://apps.apple.com/us/app/sabilearn/id6800027018"
+        }
       ]
     },
     "quranic": {
@@ -367,12 +533,92 @@
       ],
       "role": "مطور فل ستاك وتطبيقات جوال رئيسي",
       "year": "2026",
-      "tags": ["React Native", "Expo", "Next.js", "TypeScript", "Tailwind CSS", "تطوير تطبيقات الجوال"],
+      "tags": [
+        "React Native",
+        "Expo",
+        "Next.js",
+        "TypeScript",
+        "Tailwind CSS",
+        "تطوير تطبيقات الجوال"
+      ],
       "links": [
-        { "label": "الموقع الإلكتروني", "href": "https://quranic.expo.app" },
-        { "label": "Play Store", "href": "https://play.google.com/store/apps/details?id=com.codiac.quranic" },
-        { "label": "App Store", "href": "https://apps.apple.com/ng/app/quranic-read-listen/id6760474571" }
+        {
+          "label": "الموقع الإلكتروني",
+          "href": "https://quranic.expo.app"
+        },
+        {
+          "label": "Play Store",
+          "href": "https://play.google.com/store/apps/details?id=com.codiac.quranic"
+        },
+        {
+          "label": "App Store",
+          "href": "https://apps.apple.com/ng/app/quranic-read-listen/id6760474571"
+        }
       ]
+    }
+  },
+  "home": {
+    "subline": "في Cloudstech، وما زلت أكتب الكود بنفسي.",
+    "thatsMe": "هذا أنا. وهكذا أعمل.",
+    "scroll": "مرّر",
+    "intro": {
+      "tag": "// مرحباً",
+      "hi": "مرحباً، أنا موسى!",
+      "formal": "موسى موسى كانيكي، إن أردنا الرسمية",
+      "text": "أصمّم وأبني منتجات ويب وجوال سريعة وقابلة للتوسع باستخدام React وNext.js وNode.js، للفرق التي تهتم بسهولة الاستخدام والتصميم بالقدر نفسه."
+    },
+    "process": {
+      "tag": "// المنهج",
+      "heading": "قبعات كثيرة، مهمة واحدة: منتجات تعمل.",
+      "steps": [
+        {
+          "title": "أستمع",
+          "text": "أبدأ بالمستخدمين والمؤسسين والقيود، لا بالكود ولا بالإطار."
+        },
+        {
+          "title": "أفكّر",
+          "text": "أرسم النطاق ونموذج البيانات والمعمارية أولاً ليبقى البناء بسيطاً."
+        },
+        {
+          "title": "أصمّم وأبرمج",
+          "text": "أشكّل الواجهات والـ API معاً، من الشاشة الأولى حتى آخر استعلام."
+        },
+        {
+          "title": "أُطلق",
+          "text": "إصدارات إنتاجية على الويب وApp Store وGoogle Play مع مدفوعات موثوقة."
+        },
+        {
+          "title": "أقيس",
+          "text": "الأداء والأخطاء والتحويل تخبرني بما أُبقيه أو أصلحه أو أحذفه."
+        }
+      ]
+    },
+    "services": {
+      "tag": "// الخدمات",
+      "heading": "بماذا يمكنني مساعدتك؟"
+    },
+    "work": {
+      "tag": "// أعمال مختارة",
+      "heading": "أعمال مختارة.",
+      "all": "كل المشاريع",
+      "open": "عرض المشروع",
+      "logos": "أُطلقت مع"
+    },
+    "playground": {
+      "tag": "// ركن اللعب",
+      "heading": "كل شيء في مكانه. تقريباً.",
+      "hint": "اسحب أي شيء لتصنع فوضى.",
+      "tidy": "رتّب",
+      "mess": "بعثر"
+    },
+    "cta": {
+      "heading": "هيا نبدأ!"
+    },
+    "footer": {
+      "made": "صُمّم وبُرمج بحب، بتوقيت لاغوس والرياض.",
+      "menu": "القائمة",
+      "socials": "التواصل",
+      "pages": "الموقع"
     }
   }
 }

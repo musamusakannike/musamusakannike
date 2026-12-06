@@ -4,17 +4,8 @@ import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import type { Locale, Dictionary } from "@/app/[lang]/dictionaries";
-import {
-  PORTFOLIO_TRACKS,
-  TRACK_LIST,
-  TRACK_DEFINITIONS,
-  type PortfolioTrack,
-} from "@/data/tracks";
+import { PORTFOLIO_TRACKS, TRACK_LIST, type PortfolioTrack } from "@/data/tracks";
 import { useMotion } from "./MotionProvider";
-import Magnetic from "./Magnetic";
-import useCopyToClipboard from "@/lib/use-copy-to-clipboard";
-
-const EMAIL = "musamusakannike@gmail.com";
 
 type NavbarProps = {
   lang: Locale;
@@ -22,580 +13,293 @@ type NavbarProps = {
   currentTrack?: PortfolioTrack;
 };
 
-export default function Navbar({
-  lang,
-  dict,
-  currentTrack = "all",
-}: NavbarProps) {
+const SECTION_IDS = ["about", "stack", "projects", "experience", "testimonials"];
+
+export default function Navbar({ lang, dict, currentTrack = "all" }: NavbarProps) {
   const isRtl = lang === "ar";
   const pathname = usePathname();
   const router = useRouter();
   const { scrollTo, capabilities } = useMotion();
-  const { copied, copy } = useCopyToClipboard(EMAIL);
 
-  const [mobileOpen, setMobileOpen] = useState(false);
-  const [trackOpen, setTrackOpen] = useState(false);
-  const [navHidden, setNavHidden] = useState(false);
+  const [open, setOpen] = useState(false);
+  const [hidden, setHidden] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const [activeSection, setActiveSection] = useState<string>("");
+  const [active, setActive] = useState("");
+  const lastY = useRef(0);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
 
-  const trackDropdownRef = useRef<HTMLDivElement>(null);
-  const trackTriggerRef = useRef<HTMLButtonElement>(null);
-  const mobileTriggerRef = useRef<HTMLButtonElement>(null);
-  const mobileDrawerRef = useRef<HTMLDivElement>(null);
-  const lastYRef = useRef(0);
+  const trackPrefix = currentTrack !== "all" ? `/${currentTrack}` : "";
+  const isPortfolioPage =
+    pathname === `/${lang}` ||
+    pathname === `/${lang}/` ||
+    pathname === "/" ||
+    PORTFOLIO_TRACKS.some((t) => pathname === `/${lang}/${t}` || pathname === `/${lang}/${t}/`);
 
-  const navLinks = [
+  const links = [
     { name: dict.about, href: "#about" },
     { name: dict.stack, href: "#stack" },
     { name: dict.projects, href: "#projects" },
     { name: dict.experience, href: "#experience" },
     { name: dict.testimonials, href: "#testimonials" },
   ];
+  const hrefFor = (h: string) => (isPortfolioPage ? h : `/${lang}${trackPrefix}${h}`);
 
-  // Auto-hide floating bar on downward scroll & show on upward scroll
+  /* auto-hide on scroll down, show on scroll up */
   useEffect(() => {
     let ticking = false;
     const update = () => {
       ticking = false;
       const y = window.scrollY;
       setScrolled(y > 24);
-      if (y < 90 || trackOpen || mobileOpen) {
-        setNavHidden(false);
-      } else if (y - lastYRef.current > 10) {
-        setNavHidden(true);
-      } else if (lastYRef.current - y > 8) {
-        setNavHidden(false);
-      }
-      lastYRef.current = y;
+      if (y < 90 || open) setHidden(false);
+      else if (y - lastY.current > 10) setHidden(true);
+      else if (lastY.current - y > 8) setHidden(false);
+      lastY.current = y;
     };
-
     const onScroll = () => {
       if (!ticking) {
         ticking = true;
-        window.requestAnimationFrame(update);
+        requestAnimationFrame(update);
       }
     };
-
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
-  }, [trackOpen, mobileOpen]);
+  }, [open]);
 
-  // Active section spy
+  /* scroll-spy */
   useEffect(() => {
-    const sectionIds = ["about", "stack", "projects", "experience", "testimonials"];
-    const elements = sectionIds
-      .map((id) => document.getElementById(id))
-      .filter((el): el is HTMLElement => Boolean(el));
-    if (!elements.length) return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            setActiveSection(`#${entry.target.id}`);
-          }
-        }
-      },
-      { rootMargin: "-40% 0px -45% 0px", threshold: 0 }
+    const els = SECTION_IDS.map((id) => document.getElementById(id)).filter((e): e is HTMLElement => !!e);
+    if (!els.length) return;
+    const io = new IntersectionObserver(
+      (entries) => entries.forEach((e) => e.isIntersecting && setActive(`#${e.target.id}`)),
+      { rootMargin: "-40% 0px -50% 0px" }
     );
-
-    elements.forEach((el) => observer.observe(el));
-    return () => observer.disconnect();
+    els.forEach((el) => io.observe(el));
+    return () => io.disconnect();
   }, [pathname]);
 
-  // Outside click, Escape restoration, and modal focus containment.
+  /* menu: lock scroll, Escape, focus trap */
   useEffect(() => {
-    const onPointerDown = (e: MouseEvent) => {
-      if (
-        trackDropdownRef.current &&
-        !trackDropdownRef.current.contains(e.target as Node)
-      ) {
-        setTrackOpen(false);
-      }
-    };
-
-    const onKeyDown = (e: KeyboardEvent) => {
+    if (!open) return;
+    const prev = document.documentElement.style.overflow;
+    document.documentElement.style.overflow = "hidden";
+    const t = window.setTimeout(() => panelRef.current?.querySelector<HTMLElement>("a[href]")?.focus(), 350);
+    const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
-        if (trackOpen) {
-          setTrackOpen(false);
-          trackTriggerRef.current?.focus();
-        }
-        if (mobileOpen) {
-          setMobileOpen(false);
-          mobileTriggerRef.current?.focus();
-        }
+        setOpen(false);
+        triggerRef.current?.focus();
       }
-
-      if (e.key === "Tab" && mobileOpen && mobileDrawerRef.current) {
-        const focusable = Array.from(
-          mobileDrawerRef.current.querySelectorAll<HTMLElement>(
-            'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'
-          )
-        ).filter((element) => element.tabIndex >= 0);
-        const first = focusable[0];
-        const last = focusable[focusable.length - 1];
-        if (!first || !last) return;
-
+      if (e.key === "Tab" && panelRef.current) {
+        const f = Array.from(
+          panelRef.current.querySelectorAll<HTMLElement>("a[href], button:not([disabled])")
+        );
+        const all = [triggerRef.current, ...f].filter(Boolean) as HTMLElement[];
+        const first = all[0];
+        const last = all[all.length - 1];
         if (e.shiftKey && document.activeElement === first) {
           e.preventDefault();
           last.focus();
         } else if (!e.shiftKey && document.activeElement === last) {
           e.preventDefault();
           first.focus();
-        } else if (!mobileDrawerRef.current.contains(document.activeElement)) {
-          e.preventDefault();
-          first.focus();
         }
       }
     };
-
-    document.addEventListener("mousedown", onPointerDown);
-    document.addEventListener("keydown", onKeyDown);
+    document.addEventListener("keydown", onKey);
     return () => {
-      document.removeEventListener("mousedown", onPointerDown);
-      document.removeEventListener("keydown", onKeyDown);
+      window.clearTimeout(t);
+      document.documentElement.style.overflow = prev;
+      document.removeEventListener("keydown", onKey);
     };
-  }, [trackOpen, mobileOpen]);
+  }, [open]);
 
-  // Lock background scroll and place keyboard focus inside the open drawer.
-  useEffect(() => {
-    if (!mobileOpen) return;
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    const focusTimer = window.setTimeout(() => {
-      mobileDrawerRef.current
-        ?.querySelector<HTMLElement>("a[href], button:not([disabled])")
-        ?.focus();
-    }, 0);
+  useEffect(() => setOpen(false), [pathname]);
 
-    return () => {
-      window.clearTimeout(focusTimer);
-      document.body.style.overflow = previousOverflow;
-    };
-  }, [mobileOpen]);
-
-  const trackPrefix =
-    currentTrack && currentTrack !== "all" ? `/${currentTrack}` : "";
-  const isPortfolioPage =
-    pathname === `/${lang}` ||
-    pathname === `/${lang}/` ||
-    pathname === "/" ||
-    PORTFOLIO_TRACKS.some(
-      (t) => pathname === `/${lang}/${t}` || pathname === `/${lang}/${t}/`
-    );
-  const getNavHref = (href: string) =>
-    isPortfolioPage ? href : `/${lang}${trackPrefix}${href}`;
-
-  const handleNavClick = (href: string) => {
-    const restoreFocus = mobileOpen;
-    setMobileOpen(false);
-    setTrackOpen(false);
-    if (restoreFocus) mobileTriggerRef.current?.focus();
-
-    if (isPortfolioPage) {
-      scrollTo(href);
-      return;
-    }
-    router.push(getNavHref(href));
+  const go = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+    e.preventDefault();
+    setOpen(false);
+    if (isPortfolioPage) window.setTimeout(() => scrollTo(href), open ? 450 : 0);
+    else router.push(hrefFor(href));
   };
 
-  const handleAnchorClick = (
-    event: React.MouseEvent<HTMLAnchorElement>,
-    href: string
-  ) => {
-    if (
-      event.metaKey ||
-      event.ctrlKey ||
-      event.shiftKey ||
-      event.altKey ||
-      event.button !== 0
-    ) {
-      setMobileOpen(false);
-      return;
-    }
-    event.preventDefault();
-    handleNavClick(href);
+  const switchLang = () => {
+    const target = dict.targetLang as Locale;
+    let p = pathname.startsWith(`/${lang}`) ? `/${target}${pathname.slice(lang.length + 1)}` : `/${target}${pathname}`;
+    if (!p.startsWith(`/${target}`)) p = `/${target}`;
+    document.cookie = `NEXT_LOCALE=${target}; path=/; max-age=31536000; SameSite=Lax`;
+    setOpen(false);
+    router.push(`${p}${window.location.search}${window.location.hash}`);
   };
 
-  const getLanguagePath = (targetLang: Locale) => {
-    let newPath = pathname;
-    if (newPath.startsWith(`/${lang}`)) {
-      newPath = `/${targetLang}${newPath.slice(lang.length + 1)}`;
-    } else {
-      newPath = `/${targetLang}${newPath}`;
-    }
-    return newPath.startsWith(`/${targetLang}`) ? newPath : `/${targetLang}`;
-  };
-
-  const handleLanguageSwitch = (targetLang: Locale) => {
-    setMobileOpen(false);
-    document.cookie = `NEXT_LOCALE=${targetLang}; path=/; max-age=31536000; SameSite=Lax`;
-    router.push(
-      `${getLanguagePath(targetLang)}${window.location.search}${window.location.hash}`
-    );
-  };
-
-  const shortTrackLabel = isRtl
-    ? TRACK_DEFINITIONS[currentTrack]?.shortLabelAr || "الكل"
-    : TRACK_DEFINITIONS[currentTrack]?.shortLabelEn || "All";
+  const homeHref = currentTrack !== "all" ? `/${lang}/${currentTrack}` : `/${lang}`;
 
   return (
     <>
-      <a href="#main-content" className="skip-link">
-        {dict.skipToContent}
-      </a>
+      <a href="#main-content" className="skip-link">{dict.skipToContent}</a>
 
       <header
-        className="fixed top-3 sm:top-4 inset-x-0 z-50 px-3 sm:px-6 lg:px-8 pointer-events-none transition-transform duration-500"
+        className="fixed inset-x-0 top-0 z-[70] transition-transform duration-500"
         style={{
-          transform:
-            navHidden && !capabilities.prefersReducedMotion
-              ? "translate3d(0, -135%, 0)"
-              : "translate3d(0, 0, 0)",
-          transitionTimingFunction: "cubic-bezier(0.22, 1, 0.36, 1)",
+          transform: hidden && !capabilities.prefersReducedMotion ? "translate3d(0,-110%,0)" : "translate3d(0,0,0)",
+          transitionTimingFunction: "cubic-bezier(0.22,1,0.36,1)",
         }}
       >
-        <div className="max-w-7xl mx-auto flex items-center justify-between gap-2 sm:gap-3">
-          {/* Start Pill: Brand */}
+        <div
+          className={`flex items-center justify-between gap-3 px-5 py-4 transition-[background-color,backdrop-filter,box-shadow] duration-300 sm:px-8 lg:px-12 ${
+            scrolled && !open ? "bg-[var(--bg)]/80 shadow-[0_1px_0_var(--line)] backdrop-blur-md" : ""
+          }`}
+        >
           <Link
-            href={currentTrack !== "all" ? `/${lang}/${currentTrack}` : `/${lang}`}
+            href={homeHref}
             prefetch={false}
-            className={`pointer-events-auto inline-flex items-center gap-2.5 rounded-full border border-[rgba(18,19,22,0.14)] bg-white/95 xl:bg-white/90 px-2.5 py-1.5 pe-3.5 transition-shadow duration-300 ${
-              scrolled ? "shadow-[0_8px_30px_-12px_rgba(18,19,22,0.18)]" : "shadow-sm"
-            } xl:backdrop-blur-md`}
+            className={`font-display text-xl font-semibold tracking-[-0.04em] transition-colors sm:text-2xl ${open ? "text-[#f6f6f3]" : "text-[var(--ink)]"}`}
           >
-            <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[#111214] text-xs font-bold text-[#FF6B4A] font-display shrink-0">
-              MK
-            </span>
-            <span className="text-[13px] sm:text-sm font-bold text-[#121316] whitespace-nowrap font-display">
-              {isRtl ? "موسى كانيكي" : "Musa Kannike"}
-            </span>
+            {isRtl ? "موسى كانيكي" : "musa kannike"}
+            <span className="text-[var(--brand)]">.</span>
           </Link>
 
-          {/* Center Pill: Navigation + Track Switcher (Desktop) */}
-          <nav
-            aria-label={isRtl ? "التنقل الرئيسي" : "Main navigation"}
-            className={`pointer-events-auto hidden xl:flex items-center gap-0.5 rounded-full border border-[rgba(18,19,22,0.14)] bg-white/90 px-2 py-1.5 backdrop-blur-md transition-shadow duration-300 ${
-              scrolled ? "shadow-[0_8px_30px_-12px_rgba(18,19,22,0.18)]" : "shadow-sm"
-            }`}
-          >
-            {navLinks.map((link) => {
-              const isActive = activeSection === link.href;
-              return (
-                <Link
-                  key={link.href}
-                  href={getNavHref(link.href)}
-                  prefetch={false}
-                  onClick={(event) => handleAnchorClick(event, link.href)}
-                  className={`rounded-full px-3 py-1.5 text-[13px] font-medium whitespace-nowrap transition-colors duration-200 ${
-                    isActive
-                      ? "bg-[#111214] text-[#F5F4F0]"
-                      : "text-[#54565B] hover:text-[#121316] hover:bg-[#EFECE6]/70"
-                  }`}
-                >
-                  {link.name}
-                </Link>
-              );
-            })}
-
-            <span
-              className="mx-1 h-4 w-px bg-[rgba(18,19,22,0.14)]"
-              aria-hidden="true"
-            />
-
-            {/* Track dropdown */}
-            <div className="relative" ref={trackDropdownRef}>
-              <button
-                ref={trackTriggerRef}
-                type="button"
-                onClick={() => setTrackOpen((v) => !v)}
-                aria-expanded={trackOpen}
-                aria-controls="track-navigation"
-                className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] font-semibold text-[#121316] bg-[#EFECE6]/80 hover:bg-[#EFECE6] whitespace-nowrap transition-colors"
+          <nav aria-label={isRtl ? "التنقل الرئيسي" : "Main navigation"} className="hidden items-center gap-1 xl:flex">
+            {links.map((l) => (
+              <Link
+                key={l.href}
+                href={hrefFor(l.href)}
+                prefetch={false}
+                onClick={(e) => go(e, l.href)}
+                className={`mono-label relative px-3 py-2 transition-colors ${
+                  open ? "text-[#f6f6f3]/70" : active === l.href ? "text-[var(--ink)]" : "text-[var(--ink-muted)] hover:text-[var(--ink)]"
+                }`}
               >
-                <span className="h-1.5 w-1.5 rounded-full bg-[#D94126] shrink-0" />
-                <span>{shortTrackLabel}</span>
-                <svg
-                  className={`h-3.5 w-3.5 text-[#54565B] transition-transform duration-200 ${
-                    trackOpen ? "rotate-180" : ""
-                  }`}
-                  viewBox="0 0 20 20"
-                  fill="currentColor"
+                {l.name}
+                <span
                   aria-hidden="true"
-                >
-                  <path
-                    fillRule="evenodd"
-                    d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"
-                    clipRule="evenodd"
-                  />
-                </svg>
-              </button>
-
-              {trackOpen && (
-                <div
-                  id="track-navigation"
-                  className={`absolute top-full mt-2 ${
-                    isRtl ? "left-0" : "right-0"
-                  } w-52 rounded-2xl border border-[rgba(18,19,22,0.14)] bg-white p-1.5 shadow-[0_20px_45px_-16px_rgba(18,19,22,0.22)] z-50 flex flex-col gap-0.5`}
-                >
-                  {TRACK_LIST.map((t) => {
-                    const isActive = currentTrack === t.id;
-                    return (
-                      <Link
-                        key={t.id}
-                        href={t.path(lang)}
-                        prefetch={false}
-                        onClick={() => setTrackOpen(false)}
-                        className={`flex items-center justify-between rounded-xl px-3 py-2 text-xs font-semibold transition-colors ${
-                          isActive
-                            ? "bg-[#111214] text-[#F5F4F0]"
-                            : "text-[#54565B] hover:bg-[#EFECE6]/70 hover:text-[#121316]"
-                        }`}
-                      >
-                        <span>{isRtl ? t.labelAr : t.labelEn}</span>
-                        {isActive && (
-                          <span className="text-[#FF6B4A]" aria-hidden="true">
-                            ●
-                          </span>
-                        )}
-                      </Link>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
+                  className={`absolute inset-x-3 -bottom-px h-[2px] origin-left bg-[var(--brand)] transition-transform duration-500 ${
+                    active === l.href && !open ? "scale-x-100" : "scale-x-0"
+                  }`}
+                />
+              </Link>
+            ))}
           </nav>
 
-          {/* End Pill: Actions (Desktop) */}
-          <div
-            className={`pointer-events-auto hidden xl:flex items-center gap-1.5 rounded-full border border-[rgba(18,19,22,0.14)] bg-white/90 p-1.5 backdrop-blur-md transition-shadow duration-300 ${
-              scrolled ? "shadow-[0_8px_30px_-12px_rgba(18,19,22,0.18)]" : "shadow-sm"
-            }`}
-          >
-            <Link
-              href={getLanguagePath(dict.targetLang as Locale)}
-              prefetch={false}
-              onClick={(event) => {
-                if (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
-                  event.preventDefault();
-                  handleLanguageSwitch(dict.targetLang as Locale);
-                }
-              }}
-              aria-label={isRtl ? `التبديل إلى ${dict.switchTo}` : `Switch to ${dict.switchTo}`}
-              className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold text-[#54565B] hover:text-[#121316] hover:bg-[#EFECE6]/70 whitespace-nowrap transition-colors"
-            >
-              <svg
-                className="h-3.5 w-3.5 text-[#C2351C] shrink-0"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                aria-hidden="true"
-              >
-                <circle cx="12" cy="12" r="10" />
-                <line x1="2" y1="12" x2="22" y2="12" />
-                <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
-              </svg>
-              <span>{dict.switchTo}</span>
-            </Link>
-
+          <div className="flex items-center gap-2.5 sm:gap-3">
             <button
               type="button"
-              onClick={() => void copy()}
-              className="hidden xl:inline-flex items-center gap-1.5 rounded-full bg-[#EFECE6]/80 hover:bg-[#EFECE6] px-3 py-1.5 text-xs font-semibold text-[#121316] whitespace-nowrap transition-colors"
-              aria-label={`${dict.copyEmail}: ${EMAIL}`}
-            >
-              <span
-                className={`h-1.5 w-1.5 rounded-full transition-colors ${
-                  copied ? "bg-emerald-600" : "bg-[#D94126]"
-                }`}
-              />
-              <span aria-live="polite">{copied ? dict.copied : dict.copyEmail}</span>
-            </button>
-
-            <Magnetic strength={6}>
-              <Link
-                href={getNavHref("#contact")}
-                prefetch={false}
-                onClick={(event) => handleAnchorClick(event, "#contact")}
-                className="inline-flex items-center justify-center rounded-full bg-[#111214] hover:bg-[#D94126] text-[#F5F4F0] px-4 py-1.5 text-xs font-semibold uppercase whitespace-nowrap transition-colors duration-200 font-display"
-              >
-                {dict.hireMe}
-              </Link>
-            </Magnetic>
-          </div>
-
-          {/* Mobile Controls */}
-          <div className="pointer-events-auto xl:hidden flex items-center gap-2">
-            <Link
-              href={getLanguagePath(dict.targetLang as Locale)}
-              prefetch={false}
-              onClick={(event) => {
-                if (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
-                  event.preventDefault();
-                  handleLanguageSwitch(dict.targetLang as Locale);
-                }
-              }}
-              aria-label={isRtl ? `التبديل إلى ${dict.switchTo}` : `Switch to ${dict.switchTo}`}
-              className="rounded-full border border-[rgba(18,19,22,0.14)] bg-white/95 px-3 py-2 text-xs font-semibold text-[#121316] shadow-sm"
-            >
-              {dict.switchTo}
-            </Link>
-
-            <button
-              ref={mobileTriggerRef}
-              type="button"
-              onClick={() => setMobileOpen((v) => !v)}
-              aria-expanded={mobileOpen}
-              aria-controls="mobile-nav-drawer"
-              aria-label={mobileOpen ? dict.menuClose : dict.menuOpen}
-              className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold transition-colors duration-200 shadow-sm font-display ${
-                mobileOpen
-                  ? "bg-[#D94126] text-white"
-                  : "bg-[#111214] text-[#F5F4F0]"
+              onClick={switchLang}
+              className={`mono-label hidden rounded-full border px-3.5 py-2.5 transition-colors sm:inline-block ${
+                open
+                  ? "border-white/20 text-[#f6f6f3] hover:border-[var(--brand)]"
+                  : "border-[var(--border-strong)] text-[var(--ink)] hover:border-[var(--brand)] hover:text-[var(--brand-deep)]"
               }`}
             >
-              <span>{mobileOpen ? dict.menuClose : dict.menuOpen}</span>
-              <span aria-hidden="true" className="text-sm leading-none">
-                {mobileOpen ? "×" : "+"}
+              {dict.switchTo}
+            </button>
+            <a
+              href={hrefFor("#contact")}
+              onClick={(e) => go(e, "#contact")}
+              className="btn3d btn3d-sm hidden sm:inline-flex"
+            >
+              {dict.hireMe}
+            </a>
+            <button
+              ref={triggerRef}
+              type="button"
+              aria-expanded={open}
+              aria-controls="site-menu"
+              onClick={() => setOpen((v) => !v)}
+              className={`mono-label inline-flex items-center gap-2.5 rounded-full border px-4 py-2.5 transition-colors ${
+                open
+                  ? "border-white/25 bg-white/10 text-[#f6f6f3]"
+                  : "border-[var(--border-strong)] bg-white text-[var(--ink)] hover:border-[var(--brand)]"
+              }`}
+            >
+              {open ? dict.menuClose : dict.menuOpen}
+              <span aria-hidden="true" className={`relative block h-3 w-3 transition-transform duration-500 ${open ? "rotate-45" : ""}`}>
+                <span className="absolute inset-x-0 top-1/2 h-[1.5px] -translate-y-1/2 bg-current" />
+                <span className="absolute inset-y-0 start-1/2 w-[1.5px] -translate-x-1/2 bg-[var(--brand)]" />
               </span>
             </button>
           </div>
         </div>
       </header>
 
-      <noscript>
-        <style>{`[aria-controls="mobile-nav-drawer"]{display:none!important}`}</style>
-        <nav
-          aria-label={isRtl ? "روابط التنقل" : "Navigation links"}
-          className="mx-3 mt-20 flex flex-wrap gap-2 rounded-2xl bg-[#111214] p-4 xl:hidden"
-        >
-          {navLinks.map((link) => (
-            <a
-              key={link.href}
-              href={getNavHref(link.href)}
-              className="rounded-full border border-white/20 px-3 py-2 text-xs font-semibold text-[#F5F4F0]"
-            >
-              {link.name}
-            </a>
-          ))}
-          <a
-            href={getNavHref("#contact")}
-            className="rounded-full bg-[#FF6B4A] px-3 py-2 text-xs font-bold text-[#111214]"
-          >
-            {dict.hireMe}
-          </a>
-        </nav>
-      </noscript>
-
-      {/* Mobile Scrim Overlay */}
+      {/* Full-screen menu */}
       <div
-        aria-hidden="true"
-        onClick={() => setMobileOpen(false)}
-        className={`fixed inset-0 z-40 bg-[#111214]/55 transition-opacity duration-300 xl:hidden ${
-          mobileOpen ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
-        }`}
-      />
-
-      {/* Mobile Morph Drawer Sheet */}
-      <div
-        ref={mobileDrawerRef}
-        id="mobile-nav-drawer"
+        id="site-menu"
+        ref={panelRef}
+        data-open={open}
+        data-lenis-prevent=""
         role="dialog"
-        aria-modal={mobileOpen ? "true" : undefined}
-        aria-hidden={!mobileOpen}
-        inert={!mobileOpen}
-        aria-label={isRtl ? "قائمة التنقل" : "Navigation menu"}
-        className={`fixed top-18 inset-x-3 sm:inset-x-6 z-50 rounded-3xl bg-[#111214] text-[#F5F4F0] border border-white/15 p-5 sm:p-6 shadow-2xl max-h-[calc(100dvh-5.5rem)] overflow-y-auto transition-all duration-300 xl:hidden ${
-          mobileOpen
-            ? "opacity-100 translate-y-0 scale-100 pointer-events-auto"
-            : "opacity-0 -translate-y-3 scale-[0.98] pointer-events-none"
-        }`}
-        style={{
-          transitionTimingFunction: "cubic-bezier(0.22, 1, 0.36, 1)",
-        }}
+        aria-modal="true"
+        aria-label={dict.menuOpen}
+        className="menu-panel fixed inset-0 z-[60] overflow-y-auto bg-[#121212] px-5 pb-10 pt-28 text-[#f6f6f3] sm:px-8 lg:px-12"
       >
-        <div className="flex flex-col gap-5">
-          {/* Primary Section Links */}
-          <nav className="flex flex-col divide-y divide-white/10">
-            {navLinks.map((link, idx) => (
-              <Link
-                key={link.href}
-                href={getNavHref(link.href)}
-                prefetch={false}
-                tabIndex={mobileOpen ? 0 : -1}
-                onClick={(event) => handleAnchorClick(event, link.href)}
-                className="flex items-center justify-between py-3.5 text-lg font-semibold text-start text-[#F5F4F0] hover:text-[#FF6B4A] transition-colors font-display"
-              >
-                <span>{link.name}</span>
-                <span className="text-xs text-[#A8AAB0] tabular-nums">
-                  0{idx + 1}
-                </span>
-              </Link>
-            ))}
+        <div className="mx-auto grid min-h-full max-w-7xl gap-12 lg:grid-cols-12">
+          <nav className="lg:col-span-7" aria-label={dict.menuOpen}>
+            <ul className="m-0 flex list-none flex-col p-0">
+              {links.map((l, i) => (
+                <li key={l.href} className="menu-item border-b border-white/10" style={{ "--i": i } as React.CSSProperties}>
+                  <Link
+                    href={hrefFor(l.href)}
+                    prefetch={false}
+                    onClick={(e) => go(e, l.href)}
+                    tabIndex={open ? 0 : -1}
+                    className="group flex items-baseline gap-5 py-3 sm:py-4"
+                  >
+                    <span className="mono-label w-8 text-[var(--brand)]">0{i + 1}</span>
+                    <span className="font-display text-[clamp(2.2rem,6.6vw,5.5rem)] font-semibold leading-none tracking-[-0.045em] transition-[translate,color] duration-500 group-hover:translate-x-3 group-hover:text-[var(--brand)] rtl:group-hover:-translate-x-3">
+                      {l.name}
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
           </nav>
 
-          {/* Specialty Track Grid */}
-          <div className="pt-2">
-            <span className="block text-[11px] font-semibold uppercase tracking-widest text-[#A8AAB0] mb-2.5 font-display">
-              {dict.tracksLabel}
-            </span>
-            <div className="grid grid-cols-2 gap-2">
-              {TRACK_LIST.map((t) => {
-                const isActive = currentTrack === t.id;
-                return (
-                  <Link
-                    key={t.id}
-                    tabIndex={mobileOpen ? 0 : -1}
-                    href={t.path(lang)}
-                    prefetch={false}
-                    onClick={() => setMobileOpen(false)}
-                    className={`rounded-xl px-3 py-2.5 text-xs font-semibold text-center transition-colors border ${
-                      isActive
-                        ? "bg-[#FF6B4A] text-[#111214] border-[#FF6B4A]"
-                        : "bg-white/5 text-[#F5F4F0] border-white/10 hover:bg-white/10"
-                    }`}
-                  >
-                    {isRtl ? t.shortLabelAr : t.shortLabelEn}
-                  </Link>
-                );
-              })}
+          <div className="flex flex-col gap-10 lg:col-span-4 lg:col-start-9">
+            <div className="menu-item" style={{ "--i": 5 } as React.CSSProperties}>
+              <p className="mono-label mb-4 text-[#f6f6f3]/50">{dict.tracksLabel}</p>
+              <ul className="m-0 flex list-none flex-wrap gap-2 p-0">
+                {TRACK_LIST.map((t) => (
+                  <li key={t.id}>
+                    <Link
+                      href={t.path(lang)}
+                      prefetch={false}
+                      tabIndex={open ? 0 : -1}
+                      onClick={() => setOpen(false)}
+                      className={`mono-label inline-block rounded-full border px-4 py-2.5 transition-colors ${
+                        currentTrack === t.id
+                          ? "border-[var(--brand)] bg-[var(--brand)] text-white"
+                          : "border-white/20 hover:border-[var(--brand)]"
+                      }`}
+                    >
+                      {isRtl ? t.labelAr : t.labelEn}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
             </div>
-          </div>
 
-          {/* Drawer CTAs */}
-          <div className="flex flex-col gap-2.5 pt-2 border-t border-white/10">
-            <div className="grid grid-cols-2 gap-2.5">
-              <button
-                type="button"
-                tabIndex={mobileOpen ? 0 : -1}
-                onClick={() => void copy()}
-                className="rounded-full border border-white/20 bg-white/5 px-4 py-3 text-xs font-semibold text-[#F5F4F0] hover:bg-white/10 transition-colors"
-              >
-                <span aria-live="polite">
-                  {copied ? dict.copied : `${dict.copyEmail} Email`}
-                </span>
-              </button>
-              <a
-                tabIndex={mobileOpen ? 0 : -1}
-                href="/musa-musa-kannike-fullstack-cv.pdf"
-                download
-                onClick={() => setMobileOpen(false)}
-                className="inline-flex items-center justify-center rounded-full border border-white/20 bg-white/5 px-4 py-3 text-xs font-semibold text-[#F5F4F0] hover:bg-white/10 transition-colors"
-              >
+            <div className="menu-item flex flex-wrap gap-3" style={{ "--i": 6 } as React.CSSProperties}>
+              <a href="/musa-musa-kannike-fullstack-cv.pdf" download tabIndex={open ? 0 : -1} className="btn3d btn3d-sm">
                 {dict.downloadCv}
               </a>
+              <button type="button" tabIndex={open ? 0 : -1} onClick={switchLang} className="btn3d btn3d-light btn3d-sm">
+                {dict.switchTo}
+              </button>
             </div>
-            <Link
-              href={getNavHref("#contact")}
-              prefetch={false}
-              tabIndex={mobileOpen ? 0 : -1}
-              onClick={(event) => handleAnchorClick(event, "#contact")}
-              className="w-full rounded-full bg-[#FF6B4A] text-[#111214] py-3.5 text-sm font-bold uppercase font-display text-center"
-            >
-              {dict.hireMe}
-            </Link>
+
+            <div className="menu-item" style={{ "--i": 7 } as React.CSSProperties}>
+              <p className="mono-label mb-3 text-[#f6f6f3]/50">Email</p>
+              <a
+                href="mailto:musamusakannike@gmail.com"
+                tabIndex={open ? 0 : -1}
+                dir="ltr"
+                className="link-u font-display text-xl font-medium sm:text-2xl"
+              >
+                musamusakannike@gmail.com
+              </a>
+            </div>
           </div>
         </div>
       </div>

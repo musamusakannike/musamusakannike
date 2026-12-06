@@ -46,9 +46,18 @@
     "viewWork": "VIEW MY WORK",
     "hireMe": "HIRE ME",
     "stats": [
-      { "value": "4+", "label": "Years Exp." },
-      { "value": "10+", "label": "Products Shipped" },
-      { "value": "5+", "label": "Startups & Teams" }
+      {
+        "value": "4+",
+        "label": "Years Exp."
+      },
+      {
+        "value": "10+",
+        "label": "Products Shipped"
+      },
+      {
+        "value": "5+",
+        "label": "Startups & Teams"
+      }
     ],
     "availableForHire": "Available for hire",
     "productEngineer": "Fullstack Developer"
@@ -83,19 +92,49 @@
     "bio1": "I'm Musa Musa Kannike (Codiac), a fullstack developer with 4+ years turning complex ideas into scalable, user-centered products.",
     "bio2": "I work with founders and teams from MVP scope to production, building cross-platform apps, resilient payments, and end-to-end features that solve real customer friction.",
     "skills": [
-      { "label": "TypeScript / JavaScript", "percent": 95 },
-      { "label": "React.js / Next.js", "percent": 92 },
-      { "label": "React Native (Expo)", "percent": 88 },
-      { "label": "Node.js / Express / NestJS", "percent": 88 },
-      { "label": "PostgreSQL / MongoDB / Prisma", "percent": 85 },
-      { "label": "Redis / Next.js API Routes", "percent": 82 }
+      {
+        "label": "TypeScript / JavaScript",
+        "percent": 95
+      },
+      {
+        "label": "React.js / Next.js",
+        "percent": 92
+      },
+      {
+        "label": "React Native (Expo)",
+        "percent": 88
+      },
+      {
+        "label": "Node.js / Express / NestJS",
+        "percent": 88
+      },
+      {
+        "label": "PostgreSQL / MongoDB / Prisma",
+        "percent": 85
+      },
+      {
+        "label": "Redis / Next.js API Routes",
+        "percent": 82
+      }
     ],
     "downloadCv": "DOWNLOAD CV",
     "statCards": [
-      { "value": "4+", "label": "Years of Experience" },
-      { "value": "10+", "label": "Products Shipped" },
-      { "value": "5+", "label": "Startups & Teams" },
-      { "value": "3", "label": "Platforms (Web, Mobile, Cloud)" }
+      {
+        "value": "4+",
+        "label": "Years of Experience"
+      },
+      {
+        "value": "10+",
+        "label": "Products Shipped"
+      },
+      {
+        "value": "5+",
+        "label": "Startups & Teams"
+      },
+      {
+        "value": "3",
+        "label": "Platforms (Web, Mobile, Cloud)"
+      }
     ],
     "quickContact": "QUICK CONTACT",
     "contacts": {
@@ -111,17 +150,37 @@
       {
         "title": "Full-Cycle Web & Mobile Development",
         "description": "Product strategy, intuitive interfaces, and production delivery — owned end to end with accessible design systems and thoughtful UX.",
-        "tags": ["Fullstack Strategy", "UX Architecture", "Design Systems", "Next.js", "TypeScript"]
+        "tags": [
+          "Fullstack Strategy",
+          "UX Architecture",
+          "Design Systems",
+          "Next.js",
+          "TypeScript"
+        ]
       },
       {
         "title": "Cross-Platform Mobile & Web",
         "description": "Polished iOS, Android, and web apps with React Native, Expo, and Next.js — designed for smooth gestures, offline resilience, and frictionless checkout.",
-        "tags": ["React Native", "Expo", "Next.js", "Mobile UX", "Tailwind CSS"]
+        "tags": [
+          "React Native",
+          "Expo",
+          "Next.js",
+          "Mobile UX",
+          "Tailwind CSS"
+        ]
       },
       {
         "title": "Scalable Systems & API Infrastructure",
         "description": "Resilient APIs, transactional data, caching, and payment infrastructure with Node.js, PostgreSQL, MongoDB, Prisma, and Redis.",
-        "tags": ["Node.js", "Next.js API Routes", "PostgreSQL", "Prisma", "Redis", "MongoDB", "Payment Gateways"]
+        "tags": [
+          "Node.js",
+          "Next.js API Routes",
+          "PostgreSQL",
+          "Prisma",
+          "Redis",
+          "MongoDB",
+          "Payment Gateways"
+        ]
       }
     ]
   },
@@ -136,7 +195,13 @@
         "type": "Contract",
         "typeLabel": "Contract",
         "description": "Led the 0-to-1 build of a dual portal for repair intake and online training, including curriculum delivery and tuition checkout.",
-        "tags": ["Next.js", "TypeScript", "Node.js", "MongoDB", "Fullstack Architecture"]
+        "tags": [
+          "Next.js",
+          "TypeScript",
+          "Node.js",
+          "MongoDB",
+          "Fullstack Architecture"
+        ]
       },
       {
         "role": "Frontend & Interactive Web Developer",
@@ -145,7 +210,13 @@
         "type": "Current",
         "typeLabel": "Current",
         "description": "Built high-performance sites and internal tools for an international software and AI agency, combining Next.js, Three.js, and GSAP with strong Core Web Vitals.",
-        "tags": ["Next.js", "Three.js", "GSAP", "TypeScript", "Interactive UX"]
+        "tags": [
+          "Next.js",
+          "Three.js",
+          "GSAP",
+          "TypeScript",
+          "Interactive UX"
+        ]
       },
       {
         "role": "Fullstack Web & Mobile Developer",
@@ -154,7 +225,14 @@
         "type": "Hybrid",
         "typeLabel": "Hybrid",
         "description": "Shipped React Native and Next.js features, multi-gateway payment routing, and automated services for instant digital fulfillment.",
-        "tags": ["React Native", "Next.js", "Node.js", "Paystack", "Flutterwave", "Checkout UX"]
+        "tags": [
+          "React Native",
+          "Next.js",
+          "Node.js",
+          "Paystack",
+          "Flutterwave",
+          "Checkout UX"
+        ]
       },
       {
         "role": "Mobile App Developer",
@@ -163,7 +241,13 @@
         "type": "Remote",
         "typeLabel": "Remote",
         "description": "Built customer-facing Expo flows for food discovery, checkout, and real-time delivery tracking, optimized for lower-bandwidth networks.",
-        "tags": ["React Native", "Expo", "Mobile UX", "Order Tracking", "Remote"]
+        "tags": [
+          "React Native",
+          "Expo",
+          "Mobile UX",
+          "Order Tracking",
+          "Remote"
+        ]
       }
     ]
   },
@@ -260,11 +344,25 @@
       ],
       "role": "Mobile App Developer",
       "year": "2023",
-      "tags": ["React Native", "Expo", "Mobile UX", "Mobile Development"],
+      "tags": [
+        "React Native",
+        "Expo",
+        "Mobile UX",
+        "Mobile Development"
+      ],
       "links": [
-        { "label": "Website", "href": "https://www.terrachow.com/" },
-        { "label": "Play Store", "href": "https://play.google.com/store/apps/details?id=com.terrachow.terrachow" },
-        { "label": "App Store", "href": "https://apps.apple.com/us/app/terrachow/id1587526296" }
+        {
+          "label": "Website",
+          "href": "https://www.terrachow.com/"
+        },
+        {
+          "label": "Play Store",
+          "href": "https://play.google.com/store/apps/details?id=com.terrachow.terrachow"
+        },
+        {
+          "label": "App Store",
+          "href": "https://apps.apple.com/us/app/terrachow/id1587526296"
+        }
       ]
     },
     "360gadgets-africa": {
@@ -278,11 +376,27 @@
       ],
       "role": "Lead Fullstack & Mobile Developer",
       "year": "2023",
-      "tags": ["React Native", "Next.js", "Node.js", "MongoDB", "Paystack", "Fullstack"],
+      "tags": [
+        "React Native",
+        "Next.js",
+        "Node.js",
+        "MongoDB",
+        "Paystack",
+        "Fullstack"
+      ],
       "links": [
-        { "label": "Website", "href": "https://360gadgetsafrica.com/" },
-        { "label": "Play Store", "href": "https://play.google.com/store/apps/details?id=com.gadgetsafrica.gadgetsafrica" },
-        { "label": "App Store", "href": "https://apps.apple.com/us/app/360gadgetsafrica/id6736353137" }
+        {
+          "label": "Website",
+          "href": "https://360gadgetsafrica.com/"
+        },
+        {
+          "label": "Play Store",
+          "href": "https://play.google.com/store/apps/details?id=com.gadgetsafrica.gadgetsafrica"
+        },
+        {
+          "label": "App Store",
+          "href": "https://apps.apple.com/us/app/360gadgetsafrica/id6736353137"
+        }
       ]
     },
     "a1-information-technology": {
@@ -296,10 +410,22 @@
       ],
       "role": "Lead Fullstack Developer",
       "year": "2024",
-      "tags": ["Next.js", "TypeScript", "Node.js", "MongoDB", "Fullstack Architecture"],
+      "tags": [
+        "Next.js",
+        "TypeScript",
+        "Node.js",
+        "MongoDB",
+        "Fullstack Architecture"
+      ],
       "links": [
-        { "label": "Main Site", "href": "https://www.a1info.tech/" },
-        { "label": "Academy", "href": "https://academy.a1info.tech/" }
+        {
+          "label": "Main Site",
+          "href": "https://www.a1info.tech/"
+        },
+        {
+          "label": "Academy",
+          "href": "https://academy.a1info.tech/"
+        }
       ]
     },
     "glamconnect": {
@@ -313,11 +439,26 @@
       ],
       "role": "Backend & Systems Developer",
       "year": "2024",
-      "tags": ["Node.js", "Express", "MongoDB", "REST API", "System Design"],
+      "tags": [
+        "Node.js",
+        "Express",
+        "MongoDB",
+        "REST API",
+        "System Design"
+      ],
       "links": [
-        { "label": "Web App", "href": "https://glam-sync-mvp.vercel.app/" },
-        { "label": "Play Store", "href": "https://play.google.com/store/apps/details?id=sa.aba.glam_connect" },
-        { "label": "App Store", "href": "https://apps.apple.com/us/app/glamconnect/id6755059933" }
+        {
+          "label": "Web App",
+          "href": "https://glam-sync-mvp.vercel.app/"
+        },
+        {
+          "label": "Play Store",
+          "href": "https://play.google.com/store/apps/details?id=sa.aba.glam_connect"
+        },
+        {
+          "label": "App Store",
+          "href": "https://apps.apple.com/us/app/glamconnect/id6755059933"
+        }
       ]
     },
     "cloudstech": {
@@ -331,9 +472,18 @@
       ],
       "role": "Frontend & Interactive Web Developer",
       "year": "2024",
-      "tags": ["Next.js", "Three.js", "GSAP", "TypeScript", "UX & Interaction"],
+      "tags": [
+        "Next.js",
+        "Three.js",
+        "GSAP",
+        "TypeScript",
+        "UX & Interaction"
+      ],
       "links": [
-        { "label": "Website", "href": "https://www.cloudstech.org/" }
+        {
+          "label": "Website",
+          "href": "https://www.cloudstech.org/"
+        }
       ]
     },
     "sabilearn": {
@@ -347,11 +497,27 @@
       ],
       "role": "Lead Fullstack & Mobile Developer",
       "year": "2025",
-      "tags": ["Next.js", "React Native", "AI Integration", "TypeScript", "EdTech", "Tailwind CSS"],
+      "tags": [
+        "Next.js",
+        "React Native",
+        "AI Integration",
+        "TypeScript",
+        "EdTech",
+        "Tailwind CSS"
+      ],
       "links": [
-        { "label": "Website", "href": "https://www.sabilearn.online" },
-        { "label": "Play Store", "href": "https://play.google.com/store/apps/details?id=com.codiac.sabilearn" },
-        { "label": "App Store", "href": "https://apps.apple.com/us/app/sabilearn/id6800027018" }
+        {
+          "label": "Website",
+          "href": "https://www.sabilearn.online"
+        },
+        {
+          "label": "Play Store",
+          "href": "https://play.google.com/store/apps/details?id=com.codiac.sabilearn"
+        },
+        {
+          "label": "App Store",
+          "href": "https://apps.apple.com/us/app/sabilearn/id6800027018"
+        }
       ]
     },
     "quranic": {
@@ -365,12 +531,92 @@
       ],
       "role": "Lead Fullstack & Mobile Developer",
       "year": "2026",
-      "tags": ["React Native", "Expo", "Next.js", "TypeScript", "Tailwind CSS", "Mobile Development"],
+      "tags": [
+        "React Native",
+        "Expo",
+        "Next.js",
+        "TypeScript",
+        "Tailwind CSS",
+        "Mobile Development"
+      ],
       "links": [
-        { "label": "Website", "href": "https://quranic.expo.app" },
-        { "label": "Play Store", "href": "https://play.google.com/store/apps/details?id=com.codiac.quranic" },
-        { "label": "App Store", "href": "https://apps.apple.com/ng/app/quranic-read-listen/id6760474571" }
+        {
+          "label": "Website",
+          "href": "https://quranic.expo.app"
+        },
+        {
+          "label": "Play Store",
+          "href": "https://play.google.com/store/apps/details?id=com.codiac.quranic"
+        },
+        {
+          "label": "App Store",
+          "href": "https://apps.apple.com/ng/app/quranic-read-listen/id6760474571"
+        }
       ]
+    }
+  },
+  "home": {
+    "subline": "at Cloudstech, still hands-on.",
+    "thatsMe": "That's me. Here's how I work.",
+    "scroll": "Scroll",
+    "intro": {
+      "tag": "// HELLO",
+      "hi": "Hi, I'm Musa!",
+      "formal": "Musa Musa Kannike, if we're being formal",
+      "text": "I design and build fast, scalable web and mobile products with React, Next.js and Node.js for teams who care about usability and design equally."
+    },
+    "process": {
+      "tag": "// PROCESS",
+      "heading": "Many hats, one job: products that work.",
+      "steps": [
+        {
+          "title": "Listen",
+          "text": "I start with users, founders and constraints, not with code or a framework."
+        },
+        {
+          "title": "Think",
+          "text": "Scope, data model and architecture get sketched first, so the build stays simple."
+        },
+        {
+          "title": "Design & Code",
+          "text": "Interfaces and APIs are shaped together, from the first screen to the last query."
+        },
+        {
+          "title": "Ship",
+          "text": "Production releases to the web, App Store and Google Play, with payments that hold up."
+        },
+        {
+          "title": "Measure",
+          "text": "Performance, errors and conversion tell me what to keep, fix or cut next."
+        }
+      ]
+    },
+    "services": {
+      "tag": "// SERVICES",
+      "heading": "How can I help you?"
+    },
+    "work": {
+      "tag": "// SELECTED WORK",
+      "heading": "Selected work.",
+      "all": "All projects",
+      "open": "View project",
+      "logos": "Shipped with"
+    },
+    "playground": {
+      "tag": "// PLAYGROUND",
+      "heading": "Everything in its place. Mostly.",
+      "hint": "Drag anything to make a mess.",
+      "tidy": "Tidy up",
+      "mess": "Make a mess"
+    },
+    "cta": {
+      "heading": "Let's start!"
+    },
+    "footer": {
+      "made": "Designed & coded with love, on Lagos & Riyadh time.",
+      "menu": "Menu",
+      "socials": "Socials",
+      "pages": "Website"
     }
   }
 }

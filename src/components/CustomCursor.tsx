@@ -103,7 +103,7 @@ export default function CustomCursor() {
       }}
     >
       <span
-        className="absolute block h-2.5 w-2.5 rounded-full bg-[#111214] border border-white/20 transition-[transform,opacity] duration-200"
+        className="absolute block h-2.5 w-2.5 rounded-full bg-[#121212] border border-white/20 transition-[transform,opacity] duration-200"
         style={{
           opacity: hasLabel ? 0 : 1,
           transform: `translate3d(14px, 14px, 0) translate(-50%, -50%) scale(${
@@ -112,7 +112,7 @@ export default function CustomCursor() {
         }}
       />
       <span
-        className="absolute flex items-center justify-center rounded-full bg-[#111214] text-[#F5F4F0] shadow-lg border border-white/15 px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-wider whitespace-nowrap font-display transition-[transform,opacity] duration-200"
+        className="absolute flex items-center justify-center rounded-full bg-[#121212] text-[#F5F4F0] shadow-lg border border-white/15 px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-wider whitespace-nowrap font-display transition-[transform,opacity] duration-200"
         style={{
           opacity: hasLabel ? 1 : 0,
           transform: `translate3d(18px, 18px, 0) translate(-50%, -50%) scale(${

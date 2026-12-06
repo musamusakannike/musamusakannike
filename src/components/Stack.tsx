@@ -1,150 +1,60 @@
 import React from "react";
 import type { Locale, Dictionary } from "@/app/[lang]/dictionaries";
-import Reveal from "./Reveal";
-
-const icons = [
-  (
-    <svg
-      key="1"
-      className="w-6 h-6"
-      fill="none"
-      viewBox="0 0 24 24"
-      stroke="currentColor"
-      strokeWidth="1.9"
-      aria-hidden="true"
-    >
-      <path
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        d="M4 5a1 1 0 011-1h14a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM4 13a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H5a1 1 0 01-1-1v-6zM16 13a1 1 0 011-1h2a1 1 0 011 1v6a1 1 0 01-1 1h-2a1 1 0 01-1-1v-6z"
-      />
-    </svg>
-  ),
-  (
-    <svg
-      key="2"
-      className="w-6 h-6"
-      fill="none"
-      viewBox="0 0 24 24"
-      stroke="currentColor"
-      strokeWidth="1.9"
-      aria-hidden="true"
-    >
-      <path
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"
-      />
-    </svg>
-  ),
-  (
-    <svg
-      key="3"
-      className="w-6 h-6"
-      fill="none"
-      viewBox="0 0 24 24"
-      stroke="currentColor"
-      strokeWidth="1.9"
-      aria-hidden="true"
-    >
-      <path
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        d="M5 12h14M12 5l7 7-7 7"
-      />
-      <path
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        d="M3 5a2 2 0 012-2h14a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V5z"
-      />
-    </svg>
-  ),
-];
+import { SplitWords } from "./SplitWords";
 
 type StackProps = {
   lang: Locale;
   dict: Dictionary["stack"];
+  home: Dictionary["home"];
 };
 
-export default function Stack({ lang, dict }: StackProps) {
+export default function Stack({ lang, dict, home }: StackProps) {
   const isRtl = lang === "ar";
-  const eyebrowLabel = dict.tag.replace(/^\/\/\s*/, "");
-
   return (
-    <section
-      id="stack"
-      className="w-full bg-[#F8F7F4] py-20 lg:py-28 px-5 sm:px-8 lg:px-12 border-b border-[rgba(18,19,22,0.12)]"
-    >
-      <div className="max-w-7xl mx-auto">
-        {/* Section Header */}
-        <div className="flex items-center justify-between border-b border-[rgba(18,19,22,0.12)] pb-4 mb-10 lg:mb-14">
-          <span className="text-xs font-semibold uppercase tracking-[0.14em] text-[#54565B] font-display">
-            02 / {eyebrowLabel}
-          </span>
-          <span className="text-xs font-medium text-[#686B72] hidden sm:inline">
-            {isRtl ? "الهندسة والتخصصات" : "Capabilities"}
-          </span>
-        </div>
-
-        <Reveal>
-          <h2 className="text-[clamp(1.85rem,3.8vw,3.35rem)] font-bold leading-[1.12] tracking-[-0.02em] text-[#121316] font-display mb-12 lg:mb-14">
-            {dict.heading}
+    <section id="stack" className="px-5 py-24 sm:px-8 lg:px-12 lg:py-40">
+      <div className="mx-auto max-w-7xl">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <h2
+            data-anim="words"
+            className="font-display max-w-3xl text-[clamp(2.4rem,6.4vw,6rem)] font-semibold leading-[0.95] tracking-[-0.045em]"
+          >
+            <SplitWords text={home.services.heading} />
           </h2>
-        </Reveal>
-
-        {/* Hairline-Divided Architectural 3-Column Panels (Pure CSS GPU hover/focus-within) */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 rounded-3xl border border-[rgba(18,19,22,0.12)] bg-white overflow-hidden divide-y lg:divide-y-0 lg:divide-x rtl:lg:divide-x-reverse divide-[rgba(18,19,22,0.12)]">
-          {dict.items.map((spec, index) => (
-            <div
-              key={spec.title}
-              className={`group relative flex flex-col justify-between p-7 sm:p-9 transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[#D94126] ${
-                index === 0
-                  ? "bg-[#FFFFFF]"
-                  : "bg-[#FBFBF9] hover:bg-white focus-within:bg-white"
-              }`}
-            >
-              {/* Compositor-only top vermilion bar */}
-              <span
-                aria-hidden="true"
-                className="absolute top-0 inset-x-0 h-[3px] bg-[#D94126] origin-left rtl:origin-right transition-transform duration-300 scale-x-0 group-hover:scale-x-100 group-focus-within:scale-x-100"
-                style={{
-                  transitionTimingFunction: "cubic-bezier(0.22, 1, 0.36, 1)",
-                }}
-              />
-
-              <div>
-                <div className="flex items-center justify-between mb-8">
-                  <span className="text-sm font-bold tabular-nums font-display transition-colors duration-200 text-[#686B72] group-hover:text-[#C2351C] group-focus-within:text-[#C2351C]">
-                    0{index + 1}
-                  </span>
-                  <div className="w-12 h-12 rounded-2xl flex items-center justify-center transition-colors duration-300 bg-[#EFECE6] text-[#121316] group-hover:bg-[#111214] group-hover:text-[#FF6B4A] group-focus-within:bg-[#111214] group-focus-within:text-[#FF6B4A]">
-                    {icons[index % icons.length]}
-                  </div>
-                </div>
-
-                <h3 className="text-xl sm:text-2xl font-bold leading-snug text-[#121316] font-display mb-4">
-                  {spec.title}
-                </h3>
-
-                <p className="text-[#54565B] text-[15px] leading-[1.7] mb-8">
-                  {spec.description}
-                </p>
-              </div>
-
-              {/* Tags */}
-              <div className="flex flex-wrap gap-1.5 pt-5 border-t border-[rgba(18,19,22,0.08)]">
-                {spec.tags.map((tag) => (
-                  <span
-                    key={tag}
-                    className="rounded-full border border-[rgba(18,19,22,0.12)] bg-[#F8F7F4] px-3 py-1 text-[11px] font-semibold text-[#121316]"
-                  >
-                    {tag}
-                  </span>
-                ))}
-              </div>
-            </div>
-          ))}
+          <p className="mono-label text-[var(--brand-deep)]" data-anim="">{home.services.tag}</p>
         </div>
+
+        <ul className="m-0 mt-14 list-none p-0">
+          {dict.items.map((item, i) => (
+            <li
+              key={item.title}
+              data-anim=""
+              style={{ "--d": `${i * 80}ms` } as React.CSSProperties}
+              className="svc-row last:border-b last:border-[var(--line)]"
+            >
+              <div className="grid items-start gap-5 px-2 py-8 sm:px-6 sm:py-10 lg:grid-cols-12 lg:gap-8 lg:py-12">
+                <span className="svc-num mono-label text-[var(--ink-muted)] transition-colors lg:col-span-1 lg:pt-4">
+                  0{i + 1}
+                </span>
+                <h3 className="svc-title font-display text-[clamp(1.7rem,3.6vw,3.4rem)] font-semibold leading-[1.02] tracking-[-0.035em] lg:col-span-6">
+                  {item.title}
+                </h3>
+                <div className="lg:col-span-5">
+                  <p className="svc-desc text-[var(--ink-secondary)] transition-colors text-base leading-relaxed sm:text-lg">
+                    {item.description}
+                  </p>
+                  <ul className="m-0 mt-5 flex list-none flex-wrap gap-2 p-0">
+                    {item.tags.map((tag) => (
+                      <li key={tag} className="mono-label rounded-full border border-current/25 px-3 py-1.5 text-[0.62rem] opacity-80">
+                        {tag}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            </li>
+          ))}
+        </ul>
+        <span className="sr-only">{isRtl ? "الخدمات" : "Services"}</span>
       </div>
     </section>
   );

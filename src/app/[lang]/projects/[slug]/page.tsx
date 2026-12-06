@@ -174,7 +174,7 @@ export default async function ProjectPage({ params }: Props) {
 
       <main
         id="main-content"
-        className="min-h-screen bg-[#F8F7F4] text-[#121316] pt-24 sm:pt-28"
+        className="min-h-screen bg-[#F6F6F3] text-[#141414] pt-24 sm:pt-28"
       >
         <article className="py-12 lg:py-20 px-5 sm:px-8 lg:px-12">
           <div className="max-w-5xl mx-auto">
@@ -185,34 +185,34 @@ export default async function ProjectPage({ params }: Props) {
             >
               <Link
                 href={`/${lang}`}
-                className="hover:text-[#C2351C] transition-colors"
+                className="hover:text-[#D9420A] transition-colors"
               >
                 {dict.projects.breadcrumbHome}
               </Link>
               <span aria-hidden="true">/</span>
               <Link
                 href={`/${lang}/projects`}
-                className="hover:text-[#C2351C] transition-colors"
+                className="hover:text-[#D9420A] transition-colors"
               >
                 {dict.projects.breadcrumbProjects}
               </Link>
               <span aria-hidden="true">/</span>
-              <span className="text-[#121316]">{localized.name}</span>
+              <span className="text-[#141414]">{localized.name}</span>
             </nav>
 
             {/* Editorial Header */}
             <div className="mb-10 lg:mb-12">
-              <div className="inline-flex items-center gap-2.5 rounded-full border border-[rgba(18,19,22,0.12)] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#C2351C] mb-5 font-display">
+              <div className="inline-flex items-center gap-2.5 rounded-full border border-[rgba(18,19,22,0.12)] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#D9420A] mb-5 font-display">
                 <span>{localized.role}</span>
                 <span aria-hidden="true" className="text-[#686B72]">
                   ·
                 </span>
-                <span className="text-[#121316] tabular-nums">
+                <span className="text-[#141414] tabular-nums">
                   {localized.year}
                 </span>
               </div>
 
-              <h1 className="text-[clamp(2.25rem,5.2vw,4.25rem)] font-bold leading-[1.06] tracking-[-0.025em] text-[#121316] font-display">
+              <h1 className="text-[clamp(2.25rem,5.2vw,4.25rem)] font-bold leading-[1.06] tracking-[-0.025em] text-[#141414] font-display">
                 {localized.name}
               </h1>
               <p className="text-[#54565B] text-[clamp(1.05rem,1.4vw,1.3rem)] font-medium mt-3 max-w-2xl">
@@ -240,7 +240,7 @@ export default async function ProjectPage({ params }: Props) {
                     <span className="block text-[11px] font-semibold uppercase tracking-widest text-[#686B72] mb-1 font-display">
                       {isRtl ? "الدور" : "Role"}
                     </span>
-                    <p className="text-sm font-semibold text-[#121316]">
+                    <p className="text-sm font-semibold text-[#141414]">
                       {localized.role}
                     </p>
                   </div>
@@ -249,7 +249,7 @@ export default async function ProjectPage({ params }: Props) {
                     <span className="block text-[11px] font-semibold uppercase tracking-widest text-[#686B72] mb-1 font-display">
                       {isRtl ? "السنة" : "Year"}
                     </span>
-                    <p className="text-sm font-semibold text-[#121316] tabular-nums">
+                    <p className="text-sm font-semibold text-[#141414] tabular-nums">
                       {localized.year}
                     </p>
                   </div>
@@ -262,7 +262,7 @@ export default async function ProjectPage({ params }: Props) {
                       {localized.tags.map((tag) => (
                         <span
                           key={tag}
-                          className="rounded-full border border-[rgba(18,19,22,0.12)] bg-[#F8F7F4] px-2.5 py-1 text-[11px] font-medium text-[#121316]"
+                          className="rounded-full border border-[rgba(18,19,22,0.12)] bg-[#F6F6F3] px-2.5 py-1 text-[11px] font-medium text-[#141414]"
                         >
                           {tag}
                         </span>
@@ -280,8 +280,8 @@ export default async function ProjectPage({ params }: Props) {
                         rel="noopener noreferrer"
                         className={`w-full inline-flex items-center justify-center rounded-full px-6 py-3 text-xs sm:text-sm font-semibold transition-colors duration-200 font-display ${
                           i === 0
-                            ? "bg-[#111214] hover:bg-[#D94126] text-[#F5F4F0]"
-                            : "border border-[rgba(18,19,22,0.2)] bg-white hover:border-[#121316] text-[#121316]"
+                            ? "bg-[#121212] hover:bg-[#FF5A1F] text-[#F5F4F0]"
+                            : "border border-[rgba(18,19,22,0.2)] bg-white hover:border-[#141414] text-[#141414]"
                         }`}
                       >
                         <span>{link.label}</span>
@@ -308,24 +308,24 @@ export default async function ProjectPage({ params }: Props) {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 py-10 border-b border-[rgba(18,19,22,0.12)]">
               <Link
                 href={`/${lang}/projects/${prevProject.slug}`}
-                className="group rounded-2xl bg-white border border-[rgba(18,19,22,0.12)] hover:border-[#121316] p-6 transition-colors"
+                className="group rounded-2xl bg-white border border-[rgba(18,19,22,0.12)] hover:border-[#141414] p-6 transition-colors"
               >
                 <span className="block text-[11px] font-semibold uppercase tracking-widest text-[#686B72] mb-2 font-display">
                   {isRtl ? "→" : "←"} {dict.projects.prevProject}
                 </span>
-                <span className="block text-lg font-bold text-[#121316] group-hover:text-[#C2351C] transition-colors font-display">
+                <span className="block text-lg font-bold text-[#141414] group-hover:text-[#D9420A] transition-colors font-display">
                   {prevLocalized.name}
                 </span>
               </Link>
 
               <Link
                 href={`/${lang}/projects/${nextProject.slug}`}
-                className="group rounded-2xl bg-white border border-[rgba(18,19,22,0.12)] hover:border-[#121316] p-6 text-end transition-colors"
+                className="group rounded-2xl bg-white border border-[rgba(18,19,22,0.12)] hover:border-[#141414] p-6 text-end transition-colors"
               >
                 <span className="block text-[11px] font-semibold uppercase tracking-widest text-[#686B72] mb-2 font-display">
                   {dict.projects.nextProject} {isRtl ? "←" : "→"}
                 </span>
-                <span className="block text-lg font-bold text-[#121316] group-hover:text-[#C2351C] transition-colors font-display">
+                <span className="block text-lg font-bold text-[#141414] group-hover:text-[#D9420A] transition-colors font-display">
                   {nextLocalized.name}
                 </span>
               </Link>
@@ -335,7 +335,7 @@ export default async function ProjectPage({ params }: Props) {
             <div className="pt-8">
               <Link
                 href={`/${lang}/projects`}
-                className="inline-flex items-center font-semibold text-sm text-[#121316] hover:text-[#C2351C] transition-colors font-display"
+                className="inline-flex items-center font-semibold text-sm text-[#141414] hover:text-[#D9420A] transition-colors font-display"
               >
                 {dict.projects.backToProjects}
               </Link>

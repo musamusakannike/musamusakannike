@@ -1,40 +1,39 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import Magnetic from "./Magnetic";
 import useCopyToClipboard from "@/lib/use-copy-to-clipboard";
 
-export function CTACopyEmailButton({
+export function CopyEmailButton({
   email,
-  copyLabel,
+  label,
   copiedLabel,
+  variant = "dark",
 }: {
   email: string;
-  copyLabel: string;
+  label: string;
   copiedLabel: string;
+  variant?: "dark" | "link";
 }) {
   const { copied, copy } = useCopyToClipboard(email);
+  const styles =
+    variant === "dark"
+      ? "btn3d btn3d-light"
+      : "mono-label inline-flex items-center gap-2 text-[var(--ink)] link-u";
 
   return (
-    <Magnetic>
-      <button
-        type="button"
-        onClick={() => void copy()}
-        aria-label={copied ? copiedLabel : `${copyLabel}: ${email}`}
-        className="inline-flex items-center justify-center gap-2 rounded-full border border-white/20 bg-white/5 hover:bg-white/10 text-[#F5F4F0] font-semibold text-xs sm:text-sm px-6 py-4 transition-colors duration-200 font-display"
-      >
-        <span
-          className={`h-1.5 w-1.5 rounded-full ${
-            copied ? "bg-emerald-400" : "bg-[#FF6B4A]"
-          }`}
-        />
-        <span dir="ltr" aria-live="polite">{copied ? copiedLabel : email}</span>
-      </button>
-    </Magnetic>
+    <button
+      type="button"
+      onClick={() => void copy()}
+      aria-label={copied ? copiedLabel : `${label}: ${email}`}
+      className={styles}
+    >
+      <span className={`h-1.5 w-1.5 rounded-full ${copied ? "bg-emerald-500" : "bg-[var(--brand)]"}`} />
+      <span aria-live="polite">{copied ? copiedLabel : variant === "dark" ? email : label}</span>
+    </button>
   );
 }
 
-export function CTATimezoneCard({
+export function TimezoneCard({
   timezoneTitle,
   lagosLabel,
   riyadhLabel,
@@ -43,83 +42,55 @@ export function CTATimezoneCard({
   lagosLabel: string;
   riyadhLabel: string;
 }) {
-  const [times, setTimes] = useState<{ lagos: string; riyadh: string }>({
-    lagos: "UTC+1",
-    riyadh: "UTC+3",
-  });
-  const clockRef = useRef<HTMLDivElement>(null);
+  const [times, setTimes] = useState({ lagos: "--:--", riyadh: "--:--" });
+  const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const el = clockRef.current;
+    const el = ref.current;
     if (!el) return;
-
-    const updateTimes = () => {
+    const tick = () => {
       try {
         const now = new Date();
         const fmt = (tz: string) =>
-          new Intl.DateTimeFormat("en-GB", {
-            timeZone: tz,
-            hour: "2-digit",
-            minute: "2-digit",
-            hour12: false,
-          }).format(now);
-        setTimes({
-          lagos: fmt("Africa/Lagos"),
-          riyadh: fmt("Asia/Riyadh"),
-        });
+          new Intl.DateTimeFormat("en-GB", { timeZone: tz, hour: "2-digit", minute: "2-digit", hour12: false }).format(now);
+        setTimes({ lagos: fmt("Africa/Lagos"), riyadh: fmt("Asia/Riyadh") });
       } catch {
-        // fallback if Intl timezone unavailable
+        /* keep placeholder */
       }
     };
-
-    let intervalId: number | null = null;
-    const observer = new IntersectionObserver(
+    let id: number | null = null;
+    const io = new IntersectionObserver(
       (entries) => {
-        const isVisible = entries.some((entry) => entry.isIntersecting);
-        if (isVisible) {
-          updateTimes();
-          if (intervalId === null) {
-            intervalId = window.setInterval(updateTimes, 30_000);
-          }
-        } else if (intervalId !== null) {
-          window.clearInterval(intervalId);
-          intervalId = null;
+        if (entries.some((e) => e.isIntersecting)) {
+          tick();
+          if (id === null) id = window.setInterval(tick, 30_000);
+        } else if (id !== null) {
+          window.clearInterval(id);
+          id = null;
         }
       },
       { rootMargin: "200px" }
     );
-
-    observer.observe(el);
+    io.observe(el);
     return () => {
-      observer.disconnect();
-      if (intervalId !== null) window.clearInterval(intervalId);
+      io.disconnect();
+      if (id !== null) window.clearInterval(id);
     };
   }, []);
 
   return (
-    <div ref={clockRef} className="rounded-3xl border border-white/12 bg-[#1B1D20] p-6">
-      <span className="block text-[11px] font-semibold uppercase tracking-[0.14em] text-[#A8AAB0] mb-4 font-display">
-        {timezoneTitle}
-      </span>
+    <div ref={ref} className="rounded-3xl border border-white/12 bg-[#1c1c1c] p-6">
+      <span className="mono-label mb-4 block text-[#a3a39d]">{timezoneTitle}</span>
       <div className="grid grid-cols-2 gap-3">
-        <div className="rounded-2xl bg-white/[0.04] border border-white/10 p-4">
-          <span className="block text-xs text-[#A8AAB0] mb-1">{lagosLabel}</span>
-          <span
-            className="text-2xl font-bold text-[#F5F4F0] tabular-nums font-display"
-            dir="ltr"
-          >
-            {times.lagos}
-          </span>
-        </div>
-        <div className="rounded-2xl bg-white/[0.04] border border-white/10 p-4">
-          <span className="block text-xs text-[#A8AAB0] mb-1">{riyadhLabel}</span>
-          <span
-            className="text-2xl font-bold text-[#F5F4F0] tabular-nums font-display"
-            dir="ltr"
-          >
-            {times.riyadh}
-          </span>
-        </div>
+        {[
+          [lagosLabel, times.lagos],
+          [riyadhLabel, times.riyadh],
+        ].map(([l, t]) => (
+          <div key={l} className="rounded-2xl border border-white/10 bg-white/[0.04] p-4">
+            <span className="mb-1 block text-xs text-[#a3a39d]">{l}</span>
+            <span dir="ltr" className="font-display text-3xl font-semibold tabular-nums text-[#f6f6f3]">{t}</span>
+          </div>
+        ))}
       </div>
     </div>
   );
