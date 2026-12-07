@@ -71,7 +71,7 @@ export async function generateMetadata({
       description,
       images: [
         {
-          url: "/profile.jpg",
+          url: "/profile.jpeg",
           width: 1200,
           height: 1500,
           alt: isArabic
@@ -84,7 +84,7 @@ export async function generateMetadata({
       card: "summary_large_image",
       title,
       description,
-      images: ["/profile.jpg"],
+      images: ["/profile.jpeg"],
     },
   };
 }
@@ -125,7 +125,7 @@ export default async function ProjectsPage({ params, searchParams }: Props) {
   const eyebrowLabel = dict.projects.allWorkTag.replace(/^\/\/\s*/, "");
 
   const displayedProjects = projectsData.filter(
-    (p) => currentTrack === "all" || p.tracks.includes(currentTrack)
+    (p) => currentTrack === "all" || p.tracks.includes(currentTrack),
   );
 
   const breadcrumbJsonLd = {
@@ -191,7 +191,10 @@ export default async function ProjectsPage({ params, searchParams }: Props) {
 
             <div className="mb-10 lg:mb-12">
               <span className="inline-flex items-center gap-2 text-xs font-semibold tracking-[0.14em] uppercase text-[#D9420A] mb-3 font-display">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#FF5A1F]" aria-hidden="true" />
+                <span
+                  className="h-1.5 w-1.5 rounded-full bg-[#FF5A1F]"
+                  aria-hidden="true"
+                />
                 {eyebrowLabel}
               </span>
               <h1 className="text-[clamp(2.25rem,5vw,4rem)] font-bold leading-[1.08] tracking-[-0.025em] text-[#141414] font-display">
@@ -207,7 +210,7 @@ export default async function ProjectsPage({ params, searchParams }: Props) {
               {TRACK_LIST.map((t) => {
                 const isActive = currentTrack === t.id;
                 const count = projectsData.filter(
-                  (p) => t.id === "all" || p.tracks.includes(t.id)
+                  (p) => t.id === "all" || p.tracks.includes(t.id),
                 ).length;
                 const href =
                   t.id === "all"
@@ -263,7 +266,8 @@ export default async function ProjectsPage({ params, searchParams }: Props) {
                           className="object-contain p-3 sm:p-4 transition-transform duration-500 group-hover:scale-[1.03]"
                         />
                         <span className="absolute top-3 start-3 rounded-full bg-[#121212]/85 text-[#F5F4F0] px-2.5 py-1 text-[11px] font-semibold tabular-nums font-display">
-                          {String(index + 1).padStart(2, "0")} · {localized.year}
+                          {String(index + 1).padStart(2, "0")} ·{" "}
+                          {localized.year}
                         </span>
                       </Link>
 

@@ -122,7 +122,7 @@ export default async function RootLayout({ children, params }: LayoutProps) {
     name: "Musa Musa Kannike",
     alternateName: isRtl ? "كودياك" : "Codiac",
     url: `${SITE_URL}/${lang}`,
-    image: `${SITE_URL}/profile.jpg`,
+    image: `${SITE_URL}/profile.jpeg`,
     jobTitle: isRtl
       ? "مطور فل ستاك للويب وتطبيقات الجوال"
       : "Fullstack Web & Mobile App Developer",
@@ -149,9 +149,7 @@ export default async function RootLayout({ children, params }: LayoutProps) {
     "@type": "WebSite",
     "@id": `${SITE_URL}/#website`,
     url: `${SITE_URL}/${lang}`,
-    name: isRtl
-      ? "موسى موسى كانيكي — كودياك"
-      : "Musa Musa Kannike — Codiac",
+    name: isRtl ? "موسى موسى كانيكي — كودياك" : "Musa Musa Kannike — Codiac",
     publisher: { "@id": `${SITE_URL}/#person` },
   };
 
@@ -171,11 +169,14 @@ export default async function RootLayout({ children, params }: LayoutProps) {
       className={fontClasses}
       suppressHydrationWarning
     >
-      <body id="top" className="min-h-screen flex flex-col bg-[#F6F6F3] text-[#141414]">
+      <body
+        id="top"
+        className="min-h-screen flex flex-col bg-[#F6F6F3] text-[#141414]"
+      >
         <div aria-hidden="true" className="grain" />
         <script
           dangerouslySetInnerHTML={{
-            __html: `try{var n=navigator,c=n.connection;if(sessionStorage.getItem('codiac_intro_seen')||matchMedia('(prefers-reduced-motion: reduce)').matches||matchMedia('(max-width: 1023px)').matches||!matchMedia('(hover: hover) and (pointer: fine)').matches||n.hardwareConcurrency<4||(n.deviceMemory&&n.deviceMemory<4)||(c&&c.saveData)){document.documentElement.classList.add('intro-skip')}}catch(e){document.documentElement.classList.add('intro-skip')}`, 
+            __html: `try{var n=navigator,c=n.connection;if(sessionStorage.getItem('codiac_intro_seen')||matchMedia('(prefers-reduced-motion: reduce)').matches||matchMedia('(max-width: 1023px)').matches||!matchMedia('(hover: hover) and (pointer: fine)').matches||n.hardwareConcurrency<4||(n.deviceMemory&&n.deviceMemory<4)||(c&&c.saveData)){document.documentElement.classList.add('intro-skip')}}catch(e){document.documentElement.classList.add('intro-skip')}`,
           }}
         />
         <noscript>
@@ -191,7 +192,9 @@ export default async function RootLayout({ children, params }: LayoutProps) {
         />
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(profilePageJsonLd) }}
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(profilePageJsonLd),
+          }}
         />
         <MotionProvider lang={lang as Locale}>{children}</MotionProvider>
       </body>

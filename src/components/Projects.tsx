@@ -27,7 +27,7 @@ type ProjectsProps = {
 
 const SURFACES = ["bg-white", "bg-[var(--tile)]", "bg-[#121212] text-[#f6f6f3]"];
 
-export default function Projects({ lang, dict, home, projects, track = "all" }: ProjectsProps) {
+export default function Projects({ lang, home, projects, track = "all" }: ProjectsProps) {
   const isRtl = lang === "ar";
   const featured = projects.slice(0, 3);
   const trackQuery = track !== "all" ? `?track=${track}` : "";

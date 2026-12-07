@@ -59,14 +59,6 @@ export default function Hero({ lang, dict, home, images }: HeroProps) {
       </div>
 
       <div className="hero-out relative z-10 flex w-full flex-col items-center">
-        <div
-          className="hero-fade mono-label inline-flex items-center gap-2.5 rounded-full border border-[var(--line)] bg-white px-3.5 py-2 text-[var(--ink)]"
-          style={{ "--fd": "300ms" } as React.CSSProperties}
-        >
-          <span className="pulse-dot h-2 w-2 rounded-full bg-[var(--brand)]" />
-          {dict.availableForHire}
-        </div>
-
         <h1
           data-parallax="0.1"
           className="font-display lowercase-display mt-7 max-w-[96vw] text-[clamp(2.35rem,9.3vw,9.25rem)] font-semibold lowercase leading-[0.95] rtl:text-[clamp(2.1rem,7.2vw,7.2rem)] rtl:leading-[1.15] tracking-[-0.045em]"

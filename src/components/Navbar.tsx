@@ -25,6 +25,11 @@ export default function Navbar({ lang, dict, currentTrack = "all" }: NavbarProps
   const [hidden, setHidden] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [active, setActive] = useState("");
+  const [menuPath, setMenuPath] = useState(pathname);
+  if (menuPath !== pathname) {
+    setMenuPath(pathname);
+    setOpen(false);
+  }
   const lastY = useRef(0);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
@@ -114,7 +119,6 @@ export default function Navbar({ lang, dict, currentTrack = "all" }: NavbarProps
     };
   }, [open]);
 
-  useEffect(() => setOpen(false), [pathname]);
 
   const go = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;

@@ -31,7 +31,7 @@ export default function About({ lang, dict, home, copyLabel, copiedLabel }: Abou
           <div data-anim="mask" className="relative aspect-[4/5] w-full overflow-hidden rounded-[28px] bg-[var(--tile)]">
             <div data-parallax="-0.08" className="absolute -inset-y-[9%] inset-x-0">
               <Image
-                src="/profile.jpg"
+                src="/profile.jpeg"
                 alt={isRtl ? "صورة موسى موسى كانيكي" : "Portrait of Musa Musa Kannike"}
                 fill
                 sizes="(min-width: 1024px) 40vw, 92vw"

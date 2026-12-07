@@ -69,6 +69,8 @@ export default function Playground({
   );
 
   useLayoutEffect(() => {
+    // Needs measured chip sizes, so it must run after the first DOM commit.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setPos(layout("mess"));
     setZ(list.map((_, i) => i));
     // eslint-disable-next-line react-hooks/exhaustive-deps
