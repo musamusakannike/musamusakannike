@@ -35,6 +35,9 @@ export default function About({ lang, dict, home, copyLabel, copiedLabel }: Abou
                 alt={isRtl ? "صورة موسى موسى كانيكي" : "Portrait of Musa Musa Kannike"}
                 fill
                 sizes="(min-width: 1024px) 40vw, 92vw"
+                quality={75}
+                loading="lazy"
+                decoding="async"
                 className="object-cover"
               />
             </div>

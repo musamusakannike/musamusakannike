@@ -106,6 +106,9 @@ export default function Projects({ lang, home, projects, track = "all" }: Projec
                       alt={`${p.name} — ${p.tagline}`}
                       fill
                       sizes="(min-width: 1024px) 55vw, 92vw"
+                      quality={75}
+                      loading="lazy"
+                      decoding="async"
                       className="object-cover"
                     />
                   </div>

@@ -33,7 +33,7 @@ export default function MarqueeSection({
       data-marquee-root=""
       className="relative w-full overflow-hidden bg-[#121212] py-5 sm:py-7 select-none"
     >
-      <div className="marquee-skew">
+      <div data-marquee-skew="" className="marquee-skew">
       <div
         data-marquee=""
         data-marquee-state="paused"

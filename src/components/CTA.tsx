@@ -50,8 +50,11 @@ export default function CTA({ lang, dict, home }: CTAProps) {
       <div
         aria-hidden="true"
         data-parallax="0.25"
-        className="pointer-events-none absolute -top-48 start-1/2 h-[28rem] w-[28rem] -translate-x-1/2 rounded-full opacity-40 blur-3xl rtl:translate-x-1/2"
-        style={{ background: "radial-gradient(closest-side, #ff5a1f, transparent)" }}
+        className="pointer-events-none absolute -top-48 start-1/2 h-[34rem] w-[34rem] -translate-x-1/2 rounded-full rtl:translate-x-1/2"
+        style={{
+          background:
+            "radial-gradient(closest-side, rgba(255,90,31,0.34) 0%, rgba(255,90,31,0.12) 48%, transparent 74%)",
+        }}
       />
       <div className="relative mx-auto max-w-7xl">
         <p className="mono-label text-[#ff7a3d]" data-anim="">{dict.tag}</p>

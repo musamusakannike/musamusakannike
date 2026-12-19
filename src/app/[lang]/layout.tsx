@@ -31,6 +31,7 @@ const inter = Inter({
 
 const jetbrainsMono = JetBrains_Mono({
   subsets: ["latin"],
+  weight: "500",
   variable: "--font-mono",
   display: "swap",
   preload: false,
@@ -176,7 +177,7 @@ export default async function RootLayout({ children, params }: LayoutProps) {
         <div aria-hidden="true" className="grain" />
         <script
           dangerouslySetInnerHTML={{
-            __html: `try{var n=navigator,c=n.connection;if(sessionStorage.getItem('codiac_intro_seen')||matchMedia('(prefers-reduced-motion: reduce)').matches||matchMedia('(max-width: 1023px)').matches||!matchMedia('(hover: hover) and (pointer: fine)').matches||n.hardwareConcurrency<4||(n.deviceMemory&&n.deviceMemory<4)||(c&&c.saveData)){document.documentElement.classList.add('intro-skip')}}catch(e){document.documentElement.classList.add('intro-skip')}`,
+            __html: `try{var d=document.documentElement,n=navigator,c=n.connection,r=matchMedia('(prefers-reduced-motion: reduce)').matches,m=matchMedia('(max-width: 1023px)').matches,f=matchMedia('(hover: hover) and (pointer: fine)').matches,s=c&&(c.saveData||c.effectiveType==='slow-2g'||c.effectiveType==='2g'),l=n.hardwareConcurrency<4||(n.deviceMemory&&n.deviceMemory<4)||s||m||!f;d.dataset.motionTier=r?'reduced':l?'lite':'full';if(sessionStorage.getItem('codiac_intro_seen')||r||l){d.classList.add('intro-skip')}}catch(e){document.documentElement.dataset.motionTier='lite';document.documentElement.classList.add('intro-skip')}`,
           }}
         />
         <noscript>

@@ -1,10 +1,16 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useMotion } from "./MotionProvider";
+import { getCursorLabel, subscribeCursorLabel } from "@/lib/cursor-store";
 
 export default function CustomCursor() {
-  const { capabilities, cursorLabel, cursorInteractive } = useMotion();
+  const { capabilities } = useMotion();
+  const cursorLabel = useSyncExternalStore(
+    subscribeCursorLabel,
+    getCursorLabel,
+    () => null
+  );
   const cursorRef = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(false);
 
@@ -107,7 +113,7 @@ export default function CustomCursor() {
         style={{
           opacity: hasLabel ? 0 : 1,
           transform: `translate3d(14px, 14px, 0) translate(-50%, -50%) scale(${
-            hasLabel ? 0.5 : cursorInteractive ? 1.8 : 1
+            hasLabel ? 0.5 : 1
           })`,
         }}
       />

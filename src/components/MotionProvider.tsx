@@ -19,6 +19,7 @@ import {
   startFpsGuard,
   type MotionCapabilities,
 } from "@/lib/motion";
+import { setCursorLabel } from "@/lib/cursor-store";
 import IntroCurtain from "./IntroCurtain";
 
 const CustomCursor = dynamic(() => import("./CustomCursor"), { ssr: false });
@@ -26,20 +27,12 @@ const CustomCursor = dynamic(() => import("./CustomCursor"), { ssr: false });
 type MotionContextValue = {
   capabilities: MotionCapabilities;
   lang: Locale;
-  cursorLabel: string | null;
-  setCursorLabel: (label: string | null) => void;
-  cursorInteractive: boolean;
-  setCursorInteractive: (active: boolean) => void;
   scrollTo: (target: string | number) => void;
 };
 
 const MotionContext = createContext<MotionContextValue>({
   capabilities: DEFAULT_CAPABILITIES,
   lang: "en",
-  cursorLabel: null,
-  setCursorLabel: () => {},
-  cursorInteractive: false,
-  setCursorInteractive: () => {},
   scrollTo: () => {},
 });
 
@@ -57,8 +50,6 @@ export default function MotionProvider({
   const pathname = usePathname();
   const [capabilities, setCapabilities] =
     useState<MotionCapabilities>(DEFAULT_CAPABILITIES);
-  const [cursorLabel, setCursorLabel] = useState<string | null>(null);
-  const [cursorInteractive, setCursorInteractive] = useState(false);
   const [hasNavigated, setHasNavigated] = useState(false);
 
   const lenisRef = useRef<Lenis | null>(null);
@@ -97,7 +88,7 @@ export default function MotionProvider({
     };
   }, []);
 
-  // FPS guard downgrades full -> lite if device struggles
+  // FPS guard downgrades full -> lite if device struggles during scroll or idle
   useEffect(() => {
     if (capabilities.tier !== "full") return;
     return startFpsGuard(() => {
@@ -116,7 +107,7 @@ export default function MotionProvider({
     });
   }, [capabilities.tier]);
 
-  // Dynamically initialize Lenis + GSAP ScrollTrigger on desktop "full" tier after hydration
+  // Lazily initialize Lenis strictly on desktop "full" tier on first wheel or idle
   useEffect(() => {
     if (!capabilities.enableSmoothScroll) {
       if (teardownRef.current) {
@@ -127,20 +118,18 @@ export default function MotionProvider({
     }
 
     let cancelled = false;
+    let started = false;
+    let idleId = 0;
+    let timeoutId = 0;
 
-    const timer = window.setTimeout(async () => {
+    const initLenis = async () => {
+      if (cancelled || started) return;
+      started = true;
+      window.removeEventListener("wheel", onFirstWheel);
+
       try {
-        const [{ default: LenisClass }, gsapMod, stMod] = await Promise.all([
-          import("lenis"),
-          import("gsap"),
-          import("gsap/ScrollTrigger"),
-        ]);
-
+        const { default: LenisClass } = await import("lenis");
         if (cancelled) return;
-
-        const gsap = gsapMod.gsap || gsapMod.default;
-        const ScrollTrigger = stMod.ScrollTrigger || stMod.default;
-        gsap.registerPlugin(ScrollTrigger);
 
         const lenis = new LenisClass({
           duration: 1.15,
@@ -149,29 +138,72 @@ export default function MotionProvider({
         });
         lenisRef.current = lenis;
 
-        const onScroll = () => ScrollTrigger.update();
-        lenis.on("scroll", onScroll);
-
-        const tick = (time: number) => {
-          lenis.raf(time * 1000);
+        let rafId = 0;
+        const raf = (time: number) => {
+          if (cancelled || document.hidden) {
+            rafId = 0;
+            return;
+          }
+          lenis.raf(time);
+          rafId = window.requestAnimationFrame(raf);
         };
-        gsap.ticker.add(tick);
-        gsap.ticker.lagSmoothing(0);
+
+        const startLoop = () => {
+          if (!cancelled && !document.hidden && !rafId) {
+            rafId = window.requestAnimationFrame(raf);
+          }
+        };
+
+        const onVisibility = () => {
+          if (document.hidden) {
+            if (rafId) {
+              window.cancelAnimationFrame(rafId);
+              rafId = 0;
+            }
+          } else {
+            startLoop();
+          }
+        };
+
+        document.addEventListener("visibilitychange", onVisibility);
+        startLoop();
 
         teardownRef.current = () => {
-          gsap.ticker.remove(tick);
-          lenis.off("scroll", onScroll);
+          document.removeEventListener("visibilitychange", onVisibility);
+          if (rafId) {
+            window.cancelAnimationFrame(rafId);
+            rafId = 0;
+          }
           lenis.destroy();
           lenisRef.current = null;
         };
       } catch {
         // Fallback gracefully to native scroll
       }
-    }, 100);
+    };
+
+    const onFirstWheel = () => {
+      void initLenis();
+    };
+
+    window.addEventListener("wheel", onFirstWheel, { passive: true, once: true });
+
+    const ric = window.requestIdleCallback as
+      | ((cb: () => void, opts?: { timeout: number }) => number)
+      | undefined;
+    if (typeof ric === "function") {
+      idleId = ric(() => void initLenis(), { timeout: 1500 });
+    } else {
+      timeoutId = window.setTimeout(() => void initLenis(), 1200);
+    }
 
     return () => {
       cancelled = true;
-      window.clearTimeout(timer);
+      window.removeEventListener("wheel", onFirstWheel);
+      if (idleId && typeof window.cancelIdleCallback === "function") {
+        window.cancelIdleCallback(idleId);
+      }
+      if (timeoutId) window.clearTimeout(timeoutId);
       if (teardownRef.current) {
         teardownRef.current();
         teardownRef.current = null;
@@ -179,29 +211,14 @@ export default function MotionProvider({
     };
   }, [capabilities.enableSmoothScroll]);
 
-  // Handle route change scroll restoration, cursor reset, and ScrollTrigger refresh
+  // Handle route change transition & cursor reset
   useEffect(() => {
     if (prevPathRef.current !== pathname) {
       prevPathRef.current = pathname;
       setHasNavigated(true);
       setCursorLabel(null);
-      setCursorInteractive(false);
-
-      // Next.js handles PUSH scrolling and native Back/Forward restoration.
-      const refreshTimer = window.setTimeout(async () => {
-        if (capabilities.enableScrub) {
-          try {
-            const { ScrollTrigger } = await import("gsap/ScrollTrigger");
-            ScrollTrigger.refresh();
-          } catch {
-            // ignore
-          }
-        }
-      }, 150);
-
-      return () => window.clearTimeout(refreshTimer);
     }
-  }, [pathname, capabilities.enableScrub]);
+  }, [pathname]);
 
   // Single deferred IntersectionObserver for all [data-reveal] Server/Client nodes
   useEffect(() => {
@@ -332,6 +349,8 @@ export default function MotionProvider({
       return;
     }
 
+    if (!document.querySelector("[data-magnetic]")) return;
+
     let activeEl: HTMLElement | null = null;
     let activeRect: DOMRect | null = null;
     let pendingEl: HTMLElement | null = null;
@@ -411,6 +430,7 @@ export default function MotionProvider({
       clearActive();
     };
   }, [
+    pathname,
     capabilities.tier,
     capabilities.isFinePointer,
     capabilities.prefersReducedMotion,
@@ -447,13 +467,9 @@ export default function MotionProvider({
     () => ({
       capabilities,
       lang,
-      cursorLabel,
-      setCursorLabel,
-      cursorInteractive,
-      setCursorInteractive,
       scrollTo,
     }),
-    [capabilities, lang, cursorLabel, cursorInteractive, scrollTo]
+    [capabilities, lang, scrollTo]
   );
 
   return (
