@@ -262,6 +262,8 @@ export default async function ProjectsPage({ params, searchParams }: Props) {
                           alt={`${localized.name} — ${localized.tagline}`}
                           fill
                           preload={index === 0}
+                          quality={75}
+                          decoding="async"
                           sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
                           className="object-contain p-3 sm:p-4 transition-transform duration-500 group-hover:scale-[1.03]"
                         />

@@ -31,6 +31,10 @@ export default function Navbar({ lang, dict, currentTrack = "all" }: NavbarProps
     setOpen(false);
   }
   const lastY = useRef(0);
+  const openRef = useRef(open);
+  useEffect(() => {
+    openRef.current = open;
+  }, [open]);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
 
@@ -57,7 +61,7 @@ export default function Navbar({ lang, dict, currentTrack = "all" }: NavbarProps
       ticking = false;
       const y = window.scrollY;
       setScrolled(y > 24);
-      if (y < 90 || open) setHidden(false);
+      if (y < 90 || openRef.current) setHidden(false);
       else if (y - lastY.current > 10) setHidden(true);
       else if (lastY.current - y > 8) setHidden(false);
       lastY.current = y;
@@ -70,7 +74,7 @@ export default function Navbar({ lang, dict, currentTrack = "all" }: NavbarProps
     };
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
-  }, [open]);
+  }, []);
 
   /* scroll-spy */
   useEffect(() => {
@@ -146,13 +150,13 @@ export default function Navbar({ lang, dict, currentTrack = "all" }: NavbarProps
       <header
         className="fixed inset-x-0 top-0 z-[70] transition-transform duration-500"
         style={{
-          transform: hidden && !capabilities.prefersReducedMotion ? "translate3d(0,-110%,0)" : "translate3d(0,0,0)",
+          transform: hidden && !open && !capabilities.prefersReducedMotion ? "translate3d(0,-110%,0)" : "translate3d(0,0,0)",
           transitionTimingFunction: "cubic-bezier(0.22,1,0.36,1)",
         }}
       >
         <div
-          className={`flex items-center justify-between gap-3 px-5 py-4 transition-[background-color,backdrop-filter,box-shadow] duration-300 sm:px-8 lg:px-12 ${
-            scrolled && !open ? "bg-[var(--bg)]/80 shadow-[0_1px_0_var(--line)] backdrop-blur-md" : ""
+          className={`flex items-center justify-between gap-3 px-5 py-4 transition-[background-color,box-shadow] duration-300 sm:px-8 lg:px-12 ${
+            scrolled && !open ? "nav-scrolled" : ""
           }`}
         >
           <Link

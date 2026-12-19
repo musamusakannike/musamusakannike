@@ -6,7 +6,7 @@ import { SplitWords } from "./SplitWords";
 const GLYPHS: React.ReactNode[] = [
   <g key="0" fill="none" stroke="currentColor" strokeWidth="3">
     {[26, 50, 74, 98].map((r, i) => (
-      <circle key={r} cx="110" cy="110" r={r} opacity={1 - i * 0.2} className="origin-center animate-[pulseRing_2.8s_ease-in-out_infinite]" style={{ animationDelay: `${i * 0.25}s`, transformOrigin: "110px 110px" }} />
+      <circle key={r} cx="110" cy="110" r={r} opacity={1 - i * 0.2} className="process-pulse-ring origin-center" style={{ animationDelay: `${i * 0.25}s`, transformOrigin: "110px 110px" }} />
     ))}
     <circle cx="110" cy="110" r="8" fill="var(--brand)" stroke="none" />
   </g>,
@@ -101,7 +101,8 @@ export default function Process({ home, isRtl }: Props) {
       </div>
       <style>{Array.from({ length: n }, (_, i) =>
         `[data-stage][data-step="${i}"] [data-stepitem="${i}"]{opacity:1;translate:${isRtl ? "-14px" : "14px"} 0}` +
-        `[data-stage][data-step="${i}"] [data-stagepanel="${i}"]{opacity:1;scale:1;translate:0 0;pointer-events:auto}`
+        `[data-stage][data-step="${i}"] [data-stagepanel="${i}"]{opacity:1;scale:1;translate:0 0;pointer-events:auto}` +
+        `html[data-motion-tier="lite"] [data-stage][data-step="${i}"] .stage-bar{transform:scaleX(${((i + 1) / n).toFixed(3)})}`
       ).join("")}</style>
     </section>
   );

@@ -38,19 +38,22 @@ export function detectMotionCapabilities(): MotionCapabilities {
 
   const nav = window.navigator as Navigator & {
     deviceMemory?: number;
-    connection?: { saveData?: boolean };
+    connection?: { saveData?: boolean; effectiveType?: string };
   };
 
   const lowCpu =
     typeof nav.hardwareConcurrency === "number" && nav.hardwareConcurrency < 4;
   const lowMem = typeof nav.deviceMemory === "number" && nav.deviceMemory < 4;
   const saveData = Boolean(nav.connection?.saveData);
+  const slowNet =
+    nav.connection?.effectiveType === "slow-2g" ||
+    nav.connection?.effectiveType === "2g";
   const isFinePointer = window.matchMedia(
     "(hover: hover) and (pointer: fine)"
   ).matches;
   const isDesktop = window.innerWidth >= 1024;
 
-  if (lowCpu || lowMem || saveData || !isFinePointer || !isDesktop) {
+  if (lowCpu || lowMem || saveData || slowNet || !isFinePointer || !isDesktop) {
     return {
       tier: "lite",
       isFinePointer,
@@ -72,45 +75,95 @@ export function detectMotionCapabilities(): MotionCapabilities {
 }
 
 /**
- * Lightweight post-load frame-rate probe: samples 40 animation frames after idle
- * and triggers downgrade callback if median frame time indicates device struggle (>28ms).
+ * Scroll-aware post-load frame-rate probe: samples up to 24 frames during the
+ * first 2 scroll bursts (plus a brief idle check). Downgrades immediately if
+ * median frame time > 28ms or >= 6 frames in a burst exceed 50ms.
  */
 export function startFpsGuard(onDowngrade: () => void): () => void {
   if (typeof window === "undefined") return () => {};
-  let rafId = 0;
-  let timerId = 0;
+
   let active = true;
-  const deltas: number[] = [];
-  let last = 0;
+  let rafId = 0;
+  let idleTimer = 0;
+  let sampling = false;
+  let bursts = 0;
+  let idleDone = false;
+  const maxBursts = 2;
 
-  const sample = (now: number) => {
-    if (!active) return;
-    if (last > 0) {
-      const dt = now - last;
-      if (dt < 200) deltas.push(dt);
+  const stop = () => {
+    active = false;
+    sampling = false;
+    window.removeEventListener("scroll", onScroll);
+    window.clearTimeout(idleTimer);
+    if (rafId) {
+      window.cancelAnimationFrame(rafId);
+      rafId = 0;
     }
-    last = now;
+  };
 
-    if (deltas.length < 40) {
-      rafId = window.requestAnimationFrame(sample);
-    } else {
+  const runBurst = (isScroll: boolean) => {
+    if (!active || sampling || document.hidden) return;
+    sampling = true;
+    const deltas: number[] = [];
+    let jankFrames = 0;
+    let last = 0;
+
+    const sample = (now: number) => {
+      if (!active) return;
+      if (document.hidden) {
+        sampling = false;
+        return;
+      }
+      if (last > 0) {
+        const dt = now - last;
+        if (dt < 200) {
+          deltas.push(dt);
+          if (dt > 50) jankFrames += 1;
+        }
+      }
+      last = now;
+
+      if (jankFrames >= 6) {
+        stop();
+        onDowngrade();
+        return;
+      }
+
+      if (deltas.length < 24) {
+        rafId = window.requestAnimationFrame(sample);
+        return;
+      }
+
+      sampling = false;
       const sorted = [...deltas].sort((a, b) => a - b);
       const median = sorted[Math.floor(sorted.length / 2)];
       if (median > 28) {
+        stop();
         onDowngrade();
+        return;
       }
-    }
+
+      if (isScroll) bursts += 1;
+      if (bursts >= maxBursts && idleDone) {
+        stop();
+      }
+    };
+
+    rafId = window.requestAnimationFrame(sample);
   };
 
-  timerId = window.setTimeout(() => {
-    if (active && !document.hidden) {
-      rafId = window.requestAnimationFrame(sample);
+  const onScroll = () => {
+    if (!active || bursts >= maxBursts) return;
+    runBurst(true);
+  };
+
+  window.addEventListener("scroll", onScroll, { passive: true });
+  idleTimer = window.setTimeout(() => {
+    idleDone = true;
+    if (active && !sampling && !document.hidden) {
+      runBurst(false);
     }
   }, 1500);
 
-  return () => {
-    active = false;
-    window.clearTimeout(timerId);
-    if (rafId) window.cancelAnimationFrame(rafId);
-  };
+  return stop;
 }

@@ -228,6 +228,8 @@ export default async function ProjectPage({ params }: Props) {
                 fill
                 sizes="(max-width: 1024px) 100vw, 1024px"
                 className="object-contain p-4 sm:p-8"
+                quality={80}
+                decoding="async"
                 preload={true}
               />
             </div>

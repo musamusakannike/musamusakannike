@@ -58,7 +58,7 @@ export default function PortfolioView({ lang, rawDict, track }: PortfolioViewPro
         <Process home={dict.home} isRtl={lang === "ar"} />
         <Stack lang={lang} dict={dict.stack} home={dict.home} />
         <Projects lang={lang} dict={dict.projects} home={dict.home} projects={projectSummaries} track={track} />
-        <Playground home={dict.home} items={dict.marquee} />
+        <Playground dict={dict.home.playground} items={dict.marquee} />
         <Experience lang={lang} dict={dict.experience} />
         <Testimonials lang={lang} dict={dict.testimonials} />
         <CTA lang={lang} dict={dict.cta} home={dict.home} />

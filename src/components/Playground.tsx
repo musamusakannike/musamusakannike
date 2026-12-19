@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import type { Dictionary } from "@/app/[lang]/dictionaries";
 
 type Pos = { x: number; y: number; r: number };
@@ -17,10 +17,10 @@ function rng(seed: number) {
 }
 
 export default function Playground({
-  home,
+  dict,
   items,
 }: {
-  home: Dictionary["home"];
+  dict: Dictionary["home"]["playground"];
   items: string[];
 }) {
   const boxRef = useRef<HTMLDivElement>(null);
@@ -29,8 +29,22 @@ export default function Playground({
   const [mode, setMode] = useState<"mess" | "tidy">("mess");
   const [dragging, setDragging] = useState<number | null>(null);
   const [z, setZ] = useState<number[]>([]);
-  const drag = useRef<{ i: number; dx: number; dy: number } | null>(null);
+  const drag = useRef<{
+    i: number;
+    dx: number;
+    dy: number;
+    rectLeft: number;
+    rectTop: number;
+    rectW: number;
+    rectH: number;
+    chipW: number;
+    chipH: number;
+    r: number;
+    x: number;
+    y: number;
+  } | null>(null);
   const zTop = useRef(1);
+  const hasLaidOut = useRef(false);
   const list = items.slice(0, 16);
 
   const layout = useCallback(
@@ -68,11 +82,34 @@ export default function Playground({
     [list]
   );
 
-  useLayoutEffect(() => {
-    // Needs measured chip sizes, so it must run after the first DOM commit.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setPos(layout("mess"));
-    setZ(list.map((_, i) => i));
+  // Defer initial measurement until user scrolls near #play (no forced mount layout)
+  useEffect(() => {
+    const box = boxRef.current;
+    if (!box) return;
+
+    const init = () => {
+      if (hasLaidOut.current) return;
+      hasLaidOut.current = true;
+      setPos(layout("mess"));
+      setZ(list.map((_, i) => i));
+    };
+
+    if (typeof IntersectionObserver !== "function") {
+      init();
+      return;
+    }
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          init();
+          io.disconnect();
+        }
+      },
+      { rootMargin: "300px 0px" }
+    );
+    io.observe(box);
+    return () => io.disconnect();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -82,6 +119,7 @@ export default function Playground({
     let t = 0;
     let lastW = box.clientWidth;
     const ro = new ResizeObserver(() => {
+      if (!hasLaidOut.current) return;
       if (box.clientWidth === lastW) return;
       lastW = box.clientWidth;
       window.clearTimeout(t);
@@ -95,6 +133,7 @@ export default function Playground({
   }, [layout, mode]);
 
   const toggle = () => {
+    hasLaidOut.current = true;
     const next = mode === "mess" ? "tidy" : "mess";
     setMode(next);
     setPos(layout(next));
@@ -102,10 +141,25 @@ export default function Playground({
 
   const onDown = (e: React.PointerEvent<HTMLButtonElement>, i: number) => {
     const box = boxRef.current;
-    if (!box) return;
+    const current = pos[i];
+    if (!box || !current) return;
     e.currentTarget.setPointerCapture(e.pointerId);
     const rect = box.getBoundingClientRect();
-    drag.current = { i, dx: e.clientX - rect.left - pos[i].x, dy: e.clientY - rect.top - pos[i].y };
+    const el = chipRefs.current[i];
+    drag.current = {
+      i,
+      dx: e.clientX - rect.left - current.x,
+      dy: e.clientY - rect.top - current.y,
+      rectLeft: rect.left,
+      rectTop: rect.top,
+      rectW: rect.width,
+      rectH: rect.height,
+      chipW: el?.offsetWidth ?? 100,
+      chipH: el?.offsetHeight ?? 40,
+      r: current.r,
+      x: current.x,
+      y: current.y,
+    };
     zTop.current += 1;
     setZ((prev) => prev.map((v, k) => (k === i ? zTop.current : v)));
     setDragging(i);
@@ -113,20 +167,25 @@ export default function Playground({
 
   const onMove = (e: React.PointerEvent<HTMLButtonElement>) => {
     const d = drag.current;
-    const box = boxRef.current;
-    if (!d || !box) return;
-    const rect = box.getBoundingClientRect();
+    if (!d) return;
     const el = chipRefs.current[d.i];
-    const w = el?.offsetWidth ?? 100;
-    const h = el?.offsetHeight ?? 40;
-    const x = Math.min(Math.max(e.clientX - rect.left - d.dx, 0), rect.width - w);
-    const y = Math.min(Math.max(e.clientY - rect.top - d.dy, 0), rect.height - h);
-    setPos((prev) => prev.map((p, k) => (k === d.i ? { ...p, x, y } : p)));
+    if (!el) return;
+    const x = Math.min(Math.max(e.clientX - d.rectLeft - d.dx, 0), d.rectW - d.chipW);
+    const y = Math.min(Math.max(e.clientY - d.rectTop - d.dy, 0), d.rectH - d.chipH);
+    d.x = x;
+    d.y = y;
+    el.style.transform = `translate3d(${x}px, ${y}px, 0) rotate(${d.r}deg)`;
   };
 
   const onUp = () => {
+    const d = drag.current;
     drag.current = null;
     setDragging(null);
+    if (d) {
+      setPos((prev) =>
+        prev.map((p, k) => (k === d.i ? { ...p, x: d.x, y: d.y } : p))
+      );
+    }
   };
 
   const ready = pos.length === list.length;
@@ -136,18 +195,18 @@ export default function Playground({
       <div className="mx-auto max-w-7xl">
         <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="mono-label text-[var(--brand-deep)]" data-anim="">{home.playground.tag}</p>
+            <p className="mono-label text-[var(--brand-deep)]" data-anim="">{dict.tag}</p>
             <h2
               data-anim=""
               className="font-display mt-4 max-w-3xl text-[clamp(2.2rem,5.6vw,5.25rem)] font-semibold leading-[0.97] tracking-[-0.045em]"
             >
-              {home.playground.heading}
+              {dict.heading}
             </h2>
           </div>
           <div className="flex items-center gap-4">
-            <p className="mono-label hidden text-[var(--ink-muted)] sm:block">{home.playground.hint}</p>
+            <p className="mono-label hidden text-[var(--ink-muted)] sm:block">{dict.hint}</p>
             <button type="button" onClick={toggle} className="btn3d btn3d-dark btn3d-sm">
-              {mode === "mess" ? home.playground.tidy : home.playground.mess}
+              {mode === "mess" ? dict.tidy : dict.mess}
             </button>
           </div>
         </div>
@@ -197,7 +256,7 @@ export default function Playground({
             })}
           </ul>
         </div>
-        <p className="mono-label mt-4 text-[var(--ink-muted)] sm:hidden">{home.playground.hint}</p>
+        <p className="mono-label mt-4 text-[var(--ink-muted)] sm:hidden">{dict.hint}</p>
       </div>
     </section>
   );
