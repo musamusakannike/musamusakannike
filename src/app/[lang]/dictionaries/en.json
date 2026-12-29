@@ -38,7 +38,7 @@
     "skipToContent": "Skip to content"
   },
   "hero": {
-    "badge": "SOFTWARE DEVELOPER AT CLOUDSTECH, AFRICLANA & 360GADGETS — CODIAC",
+    "badge": "SOFTWARE DEVELOPER AT CLOUDSTECH, AFRICLANA & 360GADGETSAFRICA — CODIAC",
     "titleLine1": "I AM",
     "titleLine2": "MUSA MUSA",
     "titleLine3": "KANNIKE.",
@@ -220,7 +220,7 @@
       },
       {
         "role": "Fullstack Web & Mobile Developer",
-        "company": "360Gadgets Africa",
+        "company": "360GadgetsAfrica",
         "period": "Apr 2025 – Present",
         "type": "Current",
         "typeLabel": "Current",
@@ -295,7 +295,7 @@
       {
         "quote": "Musa is one of the most dependable engineers I've worked with. He built our entire e-commerce platform and mobile apps with exceptional attention to detail. His knowledge of React Native, Next.js, and payment integrations is top-notch. The Paystack and Flutterwave integrations he delivered were flawless. I highly recommend him.",
         "name": "Abdulrahman Habeeb",
-        "title": "CEO, 360Gadgets Africa",
+        "title": "CEO, 360GadgetsAfrica",
         "initials": "AH",
         "accent": "var(--color-primary)"
       },
@@ -416,11 +416,11 @@
       ]
     },
     "360gadgets-africa": {
-      "name": "360Gadgets Africa",
+      "name": "360GadgetsAfrica",
       "tagline": "E-commerce & Instant Digital Services Platform",
       "description": "Commerce and instant digital services with multi-gateway payment failover and automated top-up delivery.",
       "detail": [
-        "360Gadgets Africa is an omnichannel commerce platform providing consumer electronics alongside high-frequency digital services including instant airtime and data subscriptions (VTU). As Lead Fullstack & Mobile Developer, I bridged the gap between commercial strategy and engineering execution across mobile (React Native), web (Next.js), and backend micro-services.",
+        "360GadgetsAfrica is an omnichannel commerce platform providing consumer electronics alongside high-frequency digital services including instant airtime and data subscriptions (VTU). As Lead Fullstack & Mobile Developer, I bridged the gap between commercial strategy and engineering execution across mobile (React Native), web (Next.js), and backend micro-services.",
         "A primary product bottleneck was payment abandonment. To address this, I architected dual-gateway integration with Paystack and Flutterwave featuring intelligent fallback logic, reducing failed checkouts and boosting transaction completion rates. On the backend, I designed transactional workflows in Node.js and MongoDB to automate digital service dispatch within seconds.",
         "The product shipped concurrently to the Google Play Store, Apple App Store, and responsive web, establishing a scalable foundation that drove reliable revenue across both physical merchandise and recurring digital top-ups."
       ],
@@ -606,7 +606,7 @@
     }
   },
   "home": {
-    "subline": "at Cloudstech, Africlana & 360Gadgets — building fast, scalable digital products.",
+    "subline": "at Cloudstech, Africlana & 360GadgetsAfrica — building fast, scalable digital products.",
     "thatsMe": "Web, mobile & cloud — from first sketch to production.",
     "scroll": "Scroll",
     "intro": {
