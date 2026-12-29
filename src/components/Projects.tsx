@@ -14,6 +14,8 @@ export type PortfolioProject = ProjectSummaryItem & {
   id: number;
   slug: string;
   image: string;
+  width: number;
+  height: number;
   tracks: PortfolioTrack[];
 };
 
@@ -29,7 +31,7 @@ const SURFACES = ["bg-white", "bg-[var(--tile)]", "bg-[#121212] text-[#f6f6f3]"]
 
 export default function Projects({ lang, home, projects, track = "all" }: ProjectsProps) {
   const isRtl = lang === "ar";
-  const featured = projects.slice(0, 3);
+  const featured = projects.slice(0, 4);
   const trackQuery = track !== "all" ? `?track=${track}` : "";
   const detailHref = (slug: string) => `/${lang}/projects/${slug}`;
 
@@ -62,9 +64,9 @@ export default function Projects({ lang, home, projects, track = "all" }: Projec
                   prefetch={false}
                   data-cursor={home.work.open}
                   aria-label={`${home.work.open}: ${p.name}`}
-                  className="grid min-h-[34rem] gap-8 p-5 sm:p-8 lg:min-h-[32rem] lg:grid-cols-12 lg:gap-12 lg:p-12"
+                  className="grid items-center gap-6 p-5 sm:gap-8 sm:p-8 lg:min-h-[30rem] lg:grid-cols-12 lg:gap-10 lg:p-10"
                 >
-                  <div className="flex flex-col justify-between gap-8 lg:col-span-5">
+                  <div className="flex flex-col justify-between gap-6 lg:col-span-5 lg:h-full">
                     <div>
                       <div className="flex items-center gap-4">
                         <span className="font-display text-6xl font-semibold leading-none tracking-tighter text-[var(--brand)] sm:text-7xl">
@@ -100,16 +102,23 @@ export default function Projects({ lang, home, projects, track = "all" }: Projec
                     </div>
                   </div>
 
-                  <div className="relative min-h-[18rem] overflow-hidden rounded-[22px] bg-[var(--tile)] lg:col-span-7 lg:min-h-0">
+                  <div
+                    className={`flex items-center justify-center overflow-hidden rounded-[22px] p-2.5 sm:p-4 lg:col-span-7 ${
+                      dark
+                        ? "bg-white/[0.06] ring-1 ring-white/10"
+                        : "bg-[var(--bg)] ring-1 ring-black/5"
+                    }`}
+                  >
                     <Image
                       src={p.image}
                       alt={`${p.name} — ${p.tagline}`}
-                      fill
+                      width={p.width}
+                      height={p.height}
                       sizes="(min-width: 1024px) 55vw, 92vw"
-                      quality={75}
+                      quality={80}
                       loading="lazy"
                       decoding="async"
-                      className="object-cover"
+                      className="h-auto max-h-[28rem] w-full rounded-[14px] object-contain"
                     />
                   </div>
                 </Link>

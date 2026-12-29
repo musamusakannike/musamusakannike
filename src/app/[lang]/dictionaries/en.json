@@ -38,7 +38,7 @@
     "skipToContent": "Skip to content"
   },
   "hero": {
-    "badge": "SOFTWARE DEVELOPER AT CLOUDSTECH — CODIAC",
+    "badge": "SOFTWARE DEVELOPER AT CLOUDSTECH, AFRICLANA & 360GADGETS — CODIAC",
     "titleLine1": "I AM",
     "titleLine2": "MUSA MUSA",
     "titleLine3": "KANNIKE.",
@@ -189,18 +189,18 @@
     "heading": "Work Experience",
     "items": [
       {
-        "role": "Lead Fullstack Developer",
-        "company": "A1 Information Technology",
-        "period": "May 2026 – Aug 2026",
-        "type": "Contract",
-        "typeLabel": "Contract",
-        "description": "Led the 0-to-1 build of a dual portal for repair intake and online training, including curriculum delivery and tuition checkout.",
+        "role": "Fullstack Web & Mobile Developer",
+        "company": "Africlana",
+        "period": "Aug 2026 – Present",
+        "type": "Current",
+        "typeLabel": "Current",
+        "description": "Building and scaling fullstack web and mobile features for a cross-border African marketplace, including multi-currency shopping, verified seller storefronts, and Stripe USD escrow buyer protection.",
         "tags": [
           "Next.js",
+          "React Native",
           "TypeScript",
           "Node.js",
-          "MongoDB",
-          "Fullstack Architecture"
+          "Stripe Escrow"
         ]
       },
       {
@@ -221,9 +221,9 @@
       {
         "role": "Fullstack Web & Mobile Developer",
         "company": "360Gadgets Africa",
-        "period": "Apr 2025 – Jan 2026",
-        "type": "Hybrid",
-        "typeLabel": "Hybrid",
+        "period": "Apr 2025 – Present",
+        "type": "Current",
+        "typeLabel": "Current",
         "description": "Shipped React Native and Next.js features, multi-gateway payment routing, and automated services for instant digital fulfillment.",
         "tags": [
           "React Native",
@@ -232,6 +232,21 @@
           "Paystack",
           "Flutterwave",
           "Checkout UX"
+        ]
+      },
+      {
+        "role": "Lead Fullstack Developer",
+        "company": "A1 Information Technology",
+        "period": "May 2026 – Aug 2026",
+        "type": "Contract",
+        "typeLabel": "Contract",
+        "description": "Led the 0-to-1 build of a dual portal for repair intake and online training, including curriculum delivery and tuition checkout.",
+        "tags": [
+          "Next.js",
+          "TypeScript",
+          "Node.js",
+          "MongoDB",
+          "Fullstack Architecture"
         ]
       },
       {
@@ -338,6 +353,36 @@
     "wordmark": "CODIAC."
   },
   "projectItems": {
+    "africlana": {
+      "name": "Africlana",
+      "tagline": "Global Cross-Border African Marketplace & Export Platform",
+      "description": "A cross-border e-commerce marketplace connecting verified African artisans and merchants with global buyers, powered by Stripe USD escrow protection and multi-currency shopping.",
+      "detail": [
+        "Africlana is a cross-border commerce and export platform built to connect verified African merchants, tailors, and artisans directly with global and diaspora buyers across 30+ countries. Spanning fashion, authentic African food and spices, natural beauty, arts, and home decor, the platform removes traditional friction around cross-border trust and fulfillment.",
+        "As a Fullstack Web & Mobile Developer, I build and maintain end-to-end features across the web marketplace and mobile apps — including category-scoped search and discovery, localized multi-currency pricing displays with USD settlement, verified seller storefronts, and Stripe-powered escrow buyer protection flows that hold funds safely until delivery is confirmed.",
+        "By combining transparent escrow checkout, vetted vendor onboarding, and responsive omnichannel shopping across africlana.com and app.africlana.com, Africlana enables African SMEs to sell globally with enterprise-grade buyer confidence."
+      ],
+      "role": "Fullstack Web & Mobile Developer",
+      "year": "2026",
+      "tags": [
+        "Next.js",
+        "React Native",
+        "TypeScript",
+        "Node.js",
+        "Stripe Escrow",
+        "Fullstack"
+      ],
+      "links": [
+        {
+          "label": "Web App",
+          "href": "https://app.africlana.com/"
+        },
+        {
+          "label": "Website",
+          "href": "https://www.africlana.com/"
+        }
+      ]
+    },
     "terrachow": {
       "name": "Terrachow",
       "tagline": "Nigerian Food Delivery & Logistics Platform",
@@ -561,7 +606,7 @@
     }
   },
   "home": {
-    "subline": "at Cloudstech — building fast, scalable digital products.",
+    "subline": "at Cloudstech, Africlana & 360Gadgets — building fast, scalable digital products.",
     "thatsMe": "Web, mobile & cloud — from first sketch to production.",
     "scroll": "Scroll",
     "intro": {

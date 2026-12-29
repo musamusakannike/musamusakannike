@@ -45,11 +45,12 @@ export default function Footer({
     {
       title: dict.projectsTitle,
       links: [
-        { name: "Terrachow", href: "https://www.terrachow.com/", external: true },
         { name: "360Gadgets Africa", href: "https://360gadgetsafrica.com/", external: true },
+        { name: "Africlana", href: "https://app.africlana.com/", external: true },
+        { name: "Cloudstech", href: "https://www.cloudstech.org/", external: true },
+        { name: "Terrachow", href: "https://www.terrachow.com/", external: true },
         { name: "A1 Info Tech", href: "https://www.a1info.tech/", external: true },
         { name: "GlamConnect", href: "https://glam-sync-mvp.vercel.app/", external: true },
-        { name: "Cloudstech", href: "https://www.cloudstech.org/", external: true },
         { name: "SabiLearn", href: "https://www.sabilearn.online", external: true },
         { name: "Quranic", href: "https://quranic.expo.app", external: true },
       ],

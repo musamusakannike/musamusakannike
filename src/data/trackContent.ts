@@ -75,7 +75,7 @@ export const trackContentEn: Record<PortfolioTrack, TrackContentOverrides> = {
     },
     stackHeading: "Mobile Architecture & Engineering",
     stackIndices: [1, 0, 2],
-    preferredProjects: ["terrachow", "360gadgets-africa", "sabilearn", "glamconnect"],
+    preferredProjects: ["360gadgets-africa", "africlana", "terrachow", "sabilearn"],
   },
   frontend: {
     meta: {
@@ -121,7 +121,7 @@ export const trackContentEn: Record<PortfolioTrack, TrackContentOverrides> = {
     },
     stackHeading: "Frontend Architecture & Interactive UX",
     stackIndices: [0, 1, 2],
-    preferredProjects: ["cloudstech", "a1-information-technology", "sabilearn", "360gadgets-africa"],
+    preferredProjects: ["360gadgets-africa", "africlana", "cloudstech", "terrachow"],
   },
   backend: {
     meta: {
@@ -170,7 +170,7 @@ export const trackContentEn: Record<PortfolioTrack, TrackContentOverrides> = {
     },
     stackHeading: "Backend Infrastructure & Distributed Systems",
     stackIndices: [2, 0, 1],
-    preferredProjects: ["glamconnect", "360gadgets-africa", "a1-information-technology"],
+    preferredProjects: ["360gadgets-africa", "africlana", "glamconnect", "a1-information-technology"],
   },
 };
 
@@ -220,7 +220,7 @@ export const trackContentAr: Record<PortfolioTrack, TrackContentOverrides> = {
     },
     stackHeading: "بنية وهندسة تطبيقات الجوال",
     stackIndices: [1, 0, 2],
-    preferredProjects: ["terrachow", "360gadgets-africa", "sabilearn", "glamconnect"],
+    preferredProjects: ["360gadgets-africa", "africlana", "terrachow", "sabilearn"],
   },
   frontend: {
     meta: {
@@ -266,7 +266,7 @@ export const trackContentAr: Record<PortfolioTrack, TrackContentOverrides> = {
     },
     stackHeading: "تطوير الواجهات الأمامية والتجارب التفاعلية",
     stackIndices: [0, 1, 2],
-    preferredProjects: ["cloudstech", "a1-information-technology", "sabilearn", "360gadgets-africa"],
+    preferredProjects: ["360gadgets-africa", "africlana", "cloudstech", "terrachow"],
   },
   backend: {
     meta: {
@@ -315,7 +315,7 @@ export const trackContentAr: Record<PortfolioTrack, TrackContentOverrides> = {
     },
     stackHeading: "البنية التحتية والأنظمة الموزعة",
     stackIndices: [2, 0, 1],
-    preferredProjects: ["glamconnect", "360gadgets-africa", "a1-information-technology"],
+    preferredProjects: ["360gadgets-africa", "africlana", "glamconnect", "a1-information-technology"],
   },
 };
 

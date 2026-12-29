@@ -19,37 +19,6 @@ export type Project = {
 
 export const projects: Project[] = [
   {
-    id: 1,
-    slug: "terrachow",
-    name: "Terrachow",
-    tagline: "Nigerian Food Delivery & Logistics Platform",
-    description:
-      "An on-demand food delivery platform connecting hungry users with local restaurants across Nigeria. Designed with a mobile-first checkout flow, real-time order tracking, and friction-free payments tuned for Nigerian network conditions.",
-    detail: [
-      "Terrachow is an on-demand food delivery mobile platform connecting everyday consumers with local culinary vendors across Nigeria. As Mobile App Developer, I took full ownership of the customer-facing mobile application built in React Native (Expo), focusing on user discovery, frictionless cart-to-checkout flows, and order placement ergonomics.",
-      "To ensure high retention and customer trust in a market where delivery reliability is paramount, I engineered real-time GPS courier tracking and live status updates from kitchen dispatch to doorstep. I also implemented resilient in-app payment handling tuned for fluctuating mobile networks, providing an intuitive, native-feeling user experience.",
-      "Terrachow was launched to production on both Google Play and the Apple App Store, successfully processing customer orders across multiple Nigerian urban centers.",
-    ],
-    image: "/projects/terrachow.jpg",
-    width: 772,
-    height: 444,
-    tags: ["React Native", "Expo", "Mobile UX", "Mobile Development"],
-    role: "Mobile App Developer",
-    year: "2023",
-    tracks: ["mobile", "frontend"],
-    links: [
-      { label: "Website", href: "https://www.terrachow.com/" },
-      {
-        label: "Play Store",
-        href: "https://play.google.com/store/apps/details?id=com.terrachow.terrachow",
-      },
-      {
-        label: "App Store",
-        href: "https://apps.apple.com/us/app/terrachow/id1587526296",
-      },
-    ],
-  },
-  {
     id: 2,
     slug: "360gadgets-africa",
     name: "360Gadgets Africa",
@@ -73,7 +42,7 @@ export const projects: Project[] = [
       "Fullstack",
     ],
     role: "Lead Fullstack & Mobile Developer",
-    year: "2023",
+    year: "2025",
     tracks: ["mobile", "frontend", "backend"],
     links: [
       { label: "Website", href: "https://360gadgetsafrica.com/" },
@@ -84,6 +53,89 @@ export const projects: Project[] = [
       {
         label: "App Store",
         href: "https://apps.apple.com/us/app/360gadgetsafrica/id6736353137",
+      },
+    ],
+  },
+  {
+    id: 9,
+    slug: "africlana",
+    name: "Africlana",
+    tagline: "Global Cross-Border African Marketplace & Export Platform",
+    description:
+      "A cross-border e-commerce marketplace connecting verified African artisans and merchants with international buyers, powered by Stripe USD escrow buyer protection and multi-currency shopping.",
+    detail: [
+      "Africlana is a cross-border commerce and export platform built to connect verified African merchants, tailors, and artisans directly with global and diaspora buyers across 30+ countries. Spanning fashion, authentic African food and spices, natural beauty, arts, and home decor, the platform removes traditional friction around cross-border trust and fulfillment.",
+      "As a Fullstack Web & Mobile Developer, I build and maintain end-to-end features across the web marketplace and mobile apps — including category-scoped search and discovery, localized multi-currency pricing displays with USD settlement, verified seller storefronts, and Stripe-powered escrow buyer protection flows that hold funds safely until delivery is confirmed.",
+      "By combining transparent escrow checkout, vetted vendor onboarding, and responsive omnichannel shopping across africlana.com and app.africlana.com, Africlana enables African SMEs to sell globally with enterprise-grade buyer confidence.",
+    ],
+    image: "/projects/africlana.jpg",
+    width: 1424,
+    height: 900,
+    tags: [
+      "Next.js",
+      "React Native",
+      "TypeScript",
+      "Node.js",
+      "Stripe Escrow",
+      "Fullstack",
+    ],
+    role: "Fullstack Web & Mobile Developer",
+    year: "2026",
+    tracks: ["mobile", "frontend", "backend"],
+    links: [
+      { label: "Web App", href: "https://app.africlana.com/" },
+      { label: "Website", href: "https://www.africlana.com/" },
+    ],
+  },
+  {
+    id: 6,
+    slug: "cloudstech",
+    name: "Cloudstech",
+    tagline: "International Software & AI Agency Platform",
+    description:
+      "A high-conversion interactive brand platform for an international software & AI agency. Merged custom 3D WebGL visuals and scroll-triggered motion choreography with fast Core Web Vitals to maximize inbound sales leads.",
+    detail: [
+      "Cloudstech is an international software and artificial intelligence agency providing custom enterprise solutions. To position the agency effectively in a competitive global market, the firm required a flagship web presence that conveyed technical sophistication while driving qualified inbound client leads. As Frontend & Interactive Web Developer, I built the platform from concept to deployment.",
+      "I engineered interactive 3D elements using Three.js and choreographed scroll-driven animations with GSAP, ensuring 60fps rendering across desktop and mobile devices without degrading Core Web Vitals or search engine indexability.",
+      "The resulting experience balances high visual craft with clear conversion paths, significantly increasing inquiry conversions and presenting an agency image on par with world-class digital product studios.",
+    ],
+    image: "/projects/cloudstech.jpg",
+    width: 1298,
+    height: 798,
+    tags: ["Next.js", "Three.js", "GSAP", "TypeScript", "UX & Interaction"],
+    role: "Frontend & Interactive Web Developer",
+    year: "2026",
+    tracks: ["frontend"],
+    links: [{ label: "Website", href: "https://www.cloudstech.org/" }],
+  },
+  {
+    id: 1,
+    slug: "terrachow",
+    name: "Terrachow",
+    tagline: "Nigerian Food Delivery & Logistics Platform",
+    description:
+      "An on-demand food delivery platform connecting hungry users with local restaurants across Nigeria. Designed with a mobile-first checkout flow, real-time order tracking, and friction-free payments tuned for Nigerian network conditions.",
+    detail: [
+      "Terrachow is an on-demand food delivery mobile platform connecting everyday consumers with local culinary vendors across Nigeria. As Mobile App Developer, I took full ownership of the customer-facing mobile application built in React Native (Expo), focusing on user discovery, frictionless cart-to-checkout flows, and order placement ergonomics.",
+      "To ensure high retention and customer trust in a market where delivery reliability is paramount, I engineered real-time GPS courier tracking and live status updates from kitchen dispatch to doorstep. I also implemented resilient in-app payment handling tuned for fluctuating mobile networks, providing an intuitive, native-feeling user experience.",
+      "Terrachow was launched to production on both Google Play and the Apple App Store, successfully processing customer orders across multiple Nigerian urban centers.",
+    ],
+    image: "/projects/terrachow.jpg",
+    width: 772,
+    height: 444,
+    tags: ["React Native", "Expo", "Mobile UX", "Mobile Development"],
+    role: "Mobile App Developer",
+    year: "2024",
+    tracks: ["mobile", "frontend"],
+    links: [
+      { label: "Website", href: "https://www.terrachow.com/" },
+      {
+        label: "Play Store",
+        href: "https://play.google.com/store/apps/details?id=com.terrachow.terrachow",
+      },
+      {
+        label: "App Store",
+        href: "https://apps.apple.com/us/app/terrachow/id1587526296",
       },
     ],
   },
@@ -147,27 +199,6 @@ export const projects: Project[] = [
         href: "https://apps.apple.com/us/app/glamconnect/id6755059933",
       },
     ],
-  },
-  {
-    id: 6,
-    slug: "cloudstech",
-    name: "Cloudstech",
-    tagline: "International Software & AI Agency Platform",
-    description:
-      "A high-conversion interactive brand platform for an international software & AI agency. Merged custom 3D WebGL visuals and scroll-triggered motion choreography with fast Core Web Vitals to maximize inbound sales leads.",
-    detail: [
-      "Cloudstech is an international software and artificial intelligence agency providing custom enterprise solutions. To position the agency effectively in a competitive global market, the firm required a flagship web presence that conveyed technical sophistication while driving qualified inbound client leads. As Frontend & Interactive Web Developer, I built the platform from concept to deployment.",
-      "I engineered interactive 3D elements using Three.js and choreographed scroll-driven animations with GSAP, ensuring 60fps rendering across desktop and mobile devices without degrading Core Web Vitals or search engine indexability.",
-      "The resulting experience balances high visual craft with clear conversion paths, significantly increasing inquiry conversions and presenting an agency image on par with world-class digital product studios.",
-    ],
-    image: "/projects/cloudstech.jpg",
-    width: 1298,
-    height: 798,
-    tags: ["Next.js", "Three.js", "GSAP", "TypeScript", "UX & Interaction"],
-    role: "Frontend & Interactive Web Developer",
-    year: "2024",
-    tracks: ["frontend"],
-    links: [{ label: "Website", href: "https://www.cloudstech.org/" }],
   },
   {
     id: 7,

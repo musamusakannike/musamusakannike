@@ -10,14 +10,14 @@ type HeroProps = {
   dict: Dictionary["hero"];
   home: Dictionary["home"];
   currentTrack?: PortfolioTrack;
-  images: { src: string; name: string }[];
+  images: { src: string; name: string; width: number; height: number }[];
 };
 
 const CARDS = [
-  { cls: "start-[4%] top-[11%] w-[23vw] sm:w-[17vw] lg:w-[14vw]", rot: -7, speed: 0.2, mouse: 26, delay: 120 },
-  { cls: "start-[16%] bottom-[9%] hidden sm:block w-[13vw]", rot: 5, speed: 0.42, mouse: 42, delay: 180 },
-  { cls: "end-[4%] top-[10%] w-[22vw] sm:w-[15vw] lg:w-[13vw]", rot: 6, speed: 0.3, mouse: 34, delay: 240 },
-  { cls: "end-[14%] bottom-[8%] hidden sm:block w-[15vw]", rot: -5, speed: 0.55, mouse: 50, delay: 300 },
+  { cls: "start-[3%] top-[12%] w-[30vw] sm:w-[21vw] lg:w-[17vw]", rot: -6, speed: 0.2, mouse: 26, delay: 120 },
+  { cls: "start-[11%] bottom-[11%] hidden sm:block w-[18vw] lg:w-[15vw]", rot: 5, speed: 0.42, mouse: 42, delay: 180 },
+  { cls: "end-[3%] top-[11%] w-[29vw] sm:w-[20vw] lg:w-[16vw]", rot: 6, speed: 0.3, mouse: 34, delay: 240 },
+  { cls: "end-[10%] bottom-[10%] hidden sm:block w-[19vw] lg:w-[16vw]", rot: -5, speed: 0.55, mouse: 50, delay: 300 },
 ];
 
 export default function Hero({ lang, dict, home, images }: HeroProps) {
@@ -39,20 +39,20 @@ export default function Hero({ lang, dict, home, images }: HeroProps) {
             <div key={img.src} className={`absolute ${c.cls}`}>
               <div data-parallax={c.speed} data-mouse={c.mouse}>
                 <div
-                  className="hero-card aspect-[4/5] overflow-hidden rounded-[18px] border-[5px] border-white bg-white shadow-[0_24px_50px_-18px_rgba(20,20,20,0.35)]"
+                  className="hero-card overflow-hidden rounded-[16px] border-[4px] border-white bg-white shadow-[0_24px_50px_-18px_rgba(20,20,20,0.35)]"
                   style={{ "--rot": `${c.rot}deg`, "--cd": `${c.delay}ms` } as React.CSSProperties}
                 >
                   <Image
                     src={img.src}
                     alt=""
-                    width={480}
-                    height={600}
-                    sizes="(min-width: 1024px) 14vw, (min-width: 640px) 17vw, 23vw"
+                    width={img.width}
+                    height={img.height}
+                    sizes="(min-width: 1024px) 17vw, (min-width: 640px) 21vw, 30vw"
                     loading={i === 0 || i === 2 ? "eager" : "lazy"}
                     fetchPriority={i === 0 ? "auto" : "low"}
                     decoding="async"
                     quality={75}
-                    className="h-full w-full object-cover"
+                    className="h-auto w-full object-contain"
                   />
                 </div>
               </div>

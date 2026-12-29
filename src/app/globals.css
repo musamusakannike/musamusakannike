@@ -365,7 +365,7 @@ html[data-motion-tier="full"] .nav-scrolled {
 
 .stack-card { scale: calc(1 - var(--sp, 0) * 0.055); transform-origin: 50% 0; }
 .stack-card img { transition: scale 900ms var(--ease-editorial); }
-.stack-card:hover img { scale: 1.045; }
+.stack-card:hover img { scale: 1.015; }
 
 /* ------------------------------------------------------------------
    Service rows

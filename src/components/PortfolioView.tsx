@@ -34,6 +34,8 @@ export default function PortfolioView({ lang, rawDict, track }: PortfolioViewPro
         id: project.id,
         slug: project.slug,
         image: project.image,
+        width: project.width,
+        height: project.height,
         tracks: project.tracks,
         name: item.name,
         tagline: item.tagline,
@@ -45,7 +47,12 @@ export default function PortfolioView({ lang, rawDict, track }: PortfolioViewPro
       };
     });
 
-  const heroImages = projectSummaries.slice(0, 4).map((p) => ({ src: p.image, name: p.name }));
+  const heroImages = projectSummaries.slice(0, 4).map((p) => ({
+    src: p.image,
+    name: p.name,
+    width: p.width,
+    height: p.height,
+  }));
 
   return (
     <>

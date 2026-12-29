@@ -265,7 +265,7 @@ export default async function ProjectsPage({ params, searchParams }: Props) {
                           quality={75}
                           decoding="async"
                           sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                          className="object-contain p-3 sm:p-4 transition-transform duration-500 group-hover:scale-[1.03]"
+                          className="object-contain p-3 sm:p-4 transition-transform duration-500 group-hover:scale-[1.015]"
                         />
                         <span className="absolute top-3 start-3 rounded-full bg-[#121212]/85 text-[#F5F4F0] px-2.5 py-1 text-[11px] font-semibold tabular-nums font-display">
                           {String(index + 1).padStart(2, "0")} ·{" "}
