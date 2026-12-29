@@ -2,7 +2,7 @@ import Navbar from "@/components/Navbar";
 import Hero from "@/components/Hero";
 import Marquee from "@/components/Marquee";
 import About from "@/components/About";
-import Process from "@/components/Process";
+// import Process from "@/components/Process";
 import Stack from "@/components/Stack";
 import Projects, { type PortfolioProject } from "@/components/Projects";
 import { projects as projectsData } from "@/data/projects";
@@ -55,7 +55,7 @@ export default function PortfolioView({ lang, rawDict, track }: PortfolioViewPro
         <Hero lang={lang} dict={dict.hero} home={dict.home} currentTrack={track} images={heroImages} />
         <Marquee skills={dict.marquee} lang={lang} />
         <About lang={lang} dict={dict.about} home={dict.home} copyLabel={dict.nav.copyEmail} copiedLabel={dict.nav.copied} />
-        <Process home={dict.home} isRtl={lang === "ar"} />
+        {/* <Process home={dict.home} isRtl={lang === "ar"} /> */}
         <Stack lang={lang} dict={dict.stack} home={dict.home} />
         <Projects lang={lang} dict={dict.projects} home={dict.home} projects={projectSummaries} track={track} />
         <Playground dict={dict.home.playground} items={dict.marquee} />

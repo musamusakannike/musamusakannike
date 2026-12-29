@@ -33,6 +33,32 @@ export function CopyEmailButton({
   );
 }
 
+export function CopyPhoneButton({
+  phone,
+  ariaLabel,
+  label,
+  copiedLabel,
+}: {
+  phone: string;
+  ariaLabel: string;
+  label: string;
+  copiedLabel: string;
+}) {
+  const { copied, copy } = useCopyToClipboard(phone);
+
+  return (
+    <button
+      type="button"
+      onClick={() => void copy()}
+      aria-label={copied ? copiedLabel : `${ariaLabel}: ${phone}`}
+      className="mono-label inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[#a3a39d] transition-colors hover:bg-white/10 hover:text-[#f6f6f3]"
+    >
+      <span className={`h-1.5 w-1.5 rounded-full ${copied ? "bg-emerald-400" : "bg-[var(--brand)]"}`} />
+      <span aria-live="polite">{copied ? copiedLabel : label}</span>
+    </button>
+  );
+}
+
 export function TimezoneCard({
   timezoneTitle,
   lagosLabel,

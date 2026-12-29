@@ -38,10 +38,10 @@
     "skipToContent": "Skip to content"
   },
   "hero": {
-    "badge": "FULLSTACK WEB & MOBILE DEVELOPER — CODIAC",
-    "titleLine1": "BUILDING THINGS",
-    "titleLine2": "THAT ACTUALLY",
-    "titleLine3": "WORK.",
+    "badge": "SOFTWARE DEVELOPER AT CLOUDSTECH — CODIAC",
+    "titleLine1": "I AM",
+    "titleLine2": "MUSA MUSA",
+    "titleLine3": "KANNIKE.",
     "description": "I build production web, mobile, and cloud products with React, Next.js, React Native, and Node.js — from first sketch to reliable scale.",
     "viewWork": "VIEW MY WORK",
     "hireMe": "HIRE ME",
@@ -60,7 +60,7 @@
       }
     ],
     "availableForHire": "Available for hire",
-    "productEngineer": "Fullstack Developer"
+    "productEngineer": "A Software Developer"
   },
   "marquee": [
     "Fullstack Development",
@@ -312,9 +312,14 @@
     "heading": "Got a project in mind?",
     "description": "Open to fullstack roles, consulting, and startup collaborations. Let’s build something useful, scalable, and ready for real users.",
     "sendEmail": "SEND ME AN EMAIL",
+    "whatsapp": "CHAT ON WHATSAPP",
     "cv": "CV",
     "copyEmail": "Copy email",
     "copiedEmail": "Email copied",
+    "copyPhone": "Copy phone number",
+    "copiedPhone": "Phone copied",
+    "copyShort": "Copy",
+    "copiedShort": "Copied",
     "timezoneTitle": "Working across time zones",
     "lagosLabel": "Lagos (WAT)",
     "riyadhLabel": "Riyadh (AST)",
@@ -556,8 +561,8 @@
     }
   },
   "home": {
-    "subline": "at Cloudstech, still hands-on.",
-    "thatsMe": "That's me. Here's how I work.",
+    "subline": "at Cloudstech — building fast, scalable digital products.",
+    "thatsMe": "Web, mobile & cloud — from first sketch to production.",
     "scroll": "Scroll",
     "intro": {
       "tag": "// HELLO",

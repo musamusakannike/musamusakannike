@@ -44,7 +44,7 @@ export const trackContentEn: Record<PortfolioTrack, TrackContentOverrides> = {
       titleLine2: "CROSS-PLATFORM",
       titleLine3: "MOBILE APPS.",
       description: "I ship iOS and Android apps with React Native and Expo — smooth gestures, offline resilience, and native payments built for real-world networks.",
-      productEngineer: "Mobile App Developer",
+      productEngineer: "A Mobile App Developer",
     },
     marquee: [
       "React Native",
@@ -90,7 +90,7 @@ export const trackContentEn: Record<PortfolioTrack, TrackContentOverrides> = {
       titleLine2: "HIGH-PERFORMANCE",
       titleLine3: "WEB EXPERIENCES.",
       description: "I build fast, accessible web experiences with React, Next.js, and TypeScript, focused on expressive 3D, GSAP motion, and conversion.",
-      productEngineer: "Frontend Developer",
+      productEngineer: "A Frontend Developer",
     },
     marquee: [
       "React.js",
@@ -136,7 +136,7 @@ export const trackContentEn: Record<PortfolioTrack, TrackContentOverrides> = {
       titleLine2: "HIGH-CONCURRENCY",
       titleLine3: "APIs & PLATFORMS.",
       description: "I design reliable Node.js services, transactional data, Redis caching, and payment systems built for high concurrency and consistent responses.",
-      productEngineer: "Backend Developer",
+      productEngineer: "A Backend Developer",
     },
     marquee: [
       "Node.js",

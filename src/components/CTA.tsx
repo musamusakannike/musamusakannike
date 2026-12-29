@@ -1,9 +1,12 @@
 import React from "react";
 import type { Locale, Dictionary } from "@/app/[lang]/dictionaries";
-import { CopyEmailButton, TimezoneCard } from "./CTAInteractions";
+import { CopyEmailButton, CopyPhoneButton, TimezoneCard } from "./CTAInteractions";
 import { SplitWords } from "./SplitWords";
 
 const EMAIL = "musamusakannike@gmail.com";
+const PHONE_DISPLAY = "+234 91 3389 6509";
+const PHONE_HREF = "tel:+2349133896509";
+const WHATSAPP_HREF = "https://wa.me/2349133896509";
 
 const socials = [
   {
@@ -73,9 +76,40 @@ export default function CTA({ lang, dict, home }: CTAProps) {
                 {dict.sendEmail}
                 <span aria-hidden="true" className={isRtl ? "-scale-x-100" : ""}>→</span>
               </a>
+              <a
+                href={WHATSAPP_HREF}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn3d btn3d-whatsapp"
+              >
+                <svg className="h-4 w-4 shrink-0" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.49 0 .14 5.35.14 11.92c0 2.1.55 4.15 1.59 5.96L0 24l6.29-1.65a11.9 11.9 0 0 0 5.77 1.47h.01c6.57 0 11.92-5.35 11.92-11.92 0-3.18-1.24-6.17-3.47-8.42Zm-8.45 18.33h-.01a9.89 9.89 0 0 1-5.04-1.38l-.36-.21-3.73.98 1-3.64-.24-.37a9.86 9.86 0 0 1-1.52-5.27c0-5.46 4.44-9.9 9.91-9.9 2.64 0 5.13 1.03 7 2.9a9.83 9.83 0 0 1 2.9 7.01c0 5.46-4.45 9.88-9.91 9.88Zm5.43-7.41c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.39-1.48-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.61-.92-2.2-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.88 1.22 3.08.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.08 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35Z" />
+                </svg>
+                {dict.whatsapp}
+              </a>
               <CopyEmailButton email={EMAIL} label={dict.copyEmail} copiedLabel={dict.copiedEmail} />
             </div>
-            <ul className="m-0 mt-10 flex list-none flex-wrap gap-3 p-0">
+            <div className="mt-6 flex flex-wrap items-center gap-3">
+              <div className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-white/[0.04] p-1.5 pe-2">
+                <a
+                  href={PHONE_HREF}
+                  className="inline-flex items-center gap-2.5 rounded-full px-3 py-1.5 text-sm font-medium text-[#f6f6f3] transition-colors hover:text-[var(--brand)]"
+                >
+                  <svg className="h-4 w-4 shrink-0 text-[var(--brand)]" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+                  </svg>
+                  <span dir="ltr" className="font-mono tracking-wide">{PHONE_DISPLAY}</span>
+                </a>
+                <span aria-hidden="true" className="h-4 w-px bg-white/15" />
+                <CopyPhoneButton
+                  phone={PHONE_DISPLAY}
+                  ariaLabel={dict.copyPhone}
+                  label={dict.copyShort}
+                  copiedLabel={dict.copiedShort}
+                />
+              </div>
+            </div>
+            <ul className="m-0 mt-8 flex list-none flex-wrap gap-3 p-0">
               {socials.map((s) => (
                 <li key={s.label}>
                   <a
