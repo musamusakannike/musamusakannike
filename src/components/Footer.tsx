@@ -53,6 +53,7 @@ export default function Footer({
         { name: "GlamConnect", href: "https://glam-sync-mvp.vercel.app/", external: true },
         { name: "SabiLearn", href: "https://www.sabilearn.online", external: true },
         { name: "Quranic", href: "https://quranic.expo.app", external: true },
+        { name: "Turaki", href: "https://turaki.codiac.online", external: true },
       ],
     },
     {

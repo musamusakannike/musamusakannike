@@ -89,6 +89,7 @@
 | **GlamConnect** | Saudi Arabian beauty professionals & salons marketplace powered by a high-concurrency booking engine & shared REST API | Node.js, Express, MongoDB, REST API | [Web App](https://glam-sync-mvp.vercel.app/) · [Play Store](https://play.google.com/store/apps/details?id=sa.aba.glam_connect) · [App Store](https://apps.apple.com/us/app/glamconnect/id6755059933) |
 | **SabiLearn** | Interactive Nigerian EdTech & AI study platform with practice quizzes, AI Study Assistant & in-browser code playground | Next.js, React Native, TypeScript, AI Integration, Tailwind CSS | [Web](https://www.sabilearn.online) · [Play Store](https://play.google.com/store/apps/details?id=com.codiac.sabilearn) · [App Store](https://apps.apple.com/us/app/sabilearn/id6800027018) |
 | **Quranic** | Ad-free Islamic companion app featuring a digital Mushaf, location-based prayer times with Adhan audio, Qiblah compass & daily Adhkaar | React Native, Expo, Next.js, TypeScript, Tailwind CSS | [Web](https://quranic.expo.app) · [Play Store](https://play.google.com/store/apps/details?id=com.codiac.quranic) · [App Store](https://apps.apple.com/ng/app/quranic-read-listen/id6760474571) |
+| **Turaki** | Independent editorial longform tribute & verified constituency record for Senator Saliu Mustapha with scroll choreography, Senate bill tracking & 24 cited sources | Next.js, TypeScript, Tailwind CSS, Lenis | [Website](https://turaki.codiac.online) |
 
 ### Work Experience
 

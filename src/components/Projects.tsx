@@ -135,7 +135,7 @@ export default function Projects({ lang, home, projects, track = "all" }: Projec
           <div className="w-full border-t border-[var(--line)] pt-8 text-center">
             <p className="mono-label text-[var(--ink-muted)]">{home.work.logos}</p>
             <ul className="m-0 mt-5 flex list-none flex-wrap items-center justify-center gap-x-8 gap-y-3 p-0">
-              {projects.slice(0, 8).map((p) => (
+              {projects.map((p) => (
                 <li key={p.slug} className="font-display text-xl font-semibold tracking-[-0.03em] text-[var(--ink)]/55 sm:text-2xl">
                   {p.name}
                 </li>

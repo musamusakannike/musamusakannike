@@ -276,4 +276,32 @@ export const projects: Project[] = [
       },
     ],
   },
+  {
+    id: 10,
+    slug: "turaki",
+    name: "Turaki",
+    tagline: "Interactive Editorial Tribute & Verified Constituency Record",
+    description:
+      "An editorial longform web tribute to Senator Saliu Mustapha (Turaki of Ilorin), built by one of his 200 university scholarship recipients with scroll choreography, interactive legislative tracking, and 24 cited sources.",
+    detail: [
+      "Turaki is an independent editorial longform web experience I designed and built as a personal thank-you to Senator Saliu Mustapha, the Turaki of Ilorin and Senator for Kwara Central, as one of the 200 students awarded his full university scholarship in December 2024 while studying Computer Engineering at the University of Ilorin.",
+      "Engineered with Next.js (App Router), TypeScript, Tailwind CSS, and Lenis smooth scrolling, the site pairs expressive editorial typography (Newsreader and Geist) with scroll-driven reveals, a custom navigation drawer, interactive accordions tracking all 13 Senate bills by legislative stage, and a progressive biography timeline.",
+      "Built to let Kwara Central constituents verify every claim for themselves, the platform documents three scholarship cohorts (750 students across 2024–2026), constituency infrastructure across water, power, health, and farming, and links directly to 24 primary and independent news sources alongside INEC polling-unit lookup and social sharing.",
+    ],
+    image: "/projects/turaki.jpg",
+    width: 1265,
+    height: 712,
+    tags: [
+      "Next.js",
+      "TypeScript",
+      "Tailwind CSS",
+      "Lenis",
+      "Editorial UX",
+      "Interactive Web",
+    ],
+    role: "Designer & Frontend Developer",
+    year: "2027",
+    tracks: ["frontend"],
+    links: [{ label: "Website", href: "https://turaki.codiac.online" }],
+  },
 ];
